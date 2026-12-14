@@ -65,6 +65,12 @@ input,select,textarea{background:var(--bg)}
 #signin{display:flex;justify-content:center}
 body:not(.out) #welcome{display:none}
 .out #msg{text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#quick{flex:1;background:var(--card)}
+.check{display:flex;gap:6px;align-items:center;margin:0}
+.check input{width:auto;margin:0}
+.move{display:none;width:100%;margin:-4px 0 10px}
+@media(hover:none){.move{display:block}}
 </style>
 </head>
 <body>
@@ -79,8 +85,9 @@ body:not(.out) #welcome{display:none}
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
-let token = sessionStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner;
-try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.comments) S = null; } catch (e) {}
+let token = sessionStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
+const F = { q: '', who: '', priority: '', label: '', late: false };
+try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.deleted) S = null; } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const name = email => (S.members.find(m => m.email === email) || {}).name || email;
@@ -116,7 +123,7 @@ async function load() {
     const data = await api('list');
     if (before !== edits || !token) return; // you changed something meanwhile
     if (owner && owner !== data.me.email) jobs = [];
-    if (!data.comments) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
+    if (!data.deleted) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
   } catch (e) { e.message === 'SIGN_IN' ? signIn() : $('msg').textContent = e.message; }
 }
@@ -156,32 +163,93 @@ function card(t) {
   ${t.description ? `<span class="desc">${esc(t.description)}</span>` : ''}
   <span class="meta"><span class="chip ${esc(t.priority)}">${esc(t.priority)}</span>
   ${t.due ? `<span class="${late ? 'chip late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
-  ${n ? `<span>${n} comment${n > 1 ? 's' : ''}</span>` : ''}${avatar(t.assignee)}</span></button>`;
+  ${t.label ? `<span class="chip">${esc(t.label)}</span>` : ''}${n ? `<span>${n} comment${n > 1 ? 's' : ''}</span>` : ''}${avatar(t.assignee)}</span></button>`;
 }
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
-    const items = list.filter(t => t.status === s);
-    return `<section class="col" data-status="${esc(s)}"><h3>${esc(s)} <small>${items.length}</small></h3>${items.map(card).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
+    const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
+    return `<section class="col" data-status="${esc(s)}"><h3>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
   }).join('') + '</div>';
 }
 const heading = (title, sub) => `<h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p>`;
+const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
+const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
+const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function filtered() {
+  const today = new Date().toLocaleDateString('en-CA'), q = F.q.toLowerCase();
+  return S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email)
+    && (page !== 'team' || !F.who || t.assignee === F.who)
+    && (!q || (t.title + ' ' + t.description).toLowerCase().includes(q))
+    && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label)
+    && (!F.late || (t.due && t.due < today && t.status !== 'Done')));
+}
+function filters() {
+  const pick = (key, all, list, label) => `<select data-f="${key}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
+  return `<div class="bar"><input id="quick" placeholder="Quick add: type a task and press Enter" aria-label="Quick add"></div>
+  <div class="bar"><input type="search" data-f="q" value="${esc(F.q)}" placeholder="Search" aria-label="Search">
+  ${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
+  <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label></div>`;
+}
+// Past weeks are worked out from the created and completed dates
+function weeks() {
+  const start = addDays(S.week, wk * 7), end = addDays(start, 7);
+  return heading('Weeks', `${day(start)} to ${day(addDays(start, 6))}${wk ? '' : ' (this week)'}`)
+    + '<div class="bar"><button data-wk="-1">Previous week</button><button data-wk="0">This week</button><button data-wk="1">Next week</button></div>'
+    + S.members.map(m => {
+      const theirs = S.tasks.filter(t => t.assignee === m.email);
+      const done = theirs.filter(t => t.completedAt >= start && t.completedAt < end);
+      const todo = theirs.filter(t => wk > 0 ? t.status !== 'Done' && t.week >= start && t.week < end
+        : t.createdAt < end && (!t.completedAt || t.completedAt >= end));
+      return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><progress max="${todo.length + done.length || 1}" value="${done.length}"></progress><p class="sub">${done.length} completed, ${todo.length} ${wk < 0 ? 'left unfinished' : wk ? 'planned' : 'open'}</p><div class="cards">${done.concat(todo).map(card).join('')}</div></section>`;
+    }).join('');
+}
+function settings() {
+  const admin = S.me.role === 'Admin';
+  const gone = S.deleted.filter(t => admin || t.creator === S.me.email);
+  return heading('Settings', 'Your name, your team and deleted tasks.')
+    + `<div class="bar"><input id="myname" value="${esc(S.me.name)}" aria-label="Your name"><button class="main" data-rename>Save name</button></div>`
+    + (admin ? '<h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} (${esc(m.email)})</span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
+      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div>' : '')
+    + '<h3>Deleted tasks</h3>' + (gone.map(t => `<div class="bar"><span>${esc(t.title)}</span><button data-restore="${esc(t.id)}">Restore</button></div>`).join('') || '<p class="sub">None.</p>');
+}
+function drawBoard() { $('boardbox').innerHTML = board(filtered()); }
 function render() {
-  const tabs = { mine: 'My Tasks', team: 'Team Board', week: 'Weekly Summary' };
+  const tabs = { mine: 'My Tasks', team: 'Team Board', week: 'Weeks', settings: 'Settings' };
   document.body.classList.remove('out');
   $('nav').hidden = false;
   $('nav').innerHTML = '<h1>Task Manager</h1><nav>' + Object.entries(tabs).map(([k, v]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${v}</button>`).join('')
     + `</nav><div class="end"><button class="main" data-new>New task</button><button data-reload>Refresh</button>${avatar(S.me.email)}<button data-out>Sign out</button></div>`;
-  const mine = S.tasks.filter(t => t.assignee === S.me.email);
-  const open = list => list.filter(t => t.status !== 'Done').length;
-  if (page === 'mine') $('view').innerHTML = heading('My Tasks', `${S.me.name}, you have ${open(mine)} open.`) + board(mine);
-  if (page === 'team') $('view').innerHTML = heading('Team Board', `${open(S.tasks)} open across the team.`) + board(S.tasks);
-  if (page === 'week') $('view').innerHTML = heading('Weekly Summary', 'Week starting ' + day(S.week)) + S.members.map(m => {
-    const theirs = S.tasks.filter(t => t.assignee === m.email);
-    const todo = theirs.filter(t => t.status !== 'Done' && t.week <= S.week);
-    const done = theirs.filter(t => t.completedAt.slice(0, 10) >= S.week);
-    return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><progress max="${todo.length + done.length || 1}" value="${done.length}" aria-label="Completed this week"></progress><p class="sub">${done.length} done, ${todo.length} open</p><div class="cards">${todo.concat(done).map(card).join('')}</div></section>`;
-  }).join('');
+  if (page === 'week') $('view').innerHTML = weeks();
+  else if (page === 'settings') $('view').innerHTML = settings();
+  else {
+    $('view').innerHTML = heading(tabs[page], 'Done shows this week. Older work is under Weeks.') + filters() + '<div id="boardbox"></div>';
+    drawBoard();
+  }
 }
+function saveMember(m) {
+  if (!m.name || !m.email) return alert('Name and email are required.');
+  const found = S.members.find(x => x.email === m.email);
+  if (m.active === 'No') S.members = S.members.filter(x => x !== found);
+  else if (found) found.name = m.name;
+  else S.members.push({ ...m, role: 'Member' });
+  if (m.email === S.me.email) S.me.name = m.name;
+  change('member', m);
+}
+document.addEventListener('input', e => {
+  const k = e.target.dataset.f; if (!k) return;
+  F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
+});
+document.addEventListener('change', e => {
+  if (!e.target.classList.contains('move')) return;
+  const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
+  update(t, { status }); change('save', { id: t.id, status });
+});
+document.addEventListener('keydown', e => {
+  if (e.target.id !== 'quick' || e.key !== 'Enter' || !e.target.value.trim()) return;
+  const data = { title: e.target.value.trim(), description: '', assignee: page === 'team' && F.who || S.me.email, status: S.statuses[0], priority: 'Medium', due: '', week: S.week, label: F.label };
+  const t = { ...data, id: crypto.randomUUID(), creator: S.me.email, createdAt: stamp(), completedAt: '' };
+  S.tasks.push(t); change('save', { ...data, id: t.id, isNew: true }); $('quick').focus();
+});
 
 function openTask(t) {
   const isNew = !t.id;
@@ -195,7 +263,8 @@ function openTask(t) {
   <label>Status<select id="status">${opts(S.statuses, t.status)}</select></label>
   <label>Priority<select id="priority">${opts(S.priorities, t.priority)}</select></label>
   <label>Due date<input type="date" id="due" value="${esc(t.due)}"></label>
-  <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label></div>
+  <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label>
+  <label>Label or project<input id="label" list="labels" value="${esc(t.label)}"><datalist id="labels">${options(labels())}</datalist></label></div>
   ${isNew ? '' : `<p><small>Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</small></p>`}
   <div class="actions"><button class="main" id="save">Save task</button> <button id="close">Close</button>
   ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>
@@ -205,7 +274,7 @@ function openTask(t) {
   $('save').onclick = () => {
     if (!$('title').value.trim()) return alert('Title is required.');
     const data = {};
-    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week'].forEach(f => {
+    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label'].forEach(f => {
       let v = $(f).value;
       if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); v = d.toISOString().slice(0, 10); }
       if (isNew || v !== t[f]) data[f] = v;
@@ -219,7 +288,7 @@ function openTask(t) {
   };
   if ($('del')) $('del').onclick = () => {
     if (!confirm('Delete this task?')) return;
-    S.tasks = S.tasks.filter(x => x.id !== t.id); $('dlg').close();
+    S.tasks = S.tasks.filter(x => x.id !== t.id); S.deleted.push(t); $('dlg').close();
     change('remove', { id: t.id });
   };
   if (!isNew) showComments(t.id);
@@ -239,6 +308,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '' });
+  else if (b.dataset.wk) { wk = b.dataset.wk === '0' ? 0 : wk + Number(b.dataset.wk); render(); }
+  else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim() });
+  else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), active: 'Yes' });
+  else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
+  else if ('copy' in b.dataset) navigator.clipboard.writeText(location.href).then(() => b.textContent = 'Link copied');
+  else if (b.dataset.restore) { const t = S.deleted.find(x => x.id === b.dataset.restore); S.deleted = S.deleted.filter(x => x !== t); S.tasks.push(t); change('restore', { id: t.id }); }
   else if ('reload' in b.dataset) { $('msg').textContent = 'Updating…'; load(); }
   else if ('out' in b.dataset) { if (jobs.length) return alert('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); localStorage.removeItem('data'); S = null; signIn(); }
   else if (b.dataset.id && S) openTask(S.tasks.find(t => t.id === b.dataset.id));
@@ -257,7 +332,7 @@ document.addEventListener('drop', e => {
   update(t, { status }); change('save', { id, status });
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-setInterval(() => { if (token && S && !document.hidden && !$('dlg').open) load(); }, 60000);
+setInterval(() => { if (token && S && !document.hidden && !$('dlg').open && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); }, 20000);
 </script>
 <script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
 </body>
