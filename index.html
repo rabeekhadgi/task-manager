@@ -3,85 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Task Manager</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light;--bg:#f3f4f9;--card:#fff;--ink:#1b1d36;--mute:#62657f;--line:#dcdeea;--accent:#4b45c6;--on:#fff;--red:#c2333f}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#13141f;--card:#1f2130;--ink:#eceefa;--mute:#a2a5c0;--line:#33364b;--accent:#a5a0ff;--on:#15162a;--red:#ff8a92}}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
-h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.2;margin:0}
-button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-button{cursor:pointer;font-weight:500}
-button:hover{border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-header h1{font-size:19px}
-nav{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:10px}
-nav button{border:0;background:none;color:var(--mute);padding:6px 12px}
-nav button.on{background:var(--card);color:var(--ink);font-weight:600}
-.end{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-main{padding:20px;max-width:1400px;margin:auto}
-#msg{color:var(--mute);margin:0 0 8px;min-height:1.5em}
-.title{font-size:28px;margin-bottom:2px}
-.sub{color:var(--mute);margin:0 0 18px}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
-.col{--c:#6b7194;background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:14px;padding:10px;min-height:320px;scroll-snap-align:start;border:2px solid transparent}
-.col[data-status="In Progress"]{--c:#d98a00}
-.col[data-status="In Review"]{--c:#8b4fd6}
-.col[data-status="Done"]{--c:#16915f}
-.col.over{border-color:var(--c);border-style:dashed}
-.col h3{font-size:15px;display:flex;align-items:center;gap:8px;margin:2px 4px 12px}
-.col h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.col h3 small{margin-left:auto;color:var(--mute)}
-.card{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:10px;overflow-wrap:anywhere}
-.card b{display:block;font-weight:600}
-.desc{color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:var(--mute)}
-.chip{--p:#6b7194;background:color-mix(in srgb,var(--p) 15%,transparent);color:color-mix(in srgb,var(--p) 65%,var(--ink));border-radius:99px;padding:1px 9px;font-weight:600}
-.Medium{--p:#3b6fd8}.High{--p:#d98a00}.Urgent,.late{--p:#d13b4b}
-.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on);font-size:11px;font-weight:600;flex:none}
-.meta .av{margin-left:auto}
-.empty{color:var(--mute);text-align:center;font-size:13px;padding:18px 0}
-.person{margin-bottom:28px}
-.person h3{display:flex;gap:10px;align-items:center}
-progress{width:100%;height:8px;accent-color:#16915f;margin:10px 0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
-dialog{width:min(600px,94vw);max-height:90vh;padding:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
-dialog::backdrop{background:rgba(15,16,35,.55)}
-dialog h2{margin-bottom:14px}
-dialog h3{margin:22px 0 8px}
-label{display:block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--mute)}
-label>*{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
-input,select,textarea{background:var(--bg)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-#del{margin-left:auto;color:var(--red)}
-.note{background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-#welcome{text-align:center;margin:12vh auto 24px}
-#welcome h1{font-size:36px;margin-bottom:8px}
-#signin{display:flex;justify-content:center}
-body:not(.out) #welcome{display:none}
-.out #msg{text-align:center}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-#quick{flex:1;background:var(--card)}
-.check{display:flex;gap:6px;align-items:center;margin:0}
-.check input{width:auto;margin:0}
-.move{display:none;width:100%;margin:-4px 0 10px}
-@media(hover:none){.move{display:block}}
-</style>
+<title>Becorp Task Manager</title>
+<link rel="icon" href="https://files.catbox.moe/ew7ds8.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="nav" hidden></header>
+<aside id="nav" class="rail" hidden>
+  <div class="brand"><img src="https://files.catbox.moe/ew7ds8.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
+  <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
+</aside>
 <main>
-  <div id="welcome"><h1>Team Task Manager</h1><span>Plan the week, move work forward, finish together.</span></div>
+  <div id="welcome"><div><h1>Becorp Task Manager</h1><p>Plan the week, move work forward, finish together.</p><div id="signin"></div></div><img src="https://files.catbox.moe/ew7ds8.png" alt=""></div>
   <p id="msg" role="status">Loading…</p>
-  <div id="signin"></div>
   <div id="view"></div>
 </main>
-<dialog id="dlg"></dialog>
+<dialog id="dlg" aria-label="Task"></dialog>
+<div id="toasts" popover="manual" aria-live="polite"></div>
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -104,7 +43,7 @@ function start() {
 }
 function signIn() {
   token = null; sessionStorage.removeItem('token');
-  document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = 'Sign in to see your tasks.';
+  document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
   google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
 }
@@ -142,7 +81,7 @@ async function pump() {
     catch (e) {
       if (e.message === 'SIGN_IN') { sending = false; return signIn(); } // kept until you sign in
       jobs.shift(); failed = true;
-      alert('A change was not saved: ' + e.message);
+      toast('A change was not saved: ' + e.message);
     }
   }
   sending = false; $('msg').textContent = '';
@@ -156,22 +95,24 @@ function update(t, data) {
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const avatar = email => `<span class="av" title="${esc(name(email))}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const bars = p => icon(['M5 19v-4', 'M5 19v-4M12 19v-8', 'M5 19v-4M12 19v-8M19 19V7', 'M5 19v-4M12 19v-9M19 19V4'][Math.max(0, S.priorities.indexOf(p))]);
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < new Date().toLocaleDateString('en-CA');
   const n = S.comments.filter(c => c.taskId === t.id).length;
   return `<button class="card" draggable="true" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>
   ${t.description ? `<span class="desc">${esc(t.description)}</span>` : ''}
-  <span class="meta"><span class="chip ${esc(t.priority)}">${esc(t.priority)}</span>
-  ${t.due ? `<span class="${late ? 'chip late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
-  ${t.label ? `<span class="chip">${esc(t.label)}</span>` : ''}${n ? `<span>${n} comment${n > 1 ? 's' : ''}</span>` : ''}${avatar(t.assignee)}</span></button>`;
+  <span class="meta"><span class="pri ${esc(t.priority)}">${bars(t.priority)}${esc(t.priority)}</span>
+  ${t.due ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
+  ${t.label ? `<span class="tag">${esc(t.label)}</span>` : ''}${n ? `<span title="Comments">${icon('M4 5h16v11H9l-5 4z')}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
 }
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
-    return `<section class="col" data-status="${esc(s)}"><h3>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
+    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small><button data-add="${esc(s)}" aria-label="Add task to ${esc(s)}">${icon('M12 5v14M5 12h14')}</button></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, sub) => `<h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p>`;
+const heading = (title, sub) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div><div class="actions"><button class="icon" data-reload aria-label="Refresh" title="Refresh">${icon('M20 11a8 8 0 1 0-2 6M20 5v6h-6')}</button><button class="main" data-new title="Shortcut: N">${icon('M12 5v14M5 12h14')}New task</button></div></div>`;
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -185,7 +126,7 @@ function filtered() {
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar"><input id="quick" placeholder="Quick add: type a task and press Enter" aria-label="Quick add"></div>
+  return `<div class="composer">${icon('M12 5v14M5 12h14')}<input id="quick" placeholder="Add a task for this week" aria-label="Quick add"><kbd>Enter</kbd></div>
   <div class="bar"><input type="search" data-f="q" value="${esc(F.q)}" placeholder="Search" aria-label="Search">
   ${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label></div>`;
@@ -200,34 +141,75 @@ function weeks() {
       const done = theirs.filter(t => t.completedAt >= start && t.completedAt < end);
       const todo = theirs.filter(t => wk > 0 ? t.status !== 'Done' && t.week >= start && t.week < end
         : t.createdAt < end && (!t.completedAt || t.completedAt >= end));
-      return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><progress max="${todo.length + done.length || 1}" value="${done.length}"></progress><p class="sub">${done.length} completed, ${todo.length} ${wk < 0 ? 'left unfinished' : wk ? 'planned' : 'open'}</p><div class="cards">${done.concat(todo).map(card).join('')}</div></section>`;
+      return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><div class="track"><i style="width:${100 * done.length / (todo.length + done.length || 1)}%"></i></div><p class="sub">${done.length} completed, ${todo.length} ${wk < 0 ? 'left unfinished' : wk ? 'planned' : 'open'}</p><div class="cards">${done.concat(todo).map(card).join('')}</div></section>`;
     }).join('');
 }
 function settings() {
   const admin = S.me.role === 'Admin';
   const gone = S.deleted.filter(t => admin || t.creator === S.me.email);
   return heading('Settings', 'Your name, your team and deleted tasks.')
-    + `<div class="bar"><input id="myname" value="${esc(S.me.name)}" aria-label="Your name"><button class="main" data-rename>Save name</button></div>`
-    + (admin ? '<h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} (${esc(m.email)})</span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div>' : '')
-    + '<h3>Deleted tasks</h3>' + (gone.map(t => `<div class="bar"><span>${esc(t.title)}</span><button data-restore="${esc(t.id)}">Restore</button></div>`).join('') || '<p class="sub">None.</p>');
+    + `<section class="panel"><h3>Your name</h3><div class="bar"><input id="myname" value="${esc(S.me.name)}" aria-label="Your name"><button class="main" data-rename>Save name</button></div></section>`
+    + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} (${esc(m.email)})</span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
+      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '')
+    + '<section class="panel"><h3>Deleted tasks</h3>' + (gone.map(t => `<div class="bar"><span>${esc(t.title)}</span><button data-restore="${esc(t.id)}">Restore</button></div>`).join('') || '<p class="sub">Tasks you delete appear here.</p>') + '</section>';
 }
-function drawBoard() { $('boardbox').innerHTML = board(filtered()); }
-function render() {
-  const tabs = { mine: 'My Tasks', team: 'Team Board', week: 'Weeks', settings: 'Settings' };
+// Cards glide from their old place to the new one
+function motion(paint) {
+  const old = new Map([...document.querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
+  const x = document.querySelector('.board')?.scrollLeft;
+  paint();
+  if (x && document.querySelector('.board')) document.querySelector('.board').scrollLeft = x;
+  if (!old.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.card').forEach(c => {
+    const a = old.get(c.dataset.id), b = c.getBoundingClientRect();
+    const from = a ? { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` } : { opacity: 0, transform: 'scale(.94)' };
+    if (!a || a.left !== b.left || a.top !== b.top) c.animate([from, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); };
+const drawBoard = () => motion(paintBoard);
+let shown;
+function draw() {
+  const tabs = { mine: 'My tasks', team: 'Team board', week: 'Weeks', settings: 'Settings' };
+  const fresh = shown !== page; shown = page;
   document.body.classList.remove('out');
   $('nav').hidden = false;
-  $('nav').innerHTML = '<h1>Task Manager</h1><nav>' + Object.entries(tabs).map(([k, v]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${v}</button>`).join('')
-    + `</nav><div class="end"><button class="main" data-new>New task</button><button data-reload>Refresh</button>${avatar(S.me.email)}<button data-out>Sign out</button></div>`;
+  document.querySelectorAll('[data-page]').forEach((b, i) => {
+    b.classList.toggle('on', b.dataset.page === page);
+    if (b.dataset.page === page) b.parentElement.style.setProperty('--i', i);
+  });
+  $('meav').innerHTML = avatar(S.me.email); $('mename').textContent = S.me.name;
+  $('view').className = fresh ? 'enter' : '';
   if (page === 'week') $('view').innerHTML = weeks();
   else if (page === 'settings') $('view').innerHTML = settings();
   else {
-    $('view').innerHTML = heading(tabs[page], 'Done shows this week. Older work is under Weeks.') + filters() + '<div id="boardbox"></div>';
-    drawBoard();
+    const mine = S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
+    const done = mine.filter(t => t.status === 'Done').length, typed = $('quick')?.value || '';
+    $('view').innerHTML = heading(tabs[page], 'Done shows this week. Older work is under Weeks.')
+      + `<div class="strip"><span>${done} of ${mine.length} done</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
+      + filters() + '<div id="boardbox"></div>';
+    $('quick').value = typed;
+    paintBoard();
   }
 }
+const render = () => motion(draw);
+function toast(text, label, run) {
+  const el = document.createElement('div'), box = $('toasts');
+  el.className = 'toast'; el.textContent = text;
+  if (label) {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = e => { e.stopPropagation(); el.remove(); run(); }; el.append(b);
+  }
+  box.append(el);
+  if (box.showPopover) { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); }
+  setTimeout(() => el.remove(), 6000);
+}
+function restore(id) {
+  const t = S.deleted.find(x => x.id === id); if (!t) return;
+  S.deleted = S.deleted.filter(x => x !== t); S.tasks.push(t); change('restore', { id });
+}
 function saveMember(m) {
-  if (!m.name || !m.email) return alert('Name and email are required.');
+  if (!m.name || !m.email) return toast('Name and email are required.');
   const found = S.members.find(x => x.email === m.email);
   if (m.active === 'No') S.members = S.members.filter(x => x !== found);
   else if (found) found.name = m.name;
@@ -272,7 +254,7 @@ function openTask(t) {
   $('dlg').showModal();
   $('close').onclick = () => $('dlg').close();
   $('save').onclick = () => {
-    if (!$('title').value.trim()) return alert('Title is required.');
+    if (!$('title').value.trim()) return toast('Title is required.');
     const data = {};
     ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label'].forEach(f => {
       let v = $(f).value;
@@ -287,9 +269,8 @@ function openTask(t) {
     change('save', { ...data, id: t.id, isNew });
   };
   if ($('del')) $('del').onclick = () => {
-    if (!confirm('Delete this task?')) return;
     S.tasks = S.tasks.filter(x => x.id !== t.id); S.deleted.push(t); $('dlg').close();
-    change('remove', { id: t.id });
+    change('remove', { id: t.id }); toast('Task deleted', 'Undo', () => restore(t.id));
   };
   if (!isNew) showComments(t.id);
 }
@@ -313,16 +294,25 @@ document.addEventListener('click', e => {
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), active: 'Yes' });
   else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
   else if ('copy' in b.dataset) navigator.clipboard.writeText(location.href).then(() => b.textContent = 'Link copied');
-  else if (b.dataset.restore) { const t = S.deleted.find(x => x.id === b.dataset.restore); S.deleted = S.deleted.filter(x => x !== t); S.tasks.push(t); change('restore', { id: t.id }); }
+  else if (b.dataset.restore) restore(b.dataset.restore);
+  else if (b.dataset.add) openTask({ assignee: page === 'team' && F.who || S.me.email, status: b.dataset.add, priority: 'Medium', week: S.week, creator: '' });
   else if ('reload' in b.dataset) { $('msg').textContent = 'Updating…'; load(); }
-  else if ('out' in b.dataset) { if (jobs.length) return alert('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); localStorage.removeItem('data'); S = null; signIn(); }
+  else if ('out' in b.dataset) { if (jobs.length) return toast('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); localStorage.removeItem('data'); S = null; signIn(); }
   else if (b.dataset.id && S) openTask(S.tasks.find(t => t.id === b.dataset.id));
 });
 // Drag a card to another column to change its status
-document.addEventListener('dragstart', e => e.dataTransfer.setData('text', e.target.dataset.id));
+document.addEventListener('dragstart', e => { e.dataTransfer.setData('text', e.target.dataset.id); e.target.classList.add('dragging'); });
 const mark = col => document.querySelectorAll('.col').forEach(c => c.classList.toggle('over', c === col));
 document.addEventListener('dragover', e => { const col = e.target.closest('.col'); mark(col); if (col) e.preventDefault(); });
-document.addEventListener('dragend', () => mark(null));
+document.addEventListener('dragend', e => { e.target.classList.remove('dragging'); mark(null); });
+// N: new task, /: search, Ctrl or Cmd + Enter: save
+document.addEventListener('keydown', e => {
+  if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('save').click(); return; }
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'n') { e.preventDefault(); openTask({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '' }); }
+  const q = document.querySelector('[type=search]');
+  if (e.key === '/' && q) { e.preventDefault(); q.focus(); }
+});
 document.addEventListener('drop', e => {
   const col = e.target.closest('.col'); if (!col) return;
   e.preventDefault();
@@ -332,7 +322,7 @@ document.addEventListener('drop', e => {
   update(t, { status }); change('save', { id, status });
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-setInterval(() => { if (token && S && !document.hidden && !$('dlg').open && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); }, 20000);
+setInterval(() => { if (token && S && !document.hidden && !$('dlg').open && !document.querySelector('.dragging') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); }, 20000);
 </script>
 <script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
 </body>
