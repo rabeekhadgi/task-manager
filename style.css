@@ -60,3 +60,4 @@ label:not(.check){display:block;margin-bottom:12px;font-size:13px;color:var(--mu
 .rail nav{position:fixed;inset:auto 0 0;z-index:2;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.rail nav i{display:none}.rail nav button{flex-direction:column;justify-content:center;gap:0;font-size:11px;padding:2px}.rail nav button.on{background:var(--tint);border-radius:var(--bend)}
 body:not(.out) main{margin:0;padding:18px 14px 90px}.out #welcome{grid-template-columns:1fr;text-align:center}#welcome img{order:-1;max-width:240px}#signin{display:flex;justify-content:center}kbd{display:none}dialog{border-radius:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.preview{display:block;width:100%;border-radius:8px}
