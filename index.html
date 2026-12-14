@@ -5,31 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task Manager</title>
 <script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--ink:#17232f;--mute:#5d6b78;--line:#cfd7de;--accent:#0b6e75}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131a20;--card:#1e2831;--ink:#e6edf2;--mute:#9aa9b5;--line:#34424e;--accent:#4fc0c6}}
+:root{color-scheme:light;--bg:#f3f4f9;--card:#fff;--ink:#1b1d36;--mute:#62657f;--line:#dcdeea;--accent:#4b45c6;--on:#fff;--red:#c2333f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#13141f;--card:#1f2130;--ink:#eceefa;--mute:#a2a5c0;--line:#33364b;--accent:#a5a0ff;--on:#15162a;--red:#ff8a92}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-header,main{padding:12px 16px}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
-button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-button{cursor:pointer}
-button.on,button.main{border-color:var(--accent);color:var(--accent);font-weight:600}
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto}
-.col{min-height:200px;border-top:3px solid var(--accent);padding-top:4px}
-.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:10px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;display:block}
-.Medium{border-left-color:#3b7dd8}.High{border-left-color:#d98a00}.Urgent{border-left-color:#d13b3b}
-small,.mute{color:var(--mute)}
-dialog{width:min(560px,94vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
-label{display:block;margin-bottom:8px}
-label>*{display:block;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-#msg{color:var(--accent)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;font-weight:500}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{font-size:19px}
+nav{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:10px}
+nav button{border:0;background:none;color:var(--mute);padding:6px 12px}
+nav button.on{background:var(--card);color:var(--ink);font-weight:600}
+.end{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{padding:20px;max-width:1400px;margin:auto}
+#msg{color:var(--mute);margin:0 0 8px;min-height:1.5em}
+.title{font-size:28px;margin-bottom:2px}
+.sub{color:var(--mute);margin:0 0 18px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.col{--c:#6b7194;background:color-mix(in srgb,var(--c) 11%,var(--bg));border-radius:14px;padding:10px;min-height:320px;scroll-snap-align:start;border:2px solid transparent}
+.col[data-status="In Progress"]{--c:#d98a00}
+.col[data-status="In Review"]{--c:#8b4fd6}
+.col[data-status="Done"]{--c:#16915f}
+.col.over{border-color:var(--c);border-style:dashed}
+.col h3{font-size:15px;display:flex;align-items:center;gap:8px;margin:2px 4px 12px}
+.col h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.col h3 small{margin-left:auto;color:var(--mute)}
+.card{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:10px;overflow-wrap:anywhere}
+.card b{display:block;font-weight:600}
+.desc{color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px;color:var(--mute)}
+.chip{--p:#6b7194;background:color-mix(in srgb,var(--p) 15%,transparent);color:color-mix(in srgb,var(--p) 65%,var(--ink));border-radius:99px;padding:1px 9px;font-weight:600}
+.Medium{--p:#3b6fd8}.High{--p:#d98a00}.Urgent,.late{--p:#d13b4b}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on);font-size:11px;font-weight:600;flex:none}
+.meta .av{margin-left:auto}
+.empty{color:var(--mute);text-align:center;font-size:13px;padding:18px 0}
+.person{margin-bottom:28px}
+.person h3{display:flex;gap:10px;align-items:center}
+progress{width:100%;height:8px;accent-color:#16915f;margin:10px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+dialog{width:min(600px,94vw);max-height:90vh;padding:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+dialog::backdrop{background:rgba(15,16,35,.55)}
+dialog h2{margin-bottom:14px}
+dialog h3{margin:22px 0 8px}
+label{display:block;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--mute)}
+label>*{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400}
+input,select,textarea{background:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#del{margin-left:auto;color:var(--red)}
+.note{background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#welcome{text-align:center;margin:12vh auto 24px}
+#welcome h1{font-size:36px;margin-bottom:8px}
+#signin{display:flex;justify-content:center}
+body:not(.out) #welcome{display:none}
+.out #msg{text-align:center}
 </style>
 </head>
 <body>
 <header id="nav" hidden></header>
 <main>
+  <div id="welcome"><h1>Team Task Manager</h1><span>Plan the week, move work forward, finish together.</span></div>
   <p id="msg" role="status">Loading…</p>
   <div id="signin"></div>
   <div id="view"></div>
@@ -56,7 +98,7 @@ function start() {
 }
 function signIn() {
   token = null; sessionStorage.removeItem('token');
-  $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = 'Sign in to see your tasks.';
+  document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = 'Sign in to see your tasks.';
   $('signin').innerHTML = '';
   google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
 }
@@ -104,33 +146,43 @@ function update(t, data) {
   Object.assign(t, data);
   t.completedAt = t.status === 'Done' ? t.completedAt || stamp() : '';
 }
+const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const avatar = email => `<span class="av" title="${esc(name(email))}">${esc(initials(email))}</span>`;
+const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < new Date().toLocaleDateString('en-CA');
-  return `<button class="card ${esc(t.priority)}" draggable="true" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><br>
-  <small>${esc(name(t.assignee))}, ${esc(t.priority)}${t.due ? ', due ' + esc(t.due) : ''}${late ? ' (overdue)' : ''}</small></button>`;
+  const n = S.comments.filter(c => c.taskId === t.id).length;
+  return `<button class="card" draggable="true" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>
+  ${t.description ? `<span class="desc">${esc(t.description)}</span>` : ''}
+  <span class="meta"><span class="chip ${esc(t.priority)}">${esc(t.priority)}</span>
+  ${t.due ? `<span class="${late ? 'chip late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
+  ${n ? `<span>${n} comment${n > 1 ? 's' : ''}</span>` : ''}${avatar(t.assignee)}</span></button>`;
 }
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s);
-    return `<section class="col" data-status="${esc(s)}"><h3>${esc(s)} <small>${items.length}</small></h3>${items.map(card).join('') || '<p class="mute">No tasks</p>'}</section>`;
+    return `<section class="col" data-status="${esc(s)}"><h3>${esc(s)} <small>${items.length}</small></h3>${items.map(card).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
   }).join('') + '</div>';
 }
+const heading = (title, sub) => `<h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p>`;
 function render() {
   const tabs = { mine: 'My Tasks', team: 'Team Board', week: 'Weekly Summary' };
+  document.body.classList.remove('out');
   $('nav').hidden = false;
-  $('nav').innerHTML = Object.entries(tabs).map(([k, v]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${v}</button>`).join('')
-    + `<button class="main" data-new>New task</button><button data-reload>Refresh</button><small>${esc(S.me.name)}</small><button data-out>Sign out</button>`;
-  if (page === 'mine') $('view').innerHTML = board(S.tasks.filter(t => t.assignee === S.me.email));
-  if (page === 'team') $('view').innerHTML = board(S.tasks);
-  if (page === 'week') {
-    $('view').innerHTML = `<p>Week starting ${esc(S.week)}</p>` + S.members.map(m => {
-      const mine = S.tasks.filter(t => t.assignee === m.email);
-      const open = mine.filter(t => t.status !== 'Done' && t.week <= S.week);
-      const done = mine.filter(t => t.completedAt.slice(0, 10) >= S.week);
-      return `<h3>${esc(m.name)}: ${done.length} done, ${open.length} open</h3>${open.concat(done).map(card).join('')}`;
-    }).join('');
-  }
+  $('nav').innerHTML = '<h1>Task Manager</h1><nav>' + Object.entries(tabs).map(([k, v]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${v}</button>`).join('')
+    + `</nav><div class="end"><button class="main" data-new>New task</button><button data-reload>Refresh</button>${avatar(S.me.email)}<button data-out>Sign out</button></div>`;
+  const mine = S.tasks.filter(t => t.assignee === S.me.email);
+  const open = list => list.filter(t => t.status !== 'Done').length;
+  if (page === 'mine') $('view').innerHTML = heading('My Tasks', `${S.me.name}, you have ${open(mine)} open.`) + board(mine);
+  if (page === 'team') $('view').innerHTML = heading('Team Board', `${open(S.tasks)} open across the team.`) + board(S.tasks);
+  if (page === 'week') $('view').innerHTML = heading('Weekly Summary', 'Week starting ' + day(S.week)) + S.members.map(m => {
+    const theirs = S.tasks.filter(t => t.assignee === m.email);
+    const todo = theirs.filter(t => t.status !== 'Done' && t.week <= S.week);
+    const done = theirs.filter(t => t.completedAt.slice(0, 10) >= S.week);
+    return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><progress max="${todo.length + done.length || 1}" value="${done.length}" aria-label="Completed this week"></progress><p class="sub">${done.length} done, ${todo.length} open</p><div class="cards">${todo.concat(done).map(card).join('')}</div></section>`;
+  }).join('');
 }
+
 function openTask(t) {
   const isNew = !t.id;
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
@@ -145,8 +197,8 @@ function openTask(t) {
   <label>Due date<input type="date" id="due" value="${esc(t.due)}"></label>
   <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label></div>
   ${isNew ? '' : `<p><small>Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</small></p>`}
-  <button class="main" id="save">Save task</button> <button id="close">Close</button>
-  ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}
+  <div class="actions"><button class="main" id="save">Save task</button> <button id="close">Close</button>
+  ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>
   <div id="more"></div>`;
   $('dlg').showModal();
   $('close').onclick = () => $('dlg').close();
@@ -173,7 +225,7 @@ function openTask(t) {
   if (!isNew) showComments(t.id);
 }
 function showComments(taskId) {
-  $('more').innerHTML = '<h3>Comments</h3>' + S.comments.filter(c => c.taskId === taskId).map(c => `<p><b>${esc(name(c.by))}</b> <small>${esc(c.at)}</small><br>${esc(c.text)}</p>`).join('')
+  $('more').innerHTML = '<h3>Comments</h3>' + S.comments.filter(c => c.taskId === taskId).map(c => `<p class="note"><b>${esc(name(c.by))}</b> <small>${esc(c.at)}</small><br>${esc(c.text)}</p>`).join('')
     + '<label>Add a comment<textarea id="text"></textarea></label><button id="post">Post comment</button>';
   $('post').onclick = () => {
     const text = $('text').value.trim(); if (!text) return;
@@ -193,7 +245,9 @@ document.addEventListener('click', e => {
 });
 // Drag a card to another column to change its status
 document.addEventListener('dragstart', e => e.dataTransfer.setData('text', e.target.dataset.id));
-document.addEventListener('dragover', e => { if (e.target.closest('.col')) e.preventDefault(); });
+const mark = col => document.querySelectorAll('.col').forEach(c => c.classList.toggle('over', c === col));
+document.addEventListener('dragover', e => { const col = e.target.closest('.col'); mark(col); if (col) e.preventDefault(); });
+document.addEventListener('dragend', () => mark(null));
 document.addEventListener('drop', e => {
   const col = e.target.closest('.col'); if (!col) return;
   e.preventDefault();
