@@ -24,7 +24,7 @@
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
-let token = sessionStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
+let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
 const F = { q: '', who: '', priority: '', label: '', late: false };
 try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.deleted) S = null; } catch (e) {}
 const $ = id => document.getElementById(id);
@@ -33,8 +33,8 @@ const name = email => (S.members.find(m => m.email === email) || {}).name || ema
 
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
-    token = r.credential; sessionStorage.setItem('token', token); $('signin').innerHTML = ''; $('msg').textContent = 'Loading…';
-    load(); pump();
+    token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = ''; $('msg').textContent = 'Loading…';
+    api('login').then(o => { token = o.session; localStorage.setItem('token', token); }).catch(() => {}).then(() => { load(); pump(); });
   }});
   if (!token) return signIn();
   if (S) { owner = S.me.email; render(); }
@@ -42,7 +42,7 @@ function start() {
   load();
 }
 function signIn() {
-  token = null; sessionStorage.removeItem('token');
+  token = null; localStorage.removeItem('token');
   document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
   google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
@@ -77,7 +77,7 @@ async function pump() {
   let failed = false;
   while (jobs.length) {
     $('msg').textContent = 'Saving…';
-    try { await api(jobs[0].action, jobs[0].data); jobs.shift(); }
+    try { const r = await api(jobs[0].action, jobs[0].data); jobs.shift(); if (r && r.reload) failed = true; }
     catch (e) {
       if (e.message === 'SIGN_IN') { sending = false; return signIn(); } // kept until you sign in
       jobs.shift(); failed = true;
@@ -246,37 +246,76 @@ function openTask(t) {
   <label>Priority<select id="priority">${opts(S.priorities, t.priority)}</select></label>
   <label>Due date<input type="date" id="due" value="${esc(t.due)}"></label>
   <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label>
-  <label>Label or project<input id="label" list="labels" value="${esc(t.label)}"><datalist id="labels">${options(labels())}</datalist></label></div>
+  <label>Label or project<input id="label" list="labels" value="${esc(t.label)}"><datalist id="labels">${options(labels())}</datalist></label>
+  <label>Repeat<select id="repeat"><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select></label></div>
+  <input type="hidden" id="checklist"><h3>Checklist</h3><div id="items"></div>
+  <div class="bar"><input id="item" placeholder="New checklist item" aria-label="New checklist item"><button id="additem">Add</button></div>
   ${isNew ? '' : `<p><small>Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</small></p>`}
   <div class="actions"><button class="main" id="save">Save task</button> <button id="close">Close</button>
   ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>
+  ${isNew ? '<p><small>Save the task first to attach files.</small></p>' : '<h3>Attachments</h3><div id="files"></div><input type="file" id="pick" aria-label="Attach a file">'}
   <div id="more"></div>`;
   $('dlg').showModal();
+  $('checklist').value = t.checklist || '';
+  const lines = () => $('checklist').value.split('\n').filter(Boolean);
+  const paint = () => $('items').innerHTML = lines().map((l, i) => `<div class="bar"><label class="check"><input type="checkbox" data-i="${i}" ${l[0] === 'x' ? 'checked' : ''}>${esc(l.slice(2))}</label><button data-x="${i}" aria-label="Remove item">×</button></div>`).join('');
+  const set = a => { $('checklist').value = a.join('\n'); paint(); };
+  $('items').onchange = e => { const a = lines(), i = e.target.dataset.i; a[i] = (e.target.checked ? 'x ' : '- ') + a[i].slice(2); set(a); };
+  $('items').onclick = e => { const i = e.target.dataset.x; if (i) set(lines().filter((l, n) => n !== Number(i))); };
+  $('additem').onclick = () => { const v = $('item').value.trim(); if (v) { set(lines().concat('- ' + v)); $('item').value = ''; } };
+  $('item').onkeydown = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) $('additem').click(); };
+  paint();
   $('close').onclick = () => $('dlg').close();
   $('save').onclick = () => {
     if (!$('title').value.trim()) return toast('Title is required.');
-    const data = {};
-    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label'].forEach(f => {
+    const data = {}, was = {};
+    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'checklist', 'repeat'].forEach(f => {
       let v = $(f).value;
       if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); v = d.toISOString().slice(0, 10); }
-      if (isNew || v !== t[f]) data[f] = v;
+      if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
     });
     if (isNew) {
       Object.assign(t, { id: crypto.randomUUID(), creator: S.me.email, createdAt: stamp(), completedAt: '' });
       S.tasks.push(t);
     }
     update(t, data); $('dlg').close();
-    change('save', { ...data, id: t.id, isNew });
+    change('save', { ...data, id: t.id, isNew, was: isNew ? undefined : was });
   };
   if ($('del')) $('del').onclick = () => {
     S.tasks = S.tasks.filter(x => x.id !== t.id); S.deleted.push(t); $('dlg').close();
     change('remove', { id: t.id }); toast('Task deleted', 'Undo', () => restore(t.id));
   };
-  if (!isNew) showComments(t.id);
+  if (!isNew) { showComments(t.id); attachments(t); }
+}
+function attachments(t) {
+  const list = () => $('files').innerHTML = JSON.parse(t.files || '[]').map(f => `<div class="bar"><span>${esc(f.name)}</span><button data-file="${esc(f.id)}">Show</button></div>`).join('');
+  list();
+  $('files').onclick = async e => {
+    const b = e.target.closest('[data-file]'); if (!b) return;
+    b.disabled = true; b.textContent = 'Opening…';
+    try {
+      const f = await api('file', { taskId: t.id, fileId: b.dataset.file }), label = b.previousElementSibling.textContent;
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), c => c.charCodeAt(0))], { type: f.type }));
+      const image = /^image\/(png|jpe?g|gif|webp)$/.test(f.type);
+      b.outerHTML = `${image ? `<img class="preview" src="${url}" alt="">` : ''}<a href="${url}" download="${esc(label)}">Download</a>`;
+    } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Show'; }
+  };
+  $('pick').onchange = e => {
+    const input = e.target, f = input.files[0]; if (!f) return;
+    if (f.size > 5e6 || jobs.length) { input.value = ''; return toast(jobs.length ? 'Still saving. Try again in a few seconds.' : 'Files must be under 5 MB.'); }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      input.disabled = true; toast('Uploading ' + f.name);
+      try { edits++; t.files = (await api('upload', { taskId: t.id, name: f.name, type: f.type, data: reader.result.split(',')[1] })).files; keep(); list(); toast('File attached'); }
+      catch (err) { toast(err.message); }
+      input.disabled = false; input.value = '';
+    };
+    reader.readAsDataURL(f);
+  };
 }
 function showComments(taskId) {
   $('more').innerHTML = '<h3>Comments</h3>' + S.comments.filter(c => c.taskId === taskId).map(c => `<p class="note"><b>${esc(name(c.by))}</b> <small>${esc(c.at)}</small><br>${esc(c.text)}</p>`).join('')
-    + '<label>Add a comment<textarea id="text"></textarea></label><button id="post">Post comment</button>';
+    + '<label>Add a comment<textarea id="text" placeholder="Use @name to notify someone"></textarea></label><button id="post">Post comment</button>';
   $('post').onclick = () => {
     const text = $('text').value.trim(); if (!text) return;
     const c = { id: crypto.randomUUID(), taskId, text };
@@ -297,7 +336,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.restore) restore(b.dataset.restore);
   else if (b.dataset.add) openTask({ assignee: page === 'team' && F.who || S.me.email, status: b.dataset.add, priority: 'Medium', week: S.week, creator: '' });
   else if ('reload' in b.dataset) { $('msg').textContent = 'Updating…'; load(); }
-  else if ('out' in b.dataset) { if (jobs.length) return toast('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); localStorage.removeItem('data'); S = null; signIn(); }
+  else if ('out' in b.dataset) { if (jobs.length) return toast('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); S = null; signIn(); }
   else if (b.dataset.id && S) openTask(S.tasks.find(t => t.id === b.dataset.id));
 });
 // Drag a card to another column to change its status
