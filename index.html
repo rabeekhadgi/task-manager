@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task Manager</title>
-<script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f3f4f9;--card:#fff;--ink:#1b1d36;--mute:#62657f;--line:#dcdeea;--accent:#4b45c6;--on:#fff;--red:#c2333f}
@@ -81,7 +80,7 @@ body:not(.out) #welcome{display:none}
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 let token = sessionStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner;
-try { if (token) S = JSON.parse(localStorage.getItem('data')); } catch (e) {}
+try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.comments) S = null; } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const name = email => (S.members.find(m => m.email === email) || {}).name || email;
@@ -117,6 +116,7 @@ async function load() {
     const data = await api('list');
     if (before !== edits || !token) return; // you changed something meanwhile
     if (owner && owner !== data.me.email) jobs = [];
+    if (!data.comments) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
   } catch (e) { e.message === 'SIGN_IN' ? signIn() : $('msg').textContent = e.message; }
 }
@@ -259,5 +259,6 @@ document.addEventListener('drop', e => {
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
 setInterval(() => { if (token && S && !document.hidden && !$('dlg').open) load(); }, 60000);
 </script>
+<script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
 </body>
 </html>
