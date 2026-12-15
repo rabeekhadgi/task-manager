@@ -562,8 +562,8 @@ $('lb').onclick = e => {
 };
 
 // ---------- The task form ----------
-const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'repeat', 'client'];
-const blank = () => ({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '', client: F.client });
+const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'label', 'repeat', 'client'];
+const blank = () => ({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
 function openTask(t) {
   if (!t) return;
   const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
@@ -585,9 +585,8 @@ function openTask(t) {
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
-  ${fld('Planned week', 'week', `<input type="date" id="week" value="${esc(t.week)}"${lock}>`)}</div>
-  <div class="two">${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
+  ${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div id="files" class="files"></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
@@ -689,7 +688,6 @@ function openTask(t) {
     const data = {}, was = {};
     FIELDS.forEach(f => {
       let v = $(f).value;
-      if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); v = d.toISOString().slice(0, 10); }
       if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
     });
     if (!isNew && !Object.keys(data).length) return $('dlg').close();
