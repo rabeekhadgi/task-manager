@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Becorp Task Manager</title>
 <link rel="icon" href="https://files.catbox.moe/ew7ds8.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://accounts.google.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +19,47 @@
   <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
-  <div id="welcome"><div><h1>Becorp Task Manager</h1><p>Plan the week, move work forward, finish together.</p><div id="signin"></div></div><img src="https://files.catbox.moe/ew7ds8.png" alt=""></div>
+  <div id="welcome">
+    <header class="wl-top">
+      <div class="brand"><img src="https://files.catbox.moe/ew7ds8.png" alt="Becorp logo" width="46" height="46" decoding="async" fetchpriority="high"><span><b>Becorp</b><small>Task Manager</small></span></div>
+      <span class="pill live">Private team workspace</span>
+    </header>
+    <section class="wl-hero">
+      <div class="wl-copy">
+        <span class="pill">Built for the Becorp team</span>
+        <h1>Plan the week.<br><em>Finish it together.</em></h1>
+        <p class="lead">One shared board for every task, owner and deadline. Unfinished work rolls forward on its own, so nothing slips through.</p>
+        <div class="wl-cta"><div id="signin" lang="en"></div><small>Sign in with your invited Google account. You stay signed in on this device.</small></div>
+        <ul class="wl-trust">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Invite-only access</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>Synced on every device</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Stays signed in</li>
+        </ul>
+      </div>
+      <div class="pv-wrap" aria-hidden="true">
+        <div class="pv">
+          <div class="strip"><span><b>This week</b> &middot; 3 of 6 done</span><div class="track"><i style="width:50%"></i></div></div>
+          <div class="pv-cols">
+            <div class="pv-col" style="--c:#8a817e;--f:0%"><h4><span class="ring"></span>To Do <small>2</small></h4>
+              <div class="pv-card"><b>Draft launch plan</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Due 18 Dec</span><span class="av">AK</span></span></div>
+              <div class="pv-card"><b>Review vendor quotes</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Due 20 Dec</span><span class="tag">Ops</span><span class="av">RS</span></span></div></div>
+            <div class="pv-col" style="--c:#c27c0e;--f:50%"><h4><span class="ring"></span>In Progress <small>1</small></h4>
+              <div class="pv-card"><b>Update client deck</b><span class="meta"><span class="pri Urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-9M19 19V4"/></svg>Urgent</span><span>Due Fri</span><span class="av">MJ</span></span></div></div>
+            <div class="pv-col" style="--c:#2b805a;--f:100%"><h4><span class="ring"></span>Done <small>3</small></h4>
+              <div class="pv-card"><b>Weekly report</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Done</span><span class="av">AK</span></span></div>
+              <div class="pv-card"><b>Onboard new hire</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Done</span><span class="av">RS</span></span></div></div>
+          </div>
+        </div>
+        <div class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Weekly report marked done</div>
+      </div>
+    </section>
+    <section class="wl-feats">
+      <div class="panel feat"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span><h3>A steady weekly rhythm</h3><p class="sub">Plan each week. Unfinished tasks roll forward automatically and repeating tasks return on schedule.</p></div>
+      <div class="panel feat"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg></span><h3>One shared board</h3><p class="sub">Drag tasks between stages, assign owners, set priorities and talk it through with @mentions.</p></div>
+      <div class="panel feat"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg></span><h3>Always in the loop</h3><p class="sub">Morning reminders for due work, a clear history of past weeks, and everything synced across devices.</p></div>
+    </section>
+    <footer class="wl-foot"><span>&copy; Becorp</span><span>Access is limited to invited team members</span></footer>
+  </div>
   <p id="msg" role="status">Loading…</p>
   <div id="view"></div>
 </main>
@@ -26,7 +70,8 @@ const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleuser
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
 const F = { q: '', who: '', priority: '', label: '', late: false };
-try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.deleted) S = null; } catch (e) {}
+try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.comments) S = null; } catch (e) {}
+if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const name = email => (S.members.find(m => m.email === email) || {}).name || email;
@@ -34,10 +79,12 @@ const name = email => (S.members.find(m => m.email === email) || {}).name || ema
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
     token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = ''; $('msg').textContent = 'Loading…';
-    api('login').then(o => { token = o.session; localStorage.setItem('token', token); }).catch(() => {}).then(() => { load(); pump(); });
+    shell(who(r.credential)); // dashboard frame appears at once
+    load(); // starts loading tasks right away
+    api('login').then(o => { token = o.session; localStorage.setItem('token', token); }).catch(() => {}).then(pump); // long login saved in the background
   }});
   if (!token) return signIn();
-  if (S) { owner = S.me.email; render(); }
+  if (S) { owner = S.me.email; render(); } else shell('');
   $('msg').textContent = S ? 'Updating…' : 'Loading…';
   load();
 }
@@ -45,7 +92,20 @@ function signIn() {
   token = null; localStorage.removeItem('token');
   document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
-  google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large' });
+  google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en' });
+}
+// Shows the dashboard frame and loading placeholders before the data arrives
+function who(jwt) {
+  try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).name || ''; } catch (e) { return ''; }
+}
+function shell(person) {
+  document.body.classList.remove('out'); $('nav').hidden = false;
+  document.querySelectorAll('[data-page]').forEach((b, i) => { b.classList.toggle('on', b.dataset.page === page); if (b.dataset.page === page) b.parentElement.style.setProperty('--i', i); });
+  $('meav').innerHTML = person ? `<span class="av">${esc(person.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span>` : '';
+  $('mename').textContent = person;
+  $('view').className = 'enter';
+  $('view').innerHTML = '<div class="head"><div><div class="sk" style="width:190px;height:30px;margin-bottom:10px"></div><div class="sk" style="width:280px;height:14px"></div></div></div>'
+    + '<div class="board">' + [3, 2, 2, 1].map(n => `<section class="col"><div class="sk" style="width:90px;height:14px;margin:4px 2px 14px"></div>${'<div class="sk sk-card"></div>'.repeat(n)}</section>`).join('') + '</div>';
 }
 async function api(action, data) {
   const res = await fetch(API, { method: 'POST', body: JSON.stringify({ token, action, data }) });
@@ -62,9 +122,12 @@ async function load() {
     const data = await api('list');
     if (before !== edits || !token) return; // you changed something meanwhile
     if (owner && owner !== data.me.email) jobs = [];
-    if (!data.deleted) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
+    if (!data.comments) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
-  } catch (e) { e.message === 'SIGN_IN' ? signIn() : $('msg').textContent = e.message; }
+  } catch (e) {
+    if (e.message === 'SIGN_IN') signIn();
+    else { if (!S && /not a member/.test(e.message)) { google.accounts.id.disableAutoSelect(); signIn(); } $('msg').textContent = e.message; }
+  }
 }
 // Shows the change at once, then saves in the background
 function change(action, data) {
@@ -101,7 +164,7 @@ function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < new Date().toLocaleDateString('en-CA');
   const n = S.comments.filter(c => c.taskId === t.id).length;
   return `<button class="card" draggable="true" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>
-  ${t.description ? `<span class="desc">${esc(t.description)}</span>` : ''}
+  ${t.description ? `<span class="desc">${esc(t.description.replace(/\*\*/g, ''))}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}">${bars(t.priority)}${esc(t.priority)}</span>
   ${t.due ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
   ${t.label ? `<span class="tag">${esc(t.label)}</span>` : ''}${n ? `<span title="Comments">${icon('M4 5h16v11H9l-5 4z')}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
@@ -109,10 +172,10 @@ function card(t) {
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
-    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small><button data-add="${esc(s)}" aria-label="Add task to ${esc(s)}">${icon('M12 5v14M5 12h14')}</button></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
+    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, sub) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div><div class="actions"><button class="icon" data-reload aria-label="Refresh" title="Refresh">${icon('M20 11a8 8 0 1 0-2 6M20 5v6h-6')}</button><button class="main" data-new title="Shortcut: N">${icon('M12 5v14M5 12h14')}New task</button></div></div>`;
+const heading = (title, sub) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div><div class="actions"><button class="main" data-new title="Shortcut: N">${icon('M12 5v14M5 12h14')}New task</button></div></div>`;
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -126,8 +189,7 @@ function filtered() {
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="composer">${icon('M12 5v14M5 12h14')}<input id="quick" placeholder="Add a task for this week" aria-label="Quick add"><kbd>Enter</kbd></div>
-  <div class="bar"><input type="search" data-f="q" value="${esc(F.q)}" placeholder="Search" aria-label="Search">
+  return `<div class="bar"><input type="search" data-f="q" value="${esc(F.q)}" placeholder="Search" aria-label="Search">
   ${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label></div>`;
 }
@@ -146,12 +208,10 @@ function weeks() {
 }
 function settings() {
   const admin = S.me.role === 'Admin';
-  const gone = S.deleted.filter(t => admin || t.creator === S.me.email);
-  return heading('Settings', 'Your name, your team and deleted tasks.')
+  return heading('Settings', 'Your name and your team.')
     + `<section class="panel"><h3>Your name</h3><div class="bar"><input id="myname" value="${esc(S.me.name)}" aria-label="Your name"><button class="main" data-rename>Save name</button></div></section>`
     + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} (${esc(m.email)})</span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '')
-    + '<section class="panel"><h3>Deleted tasks</h3>' + (gone.map(t => `<div class="bar"><span>${esc(t.title)}</span><button data-restore="${esc(t.id)}">Restore</button></div>`).join('') || '<p class="sub">Tasks you delete appear here.</p>') + '</section>';
+      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '');
 }
 // Cards glide from their old place to the new one
 function motion(paint) {
@@ -184,11 +244,10 @@ function draw() {
   else if (page === 'settings') $('view').innerHTML = settings();
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
-    const done = mine.filter(t => t.status === 'Done').length, typed = $('quick')?.value || '';
+    const done = mine.filter(t => t.status === 'Done').length;
     $('view').innerHTML = heading(tabs[page], 'Done shows this week. Older work is under Weeks.')
       + `<div class="strip"><span>${done} of ${mine.length} done</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
       + filters() + '<div id="boardbox"></div>';
-    $('quick').value = typed;
     paintBoard();
   }
 }
@@ -203,10 +262,6 @@ function toast(text, label, run) {
   box.append(el);
   if (box.showPopover) { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); }
   setTimeout(() => el.remove(), 6000);
-}
-function restore(id) {
-  const t = S.deleted.find(x => x.id === id); if (!t) return;
-  S.deleted = S.deleted.filter(x => x !== t); S.tasks.push(t); change('restore', { id });
 }
 function saveMember(m) {
   if (!m.name || !m.email) return toast('Name and email are required.');
@@ -226,20 +281,14 @@ document.addEventListener('change', e => {
   const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
   update(t, { status }); change('save', { id: t.id, status });
 });
-document.addEventListener('keydown', e => {
-  if (e.target.id !== 'quick' || e.key !== 'Enter' || !e.target.value.trim()) return;
-  const data = { title: e.target.value.trim(), description: '', assignee: page === 'team' && F.who || S.me.email, status: S.statuses[0], priority: 'Medium', due: '', week: S.week, label: F.label };
-  const t = { ...data, id: crypto.randomUUID(), creator: S.me.email, createdAt: stamp(), completedAt: '' };
-  S.tasks.push(t); change('save', { ...data, id: t.id, isNew: true }); $('quick').focus();
-});
-
 function openTask(t) {
   const isNew = !t.id;
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))];
-  $('dlg').innerHTML = `<h2>${isNew ? 'New task' : 'Task details'}</h2>
-  <label>Title<input id="title" value="${esc(t.title)}"></label>
-  <label>Description<textarea id="description" rows="3">${esc(t.description)}</textarea></label>
+  $('dlg').innerHTML = `<button class="icon" id="close" aria-label="Close" title="Close">${icon('M6 6l12 12M18 6L6 18')}</button><h2>${isNew ? 'New task' : 'Task details'}</h2>
+  <label>Title<input id="title" autofocus value="${esc(t.title)}"></label>
+  <div class="field"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button><button type="button" id="bbold" title="Bold (Ctrl or Cmd + B)" aria-label="Bold"><b>B</b></button></div>
+  <div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div></div>
   <div class="two">
   <label>Assigned to<select id="assignee">${opts(people, t.assignee, name)}</select></label>
   <label>Status<select id="status">${opts(S.statuses, t.status)}</select></label>
@@ -248,28 +297,20 @@ function openTask(t) {
   <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label>
   <label>Label or project<input id="label" list="labels" value="${esc(t.label)}"><datalist id="labels">${options(labels())}</datalist></label>
   <label>Repeat<select id="repeat"><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select></label></div>
-  <input type="hidden" id="checklist"><h3>Checklist</h3><div id="items"></div>
-  <div class="bar"><input id="item" placeholder="New checklist item" aria-label="New checklist item"><button id="additem">Add</button></div>
+  
   ${isNew ? '' : `<p><small>Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</small></p>`}
-  <div class="actions"><button class="main" id="save">Save task</button> <button id="close">Close</button>
+  <div class="actions"><button class="main" id="save">Save task</button>
   ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>
+  <div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
   ${isNew ? '<p><small>Save the task first to attach files.</small></p>' : '<h3>Attachments</h3><div id="files"></div><input type="file" id="pick" aria-label="Attach a file">'}
   <div id="more"></div>`;
   $('dlg').showModal();
-  $('checklist').value = t.checklist || '';
-  const lines = () => $('checklist').value.split('\n').filter(Boolean);
-  const paint = () => $('items').innerHTML = lines().map((l, i) => `<div class="bar"><label class="check"><input type="checkbox" data-i="${i}" ${l[0] === 'x' ? 'checked' : ''}>${esc(l.slice(2))}</label><button data-x="${i}" aria-label="Remove item">×</button></div>`).join('');
-  const set = a => { $('checklist').value = a.join('\n'); paint(); };
-  $('items').onchange = e => { const a = lines(), i = e.target.dataset.i; a[i] = (e.target.checked ? 'x ' : '- ') + a[i].slice(2); set(a); };
-  $('items').onclick = e => { const i = e.target.dataset.x; if (i) set(lines().filter((l, n) => n !== Number(i))); };
-  $('additem').onclick = () => { const v = $('item').value.trim(); if (v) { set(lines().concat('- ' + v)); $('item').value = ''; } };
-  $('item').onkeydown = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) $('additem').click(); };
-  paint();
+  editor($('description'), t.description || '');
   $('close').onclick = () => $('dlg').close();
   $('save').onclick = () => {
     if (!$('title').value.trim()) return toast('Title is required.');
     const data = {}, was = {};
-    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'checklist', 'repeat'].forEach(f => {
+    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'repeat'].forEach(f => {
       let v = $(f).value;
       if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); v = d.toISOString().slice(0, 10); }
       if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
@@ -282,10 +323,90 @@ function openTask(t) {
     change('save', { ...data, id: t.id, isNew, was: isNew ? undefined : was });
   };
   if ($('del')) $('del').onclick = () => {
-    S.tasks = S.tasks.filter(x => x.id !== t.id); S.deleted.push(t); $('dlg').close();
-    change('remove', { id: t.id }); toast('Task deleted', 'Undo', () => restore(t.id));
+    $('confirm').hidden = false; $('del').hidden = true; $('confirm').scrollIntoView({ block: 'nearest' });
+  };
+  $('cancel').onclick = () => { $('confirm').hidden = true; $('del').hidden = false; };
+  $('erase').onclick = () => {
+    S.tasks = S.tasks.filter(x => x.id !== t.id); S.comments = S.comments.filter(c => c.taskId !== t.id); $('dlg').close();
+    change('remove', { id: t.id }); toast('Task permanently deleted');
   };
   if (!isNew) { showComments(t.id); attachments(t); }
+}
+// Simple description editor: checklist, bullets, numbers, bold and links.
+// Saved as plain text: "☐ ", "☑ ", "• ", "1. " and **bold**
+const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
+const toHTML = text => text.split('\n').map(line => {
+  let s = esc(line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/((?:https?:\/\/|www\.)[^\s<]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<]*)/gi, '<a>$1</a>')
+    .replace(/^([☐☑]) ?/, (m, c) => BOX(c));
+  return `<div>${s || '<br>'}</div>`;
+}).join('');
+function toText(el) {
+  const inline = n => {
+    if (n.nodeType === 3) return n.nodeValue;
+    if (n.nodeName === 'BR') return n.nextSibling ? '\n' : '';
+    const kids = [...n.childNodes].map(inline).join('');
+    if (/^(B|STRONG)$/.test(n.nodeName)) return kids.trim() ? `**${kids}**` : kids;
+    return /^(DIV|P)$/.test(n.nodeName) ? '\n' + kids : kids;
+  };
+  const lines = []; let loose = null;
+  el.childNodes.forEach(n => {
+    if (/^(DIV|P)$/.test(n.nodeName)) {
+      if (loose !== null) { lines.push(loose); loose = null; }
+      lines.push(inline(n).slice(1));
+    } else if (n.nodeName === 'BR') { lines.push(loose || ''); loose = null; }
+    else loose = (loose || '') + inline(n);
+  });
+  if (loose !== null) lines.push(loose);
+  return lines.join('\n').replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+}
+function editor(el, text) {
+  const cmd = (c, v) => document.execCommand(c, false, v);
+  const line = () => { let n = getSelection().anchorNode; while (n && n !== el && n.parentNode !== el) n = n.parentNode; return n; };
+  el.innerHTML = toHTML(text);
+  Object.defineProperty(el, 'value', { get: () => toText(el) });
+  cmd('defaultParagraphSeparator', 'div');
+  el.onblur = () => el.innerHTML = toHTML(toText(el)); // turns new addresses into links
+  el.onpaste = e => { e.preventDefault(); cmd('insertText', e.clipboardData.getData('text/plain')); };
+  el.onclick = e => {
+    const box = e.target.closest('.box'), a = e.target.closest('a');
+    if (box) box.textContent = box.textContent === '☐' ? '☑' : '☐';
+    else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
+  };
+  el.onkeydown = e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    const current = line(); if (!current) return;
+    const s = current.textContent, m = s.match(/^([☐☑]|•|(\d+)\.)[\s\u00a0]/) || s.match(/^([☐☑])/);
+    if (!m) return;
+    e.preventDefault();
+    if (!s.slice(m[0].length).trim()) { // Enter on an empty item ends the list
+      const r = document.createRange(); r.selectNodeContents(current);
+      getSelection().removeAllRanges(); getSelection().addRange(r); cmd('delete'); return;
+    }
+    cmd('insertParagraph');
+    if (/[☐☑]/.test(m[1])) cmd('insertHTML', BOX('☐'));
+    else cmd('insertText', m[2] ? Number(m[2]) + 1 + '. ' : '• ');
+  };
+  el.oninput = () => {
+    const sel = getSelection(), node = sel.anchorNode, at = sel.anchorOffset;
+    if (!node || node.nodeType !== 3) return;
+    const m = node.nodeValue.slice(0, at).match(/^(\[\]|-)[ \u00a0]$/);
+    if (!m) return;
+    const r = document.createRange(); r.setStart(node, 0); r.setEnd(node, at);
+    sel.removeAllRanges(); sel.addRange(r);
+    if (m[1] === '-') cmd('insertText', '• '); else cmd('insertHTML', BOX('☐'));
+  };
+  $('bbold').onmousedown = $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
+  $('bbold').onclick = () => { el.focus(); cmd('bold'); };
+  $('bcheck').onclick = () => {
+    if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); }
+    const current = line();
+    if (!current || /^[☐☑]/.test(current.textContent)) return;
+    const r = document.createRange(); r.setStart(current.nodeType === 3 ? current : current, 0); r.collapse(true);
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    cmd('insertHTML', BOX('☐'));
+    getSelection().modify?.('move', 'forward', 'lineboundary');
+  };
 }
 function attachments(t) {
   const list = () => $('files').innerHTML = JSON.parse(t.files || '[]').map(f => `<div class="bar"><span>${esc(f.name)}</span><button data-file="${esc(f.id)}">Show</button></div>`).join('');
@@ -333,9 +454,6 @@ document.addEventListener('click', e => {
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), active: 'Yes' });
   else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
   else if ('copy' in b.dataset) navigator.clipboard.writeText(location.href).then(() => b.textContent = 'Link copied');
-  else if (b.dataset.restore) restore(b.dataset.restore);
-  else if (b.dataset.add) openTask({ assignee: page === 'team' && F.who || S.me.email, status: b.dataset.add, priority: 'Medium', week: S.week, creator: '' });
-  else if ('reload' in b.dataset) { $('msg').textContent = 'Updating…'; load(); }
   else if ('out' in b.dataset) { if (jobs.length) return toast('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); S = null; signIn(); }
   else if (b.dataset.id && S) openTask(S.tasks.find(t => t.id === b.dataset.id));
 });
@@ -361,8 +479,10 @@ document.addEventListener('drop', e => {
   update(t, { status }); change('save', { id, status });
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-setInterval(() => { if (token && S && !document.hidden && !$('dlg').open && !document.querySelector('.dragging') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); }, 20000);
+const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !document.querySelector('.dragging') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
+setInterval(sync, 30000);
+document.addEventListener('visibilitychange', sync);
 </script>
-<script src="https://accounts.google.com/gsi/client" async onload="start()"></script>
+<script src="https://accounts.google.com/gsi/client?hl=en" async onload="start()"></script>
 </body>
 </html>
