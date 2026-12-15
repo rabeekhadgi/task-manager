@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -349,6 +349,9 @@ function enhance(root) {
       pop.innerHTML = [...sel.options].map((o, i) => `<div class="opt" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.textContent)}</div>`).join('');
       at = Math.max(0, sel.selectedIndex); pop.hidden = false; box.classList.add('open');
       const r = btn.getBoundingClientRect(); pop.classList.toggle('up', r.bottom + 250 > innerHeight && r.top > 250);
+      pop.style.left = ''; pop.style.right = ''; // a wide list opens leftwards when it would run past the edge
+      const dlg = box.closest('dialog'), edge = (dlg ? dlg.getBoundingClientRect().right : innerWidth) - 12;
+      if (pop.getBoundingClientRect().right > edge) { pop.style.left = 'auto'; pop.style.right = '0'; }
       mark();
     };
     const shut = () => { pop.hidden = true; box.classList.remove('open'); };
