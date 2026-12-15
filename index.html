@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -586,7 +586,7 @@ function openTask(t) {
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
-  ${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}
+  <div class="two">${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}<div></div></div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div id="files" class="files"></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
@@ -850,7 +850,9 @@ document.addEventListener('dragstart', e => {
 document.addEventListener('dragover', e => {
   const col = e.target.closest('.col'); mark(col);
   if (!col || !drag) return dropline.remove();
-  e.preventDefault(); showLine(col, slot(col, e.clientY));
+  e.preventDefault();
+  if (!col.querySelector('.card:not(.dragging)')) return dropline.remove(); // no line in an empty column
+  showLine(col, slot(col, e.clientY));
 });
 document.addEventListener('dragend', () => { drag = null; dropline.remove(); document.querySelectorAll('.dragging').forEach(c => c.classList.remove('dragging')); mark(null); });
 document.addEventListener('drop', e => {
@@ -865,7 +867,7 @@ document.addEventListener('drop', e => {
   if (moved) { update(t, { status }); queue('save', { id, status }); }
   const items = [];
   ids.forEach((x, i) => { const task = S.tasks.find(y => y.id === x), v = String((i + 1) * 1000); if (task && task.sort !== v) { task.sort = v; items.push({ id: x, sort: v }); } });
-  if (items.length) change('order', { items }); else { keep(); render(); }
+  if (items.length) change('reorder', { items }); else { keep(); render(); }
 });
 // N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
 document.addEventListener('keydown', e => {
