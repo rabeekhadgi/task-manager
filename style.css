@@ -212,3 +212,7 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 .adt{flex:none;color:var(--mute);font-size:12px;white-space:nowrap}
 .rng{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:12px}
 @media(max-width:760px){.adt{display:none}}
+
+/* overdue in notifications */
+.ovh{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:14px}
+.ode{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--text)}.ode svg{width:15px;height:15px}
