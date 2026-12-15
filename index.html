@@ -180,11 +180,11 @@ const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) 
 // Cards grow with their title: long titles wrap to two lines, a description is cut with "…"
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < today();
-  const soon = t.due && t.status !== 'Done' && !late && t.due <= addDays(today(), 1);
+  const soon = t.due && t.status !== 'Done' && !late && t.due === today();
   const n = S.comments.filter(c => c.taskId === t.id).length;
   const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
-  return `<button class="card ${esc(t.priority)}" draggable="true" data-id="${esc(t.id)}">
+  return `<button class="card ${esc(t.priority)}" draggable="${page === 'team' ? 'false' : 'true'}" data-id="${esc(t.id)}">
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<b title="${esc(t.title)}"${mine ? ' data-qa="title"' : ''}>${esc(t.title)}</b>
   ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
@@ -195,7 +195,7 @@ const options = (list, sel, label = x => x) => list.map(v => `<option value="${e
 const ord = t => t.sort === undefined || t.sort === '' ? Infinity : Number(t.sort);
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
-    const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week)).sort((a, b) => { const x = ord(a), y = ord(b); return x === y ? 0 : x < y ? -1 : 1; });
+    const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week)).sort(page === 'team' ? (a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '') : (a, b) => { const x = ord(a), y = ord(b); return x === y ? 0 : x < y ? -1 : 1; });
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(card).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
   }).join('') + '</div>';
 }
@@ -816,7 +816,7 @@ document.addEventListener('input', e => {
 });
 // Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
 const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
-addEventListener('scroll', () => { if (!qa.hidden) closePops(); }, true);
+addEventListener('scroll', e => { if (!qa.hidden && !qa.contains(e.target)) closePops(); }, true);
 function quick(el) {
   const t = S.tasks.find(x => x.id === el.closest('.card').dataset.id), k = el.dataset.qa; if (!t) return;
   const set = v => {
@@ -880,7 +880,7 @@ function showLine(col, before) {
   col.append(dropline);
 }
 document.addEventListener('dragstart', e => {
-  if (touching) return e.preventDefault(); // phones use the touch drag below
+  if (touching || page === 'team') return e.preventDefault(); // Team Board is view-only; phones use the touch drag below
   const c = e.target.closest && e.target.closest('.card'); if (!c) return;
   drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging');
 });
@@ -906,7 +906,7 @@ function place(id, col, y) {
   if (items.length) change('reorder', { items }); else { keep(); render(); }
 }
 document.addEventListener('drop', e => {
-  const col = e.target.closest('.col'); if (!col || !drag) return;
+  const col = e.target.closest('.col'); if (!col || !drag || page === 'team') return;
   e.preventDefault(); place(drag, col, e.clientY);
 });
 // Touch: hold a card for a moment, then drag it anywhere (the browser's own drag and drop does not work on phones)
@@ -941,7 +941,7 @@ function startTouch() {
 document.addEventListener('touchstart', e => {
   touching = true; endTouch();
   const c = e.target.closest && e.target.closest('.card');
-  if (!c || e.touches.length !== 1 || !S || $('dlg').open) return;
+  if (!c || e.touches.length !== 1 || !S || $('dlg').open || page === 'team') return;
   const p = e.touches[0];
   tp = { id: c.dataset.id, card: c, x: p.clientX, y: p.clientY, on: false };
   tp.timer = setTimeout(startTouch, 280);
