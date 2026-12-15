@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -81,7 +81,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const member = email => S.members.find(m => m.email === email) || {};
 const name = email => member(email).name || email;
 const handleOf = email => member(email).username || String(email).split('@')[0];
-const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5' };
+const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z', clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5' };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 function start() {
@@ -183,11 +183,12 @@ function card(t) {
   const soon = t.due && t.status !== 'Done' && !late && t.due <= addDays(today(), 1);
   const n = S.comments.filter(c => c.taskId === t.id).length;
   const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
+  const mine = t.creator === S.me.email;
   return `<button class="card ${esc(t.priority)}" draggable="true" data-id="${esc(t.id)}">
-  <b title="${esc(t.title)}">${esc(t.title)}</b>
-  ${t.client ? `<span class="cl" title="${esc(t.client)}"><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
-  <span class="meta"><span class="pri ${esc(t.priority)}"${t.creator === S.me.email ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
-  ${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}" title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
+  ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<b title="${esc(t.title)}"${mine ? ' data-qa="title"' : ''}>${esc(t.title)}</b>
+  ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
+  <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
+  ${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine ? ' data-qa="due"' : ''} title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
   ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee, ' data-qa="assignee"')}</span></button>`;
 }
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
@@ -195,7 +196,7 @@ const ord = t => t.sort === undefined || t.sort === '' ? Infinity : Number(t.sor
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week)).sort((a, b) => { const x = ord(a), y = ord(b); return x === y ? 0 : x < y ? -1 : 1; });
-    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || `<p class="empty"><b>Nothing here yet</b>${s === 'Done' ? 'Finished tasks show up here' : 'Drag a task here'}</p>`}</section>`;
+    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(card).join('') || '<p class="empty">Nothing here yet</p>'}</section>`;
   }).join('') + '</div>';
 }
 const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
@@ -211,7 +212,7 @@ function filtered() {
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
   return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}
-  <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
+  <label class="chip"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>${icon(PATH.clock)}Overdue only</label><button id="clr" class="clear" data-clear ${anyFilter() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
 }
 // Archive: tasks completed before this week, newest first
 const A = { who: '', client: '', from: '', to: '' };
@@ -234,7 +235,7 @@ function archive() {
   return heading('Archive', false)
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', clientList())}`
     + `<label class="rng">Completed from <input type="date" data-a="from" value="${esc(A.from)}" aria-label="Completed from"></label><label class="rng">to <input type="date" data-a="to" value="${esc(A.to)}" aria-label="Completed to"></label>`
-    + `<button id="aclr" data-aclear ${anyA() ? '' : 'hidden'}>Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
+    + `<button id="aclr" class="clear" data-aclear ${anyA() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
 }
 const theme = () => localStorage.getItem('theme') || 'system';
 function setTheme(k) {
@@ -273,7 +274,7 @@ function notes() {
     const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
     const late = mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
     return heading('Notifications', false) + tabs
-      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('client', 'All clients', clients)}<button data-nclear ${N.client ? '' : 'hidden'}>Clear filters</button></div>`
+      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
       + (late.map(t => {
         const d = Math.round((Date.parse(t0) - Date.parse(t.due)) / 864e5);
         return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>Due ${esc(day(t.due))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
@@ -282,7 +283,7 @@ function notes() {
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
   return heading('Notifications', false) + tabs
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.who || N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
     + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !assign && handles(c.text).includes(S.me.username), fresh = c.at > seen;
@@ -813,31 +814,42 @@ document.addEventListener('input', e => {
   if ($('clr')) $('clr').hidden = !anyFilter();
   if (e.target.tagName === 'SELECT' && e.target.nextElementSibling) e.target.nextElementSibling.classList.toggle('act', !!F[k]);
 });
-document.addEventListener('change', e => {
-  if (!e.target.classList.contains('move')) return;
-  const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
-  update(t, { status }); change('save', { id: t.id, status });
-});
 // Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
 const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
 addEventListener('scroll', () => { if (!qa.hidden) closePops(); }, true);
 function quick(el) {
   const t = S.tasks.find(x => x.id === el.closest('.card').dataset.id), k = el.dataset.qa; if (!t) return;
-  const list = k === 'assignee' ? S.members.map(m => m.email) : S.priorities, text = k === 'assignee' ? name : x => x;
-  qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === t[k]}">${esc(text(v))}</div>`).join('');
-  qa.onclick = e => {
-    e.stopPropagation(); const o = e.target.closest('.opt'); if (!o) return;
-    qa.hidden = true;
-    if (o.dataset.v !== t[k]) { update(t, { [k]: o.dataset.v }); change('save', { id: t.id, [k]: o.dataset.v }); }
+  const set = v => {
+    v = String(v).trim(); qa.hidden = true;
+    if (k === 'title' && !v) return;
+    if (v !== (t[k] || '')) { update(t, { [k]: v }); change('save', { id: t.id, [k]: v }); }
   };
+  const typed = k === 'title' || k === 'due';
+  if (typed) {
+    qa.innerHTML = `<div class="qrow"><input class="qin" ${k === 'due' ? 'type="date"' : ''} aria-label="${k === 'due' ? 'Deadline' : 'Title'}" value="${esc(k === 'due' ? t.due : t.title)}"><button class="main" data-qsave>Save</button></div>${k === 'due' && t.due ? '<div class="opt" data-v="">Remove deadline</div>' : ''}`;
+  } else {
+    const list = k === 'assignee' ? S.members.map(m => m.email) : k === 'client' ? [''].concat(clientList()) : S.priorities;
+    const text = k === 'assignee' ? name : k === 'client' ? x => x || 'No client' : x => x;
+    qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === (t[k] || '')}">${esc(text(v))}</div>`).join('');
+  }
+  const inp = qa.querySelector('.qin');
+  qa.onclick = e => {
+    e.stopPropagation();
+    if (e.target.closest('[data-qsave]')) return set(inp.value);
+    const o = e.target.closest('.opt'); if (o) set(o.dataset.v);
+  };
+  qa.onkeydown = e => { if (!inp) return; if (e.key === 'Enter') { e.preventDefault(); set(inp.value); } else if (e.key === 'Escape') qa.hidden = true; };
   qa.hidden = false;
   const r = el.getBoundingClientRect(), h = qa.offsetHeight;
   qa.style.left = Math.max(8, Math.min(r.left, innerWidth - qa.offsetWidth - 8)) + 'px';
   qa.style.top = (r.bottom + h + 12 > innerHeight && r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px';
+  if (inp) { inp.focus(); if (k === 'title') inp.select(); }
 }
 document.addEventListener('click', e => {
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
+  const x = e.target.closest('[data-cdel]');
+  if (x && S) { const id = x.closest('.card').dataset.id; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); return change('remove', { id }); }
   const q = e.target.closest('[data-qa]'); if (q && S && matchMedia('(hover:hover)').matches) return quick(q);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
@@ -868,6 +880,7 @@ function showLine(col, before) {
   col.append(dropline);
 }
 document.addEventListener('dragstart', e => {
+  if (touching) return e.preventDefault(); // phones use the touch drag below
   const c = e.target.closest && e.target.closest('.card'); if (!c) return;
   drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging');
 });
@@ -879,10 +892,9 @@ document.addEventListener('dragover', e => {
   showLine(col, slot(col, e.clientY));
 });
 document.addEventListener('dragend', () => { drag = null; dropline.remove(); document.querySelectorAll('.dragging').forEach(c => c.classList.remove('dragging')); mark(null); });
-document.addEventListener('drop', e => {
-  const col = e.target.closest('.col'); if (!col || !drag) return;
-  e.preventDefault();
-  const id = drag, before = slot(col, e.clientY), t = S.tasks.find(x => x.id === id), status = col.dataset.status;
+// Puts a card in a column at the height y: changes its status and/or its place
+function place(id, col, y) {
+  const before = slot(col, y), t = S.tasks.find(x => x.id === id), status = col.dataset.status;
   dropline.remove(); if (!t) return;
   const now = [...col.querySelectorAll('.card')].map(c => c.dataset.id), ids = now.filter(x => x !== id);
   ids.splice(before ? ids.indexOf(before.dataset.id) : ids.length, 0, id);
@@ -892,7 +904,68 @@ document.addEventListener('drop', e => {
   const items = [];
   ids.forEach((x, i) => { const task = S.tasks.find(y => y.id === x), v = String((i + 1) * 1000); if (task && task.sort !== v) { task.sort = v; items.push({ id: x, sort: v }); } });
   if (items.length) change('reorder', { items }); else { keep(); render(); }
+}
+document.addEventListener('drop', e => {
+  const col = e.target.closest('.col'); if (!col || !drag) return;
+  e.preventDefault(); place(drag, col, e.clientY);
 });
+// Touch: hold a card for a moment, then drag it anywhere (the browser's own drag and drop does not work on phones)
+let tp = null, touching = false;
+const colAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('.col'); };
+function endTouch() {
+  if (!tp) return;
+  clearTimeout(tp.timer); cancelAnimationFrame(tp.raf);
+  if (tp.ghost) tp.ghost.remove();
+  tp.card.classList.remove('dragging'); document.body.classList.remove('tdrag');
+  dropline.remove(); mark(null); drag = null; tp = null;
+}
+function tick() {
+  if (!tp || !tp.on) return;
+  const { cx, cy } = tp, b = document.querySelector('.board');
+  if (b) { const r = b.getBoundingClientRect(); if (cx < r.left + 44) b.scrollLeft -= 14; else if (cx > r.right - 44) b.scrollLeft += 14; } // edges scroll the board
+  if (cy < 80) scrollBy(0, -12); else if (cy > innerHeight - 120) scrollBy(0, 12);
+  const col = colAt(cx, cy); mark(col);
+  if (col && col.querySelector('.card:not(.dragging)')) showLine(col, slot(col, cy)); else dropline.remove();
+  tp.raf = requestAnimationFrame(tick);
+}
+function startTouch() {
+  const c = tp.card, r = c.getBoundingClientRect(), g = c.cloneNode(true);
+  g.removeAttribute('data-id'); g.classList.add('ghost');
+  g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+  document.body.append(g);
+  Object.assign(tp, { on: true, ghost: g, dx: tp.x - r.left, dy: tp.y - r.top, cx: tp.x, cy: tp.y });
+  drag = tp.id; c.classList.add('dragging'); document.body.classList.add('tdrag');
+  if (navigator.vibrate) navigator.vibrate(15);
+  tp.raf = requestAnimationFrame(tick);
+}
+document.addEventListener('touchstart', e => {
+  touching = true; endTouch();
+  const c = e.target.closest && e.target.closest('.card');
+  if (!c || e.touches.length !== 1 || !S || $('dlg').open) return;
+  const p = e.touches[0];
+  tp = { id: c.dataset.id, card: c, x: p.clientX, y: p.clientY, on: false };
+  tp.timer = setTimeout(startTouch, 280);
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!tp) return;
+  const p = e.touches[0];
+  if (!tp.on) { if (Math.hypot(p.clientX - tp.x, p.clientY - tp.y) > 10) endTouch(); return; } // moved before the hold: it is a scroll
+  e.preventDefault();
+  tp.cx = p.clientX; tp.cy = p.clientY;
+  tp.ghost.style.left = p.clientX - tp.dx + 'px'; tp.ghost.style.top = p.clientY - tp.dy + 'px';
+}, { passive: false });
+document.addEventListener('touchend', e => {
+  setTimeout(() => { touching = false; }, 400);
+  if (!tp) return;
+  if (!tp.on) return endTouch();
+  e.preventDefault(); // no tap on the card after a drag
+  const { id, cx, cy } = tp, col = colAt(cx, cy);
+  tp.ghost.remove(); tp.ghost = null;
+  if (col) place(id, col, cy);
+  endTouch();
+});
+document.addEventListener('touchcancel', endTouch);
+document.addEventListener('contextmenu', e => { if (tp) e.preventDefault(); });
 // N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
 document.addEventListener('keydown', e => {
   if ($('lb').open) {
