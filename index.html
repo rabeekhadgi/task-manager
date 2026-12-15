@@ -10,12 +10,13 @@
 <link rel="preconnect" href="https://accounts.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
   <div class="brand"><img src="https://files.catbox.moe/ew7ds8.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
-  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
   <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
@@ -80,13 +81,6 @@ const name = email => member(email).name || email;
 const handleOf = email => member(email).username || String(email).split('@')[0];
 const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5' };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const SUB = {
-  mine: 'Everything assigned to you this week. Unfinished tasks move to next week on their own.',
-  team: 'What everyone is working on this week. Filter by person, client or priority.',
-  week: 'Look back at any week to see who finished what and what stayed open.',
-  notes: 'Comments on your tasks and mentions of you.',
-  settings: 'Your profile and your team.'
-};
 
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
@@ -197,7 +191,7 @@ function board(list) {
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, sub, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
+const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -217,7 +211,7 @@ function filters() {
 // Past weeks are worked out from the created and completed dates
 function weeks() {
   const start = addDays(S.week, wk * 7), end = addDays(start, 7);
-  return heading('Weeks', SUB.week, false)
+  return heading('Weeks', false)
     + `<div class="bar"><button data-wk="-1">Previous week</button><button data-wk="0">This week</button><button data-wk="1">Next week</button><span class="range">${day(start)} – ${day(addDays(start, 6))}${wk ? '' : ' · this week'}</span></div>`
     + S.members.map(m => {
       const theirs = S.tasks.filter(t => t.assignee === m.email);
@@ -227,12 +221,18 @@ function weeks() {
       return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><div class="track"><i style="width:${100 * done.length / (todo.length + done.length || 1)}%"></i></div><p class="sub">${done.length} completed, ${todo.length} ${wk < 0 ? 'left unfinished' : wk ? 'planned' : 'open'}</p><div class="cards">${done.concat(todo).map(card).join('')}</div></section>`;
     }).join('');
 }
+const theme = () => localStorage.getItem('theme') || 'system';
+function setTheme(k) {
+  try { k === 'system' ? localStorage.removeItem('theme') : localStorage.setItem('theme', k); } catch (e) {}
+  k === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.dataset.theme = k;
+}
 function settings() {
   const admin = S.me.role === 'Admin';
-  return heading('Settings', SUB.settings, false)
-    + `<section class="panel"><h3>Your profile</h3><div class="two"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div></div><p class="sub">Teammates type @username to mention you in a comment.</p><button class="main" data-rename>Save profile</button></section>`
+  return heading('Settings', false)
+    + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
+    + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
     + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username (optional)" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '');
+      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username (optional)" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
 }
 
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
@@ -247,8 +247,8 @@ const unread = () => inbox().filter(c => c.at > seenAt()).length;
 function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
 function notes() {
   const seen = seenAt(), list = inbox(), n = list.filter(c => c.at > seen).length;
-  return heading('Notifications', SUB.notes, false)
-    + `<div class="bar"><span class="sub">${n ? n + ' unread' : 'All caught up'}</span><button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div>`
+  return heading('Notifications', false)
+    + `<div class="bar">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div>`
     + (list.map(c => {
       const t = S.tasks.find(x => x.id === c.taskId), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
       return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small><span class="nx">${mentionHtml(c.text)}</span></span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
@@ -272,7 +272,7 @@ const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); enhance(
 const drawBoard = () => motion(paintBoard);
 let shown;
 function draw() {
-  const tabs = { mine: 'My tasks', team: 'Team board' };
+  const tabs = { mine: 'My Tasks', team: 'Team Board' };
   const fresh = shown !== page; shown = page;
   if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), S.comments.reduce((m, c) => c.at > m ? c.at : m, ''));
   document.body.classList.remove('out');
@@ -290,7 +290,7 @@ function draw() {
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
-    $('view').innerHTML = heading(tabs[page], SUB[page])
+    $('view').innerHTML = heading(tabs[page])
       + `<div class="strip"><span>${done} of ${mine.length} done this week</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
@@ -483,11 +483,13 @@ async function prep(f) {
   return { name: f.name, type: f.type || 'application/octet-stream', blob: f, data: await read(f) };
 }
 const isImg = n => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n);
+const canPreview = n => isImg(n) || /\.pdf$/i.test(n); // only photos and PDFs open in the viewer
 const ext = n => (n.includes('.') ? n.split('.').pop() : 'file').slice(0, 4).toUpperCase();
 const tile = (f, canRm) => {
   const busy = f.uploading;
   return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
-  <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : esc(ext(f.name))}</span><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span>
+  <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
+  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' : esc(ext(f.name)) + ' · ' + (canPreview(f.name) ? 'Preview' : 'Download')}</span></span>
   ${!busy && canRm ? `<button class="fx" data-rm aria-label="Remove ${esc(f.name)}" title="Remove">${icon(PATH.x)}</button>` : ''}
   <span class="ask" hidden><span>Remove this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Remove</button></span></span></div>`;
 };
@@ -515,8 +517,7 @@ async function lbShow(i) {
     const a = $('lbdl'); a.href = b.url; a.download = f.name; a.hidden = false;
     box().innerHTML = /^image\//.test(b.type) ? `<img src="${b.url}" alt="${esc(f.name)}">`
       : b.type === 'application/pdf' ? `<iframe src="${b.url}" title="${esc(f.name)}"></iframe>`
-      : /^video\//.test(b.type) ? `<video src="${b.url}" controls></video>`
-      : `<div class="nopv">${icon(PATH.file)}<b>${esc(f.name)}</b><span>No preview for this file type. Use Download.</span></div>`;
+      : `<div class="nopv">${icon(PATH.file)}<b>${esc(f.name)}</b><span>No preview for this file. Use Download.</span></div>`;
   } catch (e) { if (my === LB.tick) box().innerHTML = `<div class="nopv"><span>${esc(e.message)}</span></div>`; }
 }
 $('lb').onclick = e => {
@@ -561,10 +562,9 @@ function openTask(t) {
   <div class="two">${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
-  <h3>Attachments</h3><div id="files" class="files"></div>
-  <label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label>
-  <h3>Comments</h3><div id="clist"></div>
-  <div class="cbox rel"><textarea id="text" rows="2" aria-label="Add a comment" placeholder="Write a comment. Type @ to mention a teammate."></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
+  <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div id="files" class="files"></div>
+  <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
+  <div class="cbox rel"><textarea id="text" rows="1" aria-label="Add a comment" placeholder="Write a comment. Type @ to mention a teammate."></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
   </div>
   <div class="df"><div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
   <button class="main" id="save">Save task</button>${!isNew && t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>`;
@@ -573,6 +573,8 @@ function openTask(t) {
   enhance($('dlg'));
   if (full) suggest($('label'), labels);
   mention($('text'), $('mpop'));
+  const grow = () => { const a = $('text'); a.style.height = 'auto'; a.style.height = Math.max(36, Math.min(a.scrollHeight, 140)) + 'px'; a.style.overflowY = a.scrollHeight > 140 ? 'auto' : 'hidden'; };
+  $('text').addEventListener('input', grow);
 
   // files
   const canRm = f => isNew || [cur().creator, cur().assignee, f.by].includes(S.me.email) || S.me.role === 'Admin';
@@ -580,7 +582,8 @@ function openTask(t) {
   function paintFiles() {
     if (!$('files') || $('dlg').dataset.id !== (t.id || '')) return;
     const list = filesOf();
-    $('files').innerHTML = list.map(f => tile(f, canRm(f))).join('') || '<p class="empty small">No files attached.</p>';
+    $('fcnt').textContent = list.length;
+    $('files').innerHTML = list.map(f => tile(f, canRm(f))).join('') || `<div class="nofile">${icon(PATH.file)}<span>No files attached yet</span></div>`;
     list.forEach(f => { // photo thumbnails, from memory when possible
       if (!isImg(f.name)) return;
       const put = b => { const el = $('files').querySelector(`[data-fid="${CSS.escape(f.id)}"] .th`); if (el) el.style.backgroundImage = `url("${b.url}")`; };
@@ -597,9 +600,18 @@ function openTask(t) {
     }
     paintFiles();
   }
+  async function download(f) {
+    try {
+      toast('Preparing ' + f.name + '…');
+      const b = f.url ? { url: f.url } : await getFile(cur().id, f.id), a = document.createElement('a');
+      a.href = b.url; a.download = f.name; document.body.append(a); a.click(); a.remove();
+    } catch (e) { toast(e.message); }
+  }
   function viewFile(id) {
-    const list = filesOf().filter(f => !f.uploading), at = list.findIndex(f => f.id === id); if (at < 0) return;
-    Object.assign(LB, { files: list.slice(), can: canRm, rm: removeFile, src: f => f.url ? Promise.resolve({ url: f.url, type: f.type }) : getFile(cur().id, f.id) });
+    const all = filesOf().filter(f => !f.uploading), f = all.find(x => x.id === id); if (!f) return;
+    if (!canPreview(f.name)) return download(f); // no preview: just download it
+    const list = all.filter(x => canPreview(x.name)), at = list.findIndex(x => x.id === id);
+    Object.assign(LB, { files: list, can: canRm, rm: removeFile, src: x => x.url ? Promise.resolve({ url: x.url, type: x.type }) : getFile(cur().id, x.id) });
     lbShow(at);
   }
   $('files').onclick = e => {
@@ -638,7 +650,7 @@ function openTask(t) {
     const c = { id: crypto.randomUUID(), taskId: t.id, text };
     if (isNew) pending.comments.push(c);
     else { S.comments.push({ ...c, by: S.me.email, at: stamp() }); change('comment', c); }
-    $('text').value = ''; paintComments(); $('text').focus();
+    $('text').value = ''; grow(); paintComments(); $('text').focus();
   };
 
   $('close').onclick = () => $('dlg').close();
@@ -778,11 +790,11 @@ document.addEventListener('click', e => {
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
   else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
-  else if ('copy' in b.dataset) navigator.clipboard.writeText(location.href).then(() => b.textContent = 'Link copied');
   else if ('out' in b.dataset) {
     if (jobs.length) return toast('Still saving. Try again in a few seconds.');
     google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn();
   }
+  else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; openTask(S.tasks.find(t => t.id === b.dataset.id)); }
 });
 // Drag a card to another column to change its status
