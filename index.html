@@ -197,7 +197,7 @@ function board(list) {
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
+const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -584,7 +584,7 @@ function openTask(t) {
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   $('dlg').dataset.id = t.id || '';
-  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
