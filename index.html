@@ -58,6 +58,7 @@
     <div class="gs">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
       <input id="gq" type="text" placeholder="Search every task, client or person" autocomplete="off" aria-label="Search all tasks">
+      <button type="button" id="gclr" class="gclr" aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <kbd>/</kbd>
       <div id="gres" class="gres" hidden></div>
     </div>
@@ -438,6 +439,7 @@ function gsearch() {
     : `<p class="empty">No tasks match “${esc(q)}”.</p>`;
   $('gres').hidden = false;
 }
+$('gclr').addEventListener('click', () => { $('gq').value = ''; hits = []; $('gres').hidden = true; $('gq').focus(); });
 $('gq').addEventListener('input', gsearch);
 $('gq').addEventListener('focus', gsearch);
 $('gq').addEventListener('keydown', e => {
@@ -744,8 +746,8 @@ function editor(el, text) {
     if (box) box.textContent = box.textContent === '☐' ? '☑' : '☐';
     else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
   };
-  el.onkeydown = e => {
-    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  el.addEventListener('beforeinput', e => { // fires for Enter on desktop and on phone keyboards
+    if (e.inputType !== 'insertParagraph') return;
     const current = line(); if (!current) return;
     const s = current.textContent, m = s.match(/^([☐☑]|•|(\d+)\.)[\s\u00a0]/) || s.match(/^([☐☑])/);
     if (!m) return;
@@ -757,7 +759,7 @@ function editor(el, text) {
     cmd('insertParagraph');
     if (/[☐☑]/.test(m[1])) cmd('insertHTML', BOX('☐'));
     else cmd('insertText', m[2] ? Number(m[2]) + 1 + '. ' : '• ');
-  };
+  });
   el.oninput = () => {
     const sel = getSelection(), node = sel.anchorNode, at = sel.anchorOffset;
     if (!node || node.nodeType !== 3) return;
