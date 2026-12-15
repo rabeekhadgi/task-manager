@@ -73,7 +73,7 @@
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner;
-const F = { who: '', priority: '', label: '', client: '', late: false };
+const F = { who: '', priority: '', client: '', late: false };
 try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
 const $ = id => document.getElementById(id);
@@ -170,47 +170,47 @@ function update(t, data) {
   t.completedAt = t.status === 'Done' ? t.completedAt || stamp() : '';
 }
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-const avatar = email => `<span class="av" title="${esc(name(email))}">${esc(initials(email))}</span>`;
+const avatar = (email, attrs = '') => `<span class="av"${attrs} title="${esc(name(email))}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const fmtAt = at => at ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : '';
 const bars = p => icon(['M5 19v-4', 'M5 19v-4M12 19v-8', 'M5 19v-4M12 19v-8M19 19V7', 'M5 19v-4M12 19v-9M19 19V4'][Math.max(0, S.priorities.indexOf(p))]);
 const handles = text => (String(text).toLowerCase().match(/@[a-z0-9_-]+(?:\.[a-z0-9_-]+)*/g) || []).map(s => s.slice(1));
 const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) => S.members.some(x => x.username === u.toLowerCase()) ? `<span class="men">@${u}</span>` : m);
 
-// Every card is the same size: long titles and descriptions are cut with "…"
+// Cards grow with their title: long titles wrap to two lines, a description is cut with "…"
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < today();
+  const soon = t.due && t.status !== 'Done' && !late && t.due <= addDays(today(), 1);
   const n = S.comments.filter(c => c.taskId === t.id).length;
   const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
-  return `<button class="card" draggable="true" data-id="${esc(t.id)}">
-  <span class="top1"><span class="cl${t.client ? '' : ' none'}">${esc(t.client || 'No client')}</span>${t.label ? `<span class="tag">${esc(t.label)}</span>` : ''}</span>
-  <b title="${esc(t.title)}">${esc(t.title)}</b><span class="desc">${esc(plain)}</span>
-  <span class="meta"><span class="pri ${esc(t.priority)}" title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
-  ${t.due ? `<span class="${late ? 'late' : ''}" title="Deadline${late ? ' (overdue)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
-  ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
+  return `<button class="card ${esc(t.priority)}" draggable="true" data-id="${esc(t.id)}">
+  <b title="${esc(t.title)}">${esc(t.title)}</b>
+  ${t.client ? `<span class="cl" title="${esc(t.client)}"><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
+  <span class="meta"><span class="pri ${esc(t.priority)}"${t.creator === S.me.email ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
+  ${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}" title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
+  ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee, ' data-qa="assignee"')}</span></button>`;
 }
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
 const ord = t => t.sort === undefined || t.sort === '' ? Infinity : Number(t.sort);
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week)).sort((a, b) => { const x = ord(a), y = ord(b); return x === y ? 0 : x < y ? -1 : 1; });
-    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
+    return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || `<p class="empty"><b>Nothing here yet</b>${s === 'Done' ? 'Finished tasks show up here' : 'Drag a task here'}</p>`}</section>`;
   }).join('') + '</div>';
 }
 const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
-const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const anyFilter = () => F.who || F.priority || F.label || F.client || F.late;
+const anyFilter = () => F.who || F.priority || F.client || F.late;
 function filtered() {
   return S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email)
     && (page !== 'team' || !F.who || t.assignee === F.who)
-    && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label) && (!F.client || t.client === F.client)
+    && (!F.priority || t.priority === F.priority) && (!F.client || t.client === F.client)
     && (!F.late || (t.due && t.due < today() && t.status !== 'Done')));
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
+  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
 }
 // Archive: tasks completed before this week, newest first
@@ -397,29 +397,6 @@ function enhance(root) {
     };
   });
 }
-// Suggestions while typing in a text box (used for labels)
-function suggest(input, source) {
-  const pop = document.createElement('div'); pop.className = 'selpop'; pop.hidden = true;
-  input.after(pop); input.parentElement.classList.add('rel');
-  let items = [], at = 0;
-  const hide = () => { pop.hidden = true; };
-  const show = () => {
-    const q = input.value.trim().toLowerCase();
-    items = source().filter(v => v.toLowerCase().includes(q) && v.toLowerCase() !== q);
-    if (!items.length) return hide();
-    at = 0; pop.innerHTML = items.map((v, i) => `<div class="opt${i ? '' : ' on'}" data-i="${i}">${esc(v)}</div>`).join('');
-    closePops(pop); pop.hidden = false;
-  };
-  const mark = () => pop.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === at));
-  input.addEventListener('input', show); input.addEventListener('focus', show); input.addEventListener('blur', hide);
-  input.addEventListener('keydown', e => {
-    if (pop.hidden) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); }
-    else if (e.key === 'Enter' || e.key === 'Tab') { if (e.key === 'Enter') e.preventDefault(); input.value = items[at]; hide(); }
-    else if (e.key === 'Escape') { e.preventDefault(); hide(); }
-  });
-  pop.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.opt'); if (o) { input.value = items[o.dataset.i]; hide(); } });
-}
 // Type @ in a comment to pick a teammate
 function mention(area, pop) {
   let items = [], at = 0, from = 0;
@@ -454,7 +431,7 @@ const hl = (s, q) => { s = String(s); const i = q ? s.toLowerCase().indexOf(q) :
 function searchTasks(q) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   return S.tasks.map(t => {
-    const hay = [t.title, (t.description || '').replace(/\*\*/g, ''), t.client, t.label, name(t.assignee), name(t.creator), t.status].join(' ').toLowerCase();
+    const hay = [t.title, (t.description || '').replace(/\*\*/g, ''), t.client, name(t.assignee), name(t.creator), t.status].join(' ').toLowerCase();
     if (!words.every(w => hay.includes(w))) return null;
     return { t, score: words.every(w => t.title.toLowerCase().includes(w)) ? 0 : 1 };
   }).filter(Boolean).sort((a, b) => a.score - b.score || (b.t.updatedAt || '').localeCompare(a.t.updatedAt || '')).slice(0, 8).map(x => x.t);
@@ -578,7 +555,7 @@ $('lb').onclick = e => {
 };
 
 // ---------- The task form ----------
-const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'label', 'repeat', 'client'];
+const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client'];
 const blank = () => ({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
 function openTask(t) {
   if (!t) return;
@@ -602,7 +579,6 @@ function openTask(t) {
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
-  <div class="two">${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}<div></div></div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div id="files" class="files"></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
@@ -613,7 +589,6 @@ function openTask(t) {
   $('dlg').showModal();
   editor($('description'), t.description || '');
   enhance($('dlg'));
-  if (full) suggest($('label'), labels);
   mention($('text'), $('mpop'));
   const grow = () => { const a = $('text'); a.style.height = 'auto'; a.style.height = Math.max(30, Math.min(a.scrollHeight, 140)) + 'px'; a.style.overflowY = a.scrollHeight > 140 ? 'auto' : 'hidden'; };
   $('text').addEventListener('input', grow);
@@ -843,14 +818,32 @@ document.addEventListener('change', e => {
   const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
   update(t, { status }); change('save', { id: t.id, status });
 });
+// Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
+const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
+addEventListener('scroll', () => { if (!qa.hidden) closePops(); }, true);
+function quick(el) {
+  const t = S.tasks.find(x => x.id === el.closest('.card').dataset.id), k = el.dataset.qa; if (!t) return;
+  const list = k === 'assignee' ? S.members.map(m => m.email) : S.priorities, text = k === 'assignee' ? name : x => x;
+  qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === t[k]}">${esc(text(v))}</div>`).join('');
+  qa.onclick = e => {
+    e.stopPropagation(); const o = e.target.closest('.opt'); if (!o) return;
+    qa.hidden = true;
+    if (o.dataset.v !== t[k]) { update(t, { [k]: o.dataset.v }); change('save', { id: t.id, [k]: o.dataset.v }); }
+  };
+  qa.hidden = false;
+  const r = el.getBoundingClientRect(), h = qa.offsetHeight;
+  qa.style.left = Math.max(8, Math.min(r.left, innerWidth - qa.offsetWidth - 8)) + 'px';
+  qa.style.top = (r.bottom + h + 12 > innerHeight && r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px';
+}
 document.addEventListener('click', e => {
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
+  const q = e.target.closest('[data-qa]'); if (q && S && matchMedia('(hover:hover)').matches) return quick(q);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
-  else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', label: '', client: '', late: false }); render(); }
+  else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
   else if (b.dataset.ntab) { if (N.tab === 'activity') markRead(); N.tab = b.dataset.ntab; render(); }
   else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
   else if ('readall' in b.dataset) { markRead(); render(); }
