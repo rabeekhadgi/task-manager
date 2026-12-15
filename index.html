@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -81,7 +81,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const member = email => S.members.find(m => m.email === email) || {};
 const name = email => member(email).name || email;
 const handleOf = email => member(email).username || String(email).split('@')[0];
-const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z' };
+const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5' };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 function start() {
@@ -197,7 +197,7 @@ function board(list) {
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
+const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -260,24 +260,30 @@ function inbox() {
     .map(t => ({ id: 'a-' + t.id, kind: 'assign', taskId: t.id, by: t.assignedBy, at: t.assignedAt, text: '' }));
   return comments.concat(assigned).sort((a, b) => b.at.localeCompare(a.at));
 }
-const N = { who: '', client: '' };
+const N = { who: '', client: '', tab: 'activity' };
 const unread = () => inbox().filter(c => c.at > seenAt()).length;
 function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
 function notes() {
   const seen = seenAt(), all = inbox(), n = all.filter(c => c.at > seen).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
   const t0 = today(), mineLate = S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0);
-  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).concat(mineLate.map(t => t.client)).filter(Boolean))];
-  const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
-  const late = N.who ? [] : mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
+  const view = N.tab === 'overdue' ? 'overdue' : 'activity';
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
-  const overdue = late.length ? `<h3 class="ovh">Overdue <span class="cnt">${late.length}</span></h3>` + late.map(t => {
-    const d = Math.round((Date.parse(t0) - Date.parse(t.due)) / 864e5);
-    return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>Due ${esc(day(t.due))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
-  }).join('') + '<h3 class="ovh">Activity</h3>' : '';
-  return heading('Notifications', false)
+  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n], ['overdue', 'Overdue', mineLate.length]].map(([k, l, c]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
+  if (view === 'overdue') {
+    const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
+    const late = mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
+    return heading('Notifications', false) + tabs
+      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('client', 'All clients', clients)}<button data-nclear ${N.client ? '' : 'hidden'}>Clear filters</button></div>`
+      + (late.map(t => {
+        const d = Math.round((Date.parse(t0) - Date.parse(t.due)) / 864e5);
+        return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>Due ${esc(day(t.due))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
+      }).join('') || `<p class="empty">${mineLate.length ? 'No overdue tasks match this filter.' : 'No overdue tasks. Nice work!'}</p>`);
+  }
+  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
+  const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
+  return heading('Notifications', false) + tabs
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
     + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
-    + overdue
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !assign && handles(c.text).includes(S.me.username), fresh = c.at > seen;
       const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : mentionHtml(c.text);
@@ -584,7 +590,7 @@ function openTask(t) {
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   $('dlg').dataset.id = t.id || '';
-  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
@@ -678,9 +684,23 @@ function openTask(t) {
   // comments
   function paintComments() {
     const list = isNew ? pending.comments.map(c => ({ ...c, by: S.me.email, at: '' })) : S.comments.filter(c => c.taskId === t.id);
-    $('clist').innerHTML = list.map(c => `<div class="note"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small></div><div class="nx">${mentionHtml(c.text)}</div></div>`).join('') || '<p class="empty small">No comments yet.</p>';
+    $('clist').innerHTML = list.map(c => {
+      const mine = c.by === S.me.email;
+      return `<div class="note"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small>${mine ? `<button class="cx" data-cdel aria-label="Delete comment" title="Delete comment">${icon(PATH.trash)}</button>` : ''}</div><div class="nx">${mentionHtml(c.text)}</div>${mine ? `<div class="cask" hidden><span>Delete this comment?</span><span class="row"><button data-cno>Cancel</button><button class="main" data-cyes data-id="${esc(c.id)}">Delete</button></span></div>` : ''}</div>`;
+    }).join('') || '<p class="empty small">No comments yet.</p>';
   }
   paintFiles(); paintComments();
+  $('clist').onclick = e => { // delete your own comment
+    const note = e.target.closest('.note'); if (!note) return;
+    const ask = note.querySelector('.cask');
+    if (e.target.closest('[data-cdel]')) { ask.hidden = false; return; }
+    if (e.target.closest('[data-cno]')) { ask.hidden = true; return; }
+    const yes = e.target.closest('[data-cyes]'); if (!yes) return;
+    const id = yes.dataset.id;
+    if (isNew) pending.comments = pending.comments.filter(c => c.id !== id);
+    else { S.comments = S.comments.filter(c => c.id !== id); change('uncomment', { id }); }
+    paintComments();
+  };
   $('post').onclick = () => {
     const text = $('text').value.trim(); if (!text) return;
     const c = { id: crypto.randomUUID(), taskId: t.id, text };
@@ -827,10 +847,11 @@ document.addEventListener('click', e => {
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes') markRead(); page = b.dataset.page; render(); }
+  if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', label: '', client: '', late: false }); render(); }
+  else if (b.dataset.ntab) { if (N.tab === 'activity') markRead(); N.tab = b.dataset.ntab; render(); }
   else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
   else if ('readall' in b.dataset) { markRead(); render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
