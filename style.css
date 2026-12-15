@@ -203,3 +203,12 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 /* finishing touches */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}
 .card,.panel,.person{box-shadow:0 1px 2px #0000000d}
+
+/* archive */
+.arch{display:grid;gap:6px}.acount{margin:0 0 8px}
+.arow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:var(--bend);text-align:left;font-weight:400}
+.ack{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}.ack svg{width:13px;height:13px;stroke-width:2.6}
+.atx{flex:1;min-width:0;display:grid}.atx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atx small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adt{flex:none;color:var(--mute);font-size:12px;white-space:nowrap}
+.rng{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:12px}
+@media(max-width:760px){.adt{display:none}}
