@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Becorp Task Manager</title>
 <link rel="icon" href="https://files.catbox.moe/ew7ds8.png">
 <link rel="preconnect" href="https://script.google.com">
@@ -131,7 +132,8 @@ async function load() {
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
   } catch (e) {
     if (e.message === 'SIGN_IN') signIn();
-    else { if (!S && /not a member/.test(e.message)) { google.accounts.id.disableAutoSelect(); signIn(); } $('msg').textContent = e.message; }
+    else if (!S && /not a member/.test(e.message)) { google.accounts.id.disableAutoSelect(); signIn(); $('msg').textContent = e.message; }
+    else { console.warn(e.message); if (!S) setTimeout(load, 5000); }
   }
 }
 // Shows the change at once, then saves in the background
@@ -152,8 +154,9 @@ async function pump() {
       try { if (job.done) job.done(r); } catch (e) { console.warn(e); }
     } catch (e) {
       if (e.message === 'SIGN_IN') { sending = false; return signIn(); } // kept until you sign in
+      if ((e instanceof TypeError || e instanceof SyntaxError) && (job.tries = (job.tries || 0) + 1) < 8) { sending = false; return void setTimeout(pump, 4000); } // connection hiccup: try again quietly
       jobs.shift(); failed = true;
-      toast('A change was not saved: ' + e.message);
+      toast(e instanceof TypeError || e instanceof SyntaxError ? 'A change could not be saved. Check your connection.' : 'A change was not saved: ' + e.message);
     }
   }
   sending = false;
@@ -204,10 +207,9 @@ function filtered() {
     && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label) && (!F.client || t.client === F.client)
     && (!F.late || (t.due && t.due < today && t.status !== 'Done')));
 }
-const fcount = () => [page === 'team' && F.who, F.client, F.priority, F.label, F.late].filter(Boolean).length;
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters<b id="fn" ${fcount() ? '' : 'hidden'}>${fcount()}</b></span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
+  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
 }
 // Past weeks are worked out from the created and completed dates
@@ -254,7 +256,7 @@ function notes() {
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
   return heading('Notifications', false)
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters${N.who || N.client ? `<b>${(N.who ? 1 : 0) + (N.client ? 1 : 0)}</b>` : ''}</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
     + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
     + (list.map(c => {
       const t = taskOf(c), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
@@ -560,7 +562,7 @@ function openTask(t) {
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee">${opts(people, t.assignee, name)}</select>`)}</div>
-  <div class="fld"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button><button type="button" id="bbold" title="Bold (Ctrl or Cmd + B)" aria-label="Bold"><b>B</b></button></div>
+  <div class="fld"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button></div>
   <div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
@@ -655,7 +657,10 @@ function openTask(t) {
   $('post').onclick = () => {
     const text = $('text').value.trim(); if (!text) return;
     const c = { id: crypto.randomUUID(), taskId: t.id, text };
-    if (isNew) pending.comments.push(c);
+    if (isNew) {
+      if (!$('title').value.trim()) return toast('Add a title first, then post.');
+      pending.comments.push(c); $('text').value = ''; return $('save').click();
+    }
     else { S.comments.push({ ...c, by: S.me.email, at: stamp() }); change('comment', c); }
     $('text').value = ''; grow(); paintComments(); $('text').focus();
   };
@@ -762,8 +767,7 @@ function editor(el, text) {
     sel.removeAllRanges(); sel.addRange(r);
     if (m[1] === '-') cmd('insertText', '• '); else cmd('insertHTML', BOX('☐'));
   };
-  $('bbold').onmousedown = $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
-  $('bbold').onclick = () => { el.focus(); cmd('bold'); };
+  $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
   $('bcheck').onclick = () => {
     if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); }
     const current = line();
@@ -780,7 +784,6 @@ document.addEventListener('input', e => {
   const k = e.target.dataset.f; if (!k) return;
   F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
   if ($('clr')) $('clr').hidden = !anyFilter();
-  if ($('fn')) { $('fn').textContent = fcount(); $('fn').hidden = !fcount(); }
   if (e.target.tagName === 'SELECT' && e.target.nextElementSibling) e.target.nextElementSibling.classList.toggle('act', !!F[k]);
 });
 document.addEventListener('change', e => {
