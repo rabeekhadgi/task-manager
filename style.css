@@ -203,3 +203,4 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 /* finishing touches */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}
 .card,.panel,.person{box-shadow:0 1px 2px #0000000d}
+.bar .selpop{right:auto;width:max-content;min-width:100%;max-width:min(320px,calc(100vw - 32px))}
