@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -439,14 +439,17 @@ function gsearch() {
     : `<p class="empty">No tasks match “${esc(q)}”.</p>`;
   $('gres').hidden = false;
 }
-$('gclr').addEventListener('click', () => { $('gq').value = ''; hits = []; $('gres').hidden = true; $('gq').focus(); });
+const syncGs = () => $('gq').parentElement.classList.toggle('has', !!$('gq').value);
+$('gq').addEventListener('input', syncGs);
+addEventListener('pageshow', syncGs);
+$('gclr').addEventListener('click', () => { $('gq').value = ''; syncGs(); hits = []; $('gres').hidden = true; $('gq').focus(); });
 $('gq').addEventListener('input', gsearch);
 $('gq').addEventListener('focus', gsearch);
 $('gq').addEventListener('keydown', e => {
   const marks = () => $('gres').querySelectorAll('.hit').forEach((h, i) => h.classList.toggle('on', i === gi));
   if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); gi = (gi + 1) % hits.length; marks(); }
   else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); gi = (gi - 1 + hits.length) % hits.length; marks(); }
-  else if (e.key === 'Enter' && hits[gi]) { const t = hits[gi]; $('gres').hidden = true; $('gq').value = ''; $('gq').blur(); openTask(t); }
+  else if (e.key === 'Enter' && hits[gi]) { const t = hits[gi]; $('gres').hidden = true; $('gq').value = ''; syncGs(); $('gq').blur(); openTask(t); }
   else if (e.key === 'Escape') { $('gres').hidden = true; $('gq').blur(); }
 });
 
@@ -811,7 +814,7 @@ document.addEventListener('click', e => {
     google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn();
   }
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
-  else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; openTask(S.tasks.find(t => t.id === b.dataset.id)); }
+  else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); openTask(S.tasks.find(t => t.id === b.dataset.id)); }
 });
 // Drag a card: to another column to change its status, or up and down to change its place
 let drag = null;
