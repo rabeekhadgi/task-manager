@@ -214,5 +214,9 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 @media(max-width:760px){.adt{display:none}}
 
 /* overdue in notifications */
-.ovh{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:14px}
 .ode{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--text)}.ode svg{width:15px;height:15px}
+/* delete a comment */
+.cx{display:grid;place-items:center;align-self:center;padding:2px;border:0;background:none;color:var(--mute);opacity:0}.cx svg{width:14px;height:14px}
+.note:hover .cx,.cx:focus-visible{opacity:1}.cx:hover{color:var(--text)}@media(hover:none){.cx{opacity:1}}
+.cask{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;padding:8px 10px;background:var(--tint);border-radius:var(--bend);font-size:13px}
+.cask .row{display:flex;gap:6px}.cask button{padding:3px 10px;font-size:12px}
