@@ -195,7 +195,7 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 .check:has(input:checked){color:var(--text);font-weight:600}
 /* drag to reorder */
 .col{position:relative}
-.dropline{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:#ff5a3c;box-shadow:0 0 4px 1px #ff5a3cb3,0 0 12px 2px #ff5a3c66;pointer-events:none;z-index:2}
+.dropline{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 3px var(--tint);pointer-events:none;z-index:2}.dropline::before{content:"";position:absolute;left:-4px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--text)}
 .check{font-size:13px}.bar .sub{margin:0;font-size:13px}
 .seg{border-radius:99px}
 .card .meta{gap:6px}.card .meta .av{width:24px;height:24px;font-size:10px}
