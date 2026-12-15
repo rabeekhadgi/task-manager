@@ -117,9 +117,9 @@ mark{background:color-mix(in srgb,var(--brand) 22%,transparent);color:inherit;bo
 .selbtn svg{width:14px;height:14px;color:var(--mute);transition:transform .2s var(--ease)}
 .sel.open .selbtn{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}.sel.open .selbtn svg{transform:rotate(180deg)}
 .selbtn:disabled,.fld input:disabled{opacity:.6;cursor:not-allowed;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
-.selpop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);max-height:240px;overflow:auto;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 22px 44px -20px #0008;animation:up .2s var(--ease)}
+.selpop{position:absolute;z-index:30;left:0;width:max-content;min-width:100%;max-width:min(320px,calc(100vw - 32px));top:calc(100% + 6px);max-height:240px;overflow:auto;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 22px 44px -20px #0008;animation:up .2s var(--ease)}
 .selpop.up,#mpop{top:auto;bottom:calc(100% + 6px)}
-.opt{display:flex;gap:9px;align-items:center;padding:6px 9px;border-radius:8px;font-size:13px;cursor:pointer}
+.opt{overflow-wrap:anywhere;display:flex;gap:9px;align-items:center;padding:6px 9px;border-radius:8px;font-size:13px;cursor:pointer}
 .opt.on,.opt:hover{background:var(--tint)}.opt[aria-selected=true]{color:var(--text);font-weight:600}
 .mu{display:grid}.mu small{color:var(--mute);font-size:12px}.rel{position:relative}
 .bar input:not([type=checkbox]),.bar .selbtn{height:var(--h)}
@@ -203,4 +203,3 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 /* finishing touches */
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 26%,transparent) transparent}
 .card,.panel,.person{box-shadow:0 1px 2px #0000000d}
-.bar .selpop{right:auto;width:max-content;min-width:100%;max-width:min(320px,calc(100vw - 32px))}
