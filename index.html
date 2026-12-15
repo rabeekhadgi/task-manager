@@ -15,7 +15,7 @@
 <body>
 <aside id="nav" class="rail" hidden>
   <div class="brand"><img src="https://files.catbox.moe/ew7ds8.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
-  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
   <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
@@ -41,48 +41,67 @@
               <div class="pv-card"><b>Draft launch plan</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Due 18 Dec</span><span class="av">AM</span></span></div>
               <div class="pv-card"><b>Review vendor quotes</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Due 20 Dec</span><span class="tag">Ops</span><span class="av">RK</span></span></div></div>
             <div class="pv-col" style="--c:#c27c0e;--f:50%"><h4><span class="ring"></span>In Progress <small>1</small></h4>
-              <div class="pv-card"><b>Create a client deck</b><span class="meta"><span class="pri Urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-9M19 19V4"/></svg>Urgent</span><span>Due Fri</span><span class="av">AL</span></span></div></div>
+              <div class="pv-card"><b>Update client deck</b><span class="meta"><span class="pri Urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-9M19 19V4"/></svg>Urgent</span><span>Due Fri</span><span class="av">AL</span></span></div></div>
             <div class="pv-col" style="--c:#2b805a;--f:100%"><h4><span class="ring"></span>Done <small>2</small></h4>
               <div class="pv-card"><b>Weekly report</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Done</span><span class="av">AM</span></span></div>
               <div class="pv-card"><b>Onboard new hire</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Done</span><span class="av">RK</span></span></div></div>
           </div>
         </div>
-        <div class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg>Reminder: Review vendor quotes</div>
+        <div class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg>Reminder: Review vendor quotes is due soon</div>
       </div>
     </section>
     <footer class="wl-foot"><span>&copy; Becorp</span><span>Access is limited to invited team members</span></footer>
   </div>
-  <p id="msg" role="status">Loading…</p>
+  <div class="top" id="top">
+    <div class="gs">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
+      <input id="gq" type="text" placeholder="Search every task, client or person" autocomplete="off" aria-label="Search all tasks">
+      <kbd>/</kbd>
+      <div id="gres" class="gres" hidden></div>
+    </div>
+  </div>
+  <p id="msg" role="status"></p>
   <div id="view"></div>
 </main>
 <dialog id="dlg" aria-label="Task"></dialog>
+<dialog id="lb" aria-label="File preview"></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
-const F = { q: '', who: '', priority: '', label: '', late: false };
-try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !S.comments) S = null; } catch (e) {}
+const F = { who: '', priority: '', label: '', client: '', late: false };
+try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const name = email => (S.members.find(m => m.email === email) || {}).name || email;
+const member = email => S.members.find(m => m.email === email) || {};
+const name = email => member(email).name || email;
+const handleOf = email => member(email).username || String(email).split('@')[0];
+const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5' };
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const SUB = {
+  mine: 'Everything assigned to you this week. Unfinished tasks move to next week on their own.',
+  team: 'What everyone is working on this week. Filter by person, client or priority.',
+  week: 'Look back at any week to see who finished what and what stayed open.',
+  notes: 'Comments on your tasks and mentions of you.',
+  settings: 'Your profile and your team.'
+};
 
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
-    token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = ''; $('msg').textContent = 'Loading…';
+    token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = '';
     shell(who(r.credential)); // dashboard frame appears at once
     load(); // starts loading tasks right away
     api('login').then(o => { token = o.session; localStorage.setItem('token', token); }).catch(() => {}).then(pump); // long login saved in the background
   }});
   if (!token) return signIn();
   if (S) { owner = S.me.email; render(); } else shell('');
-  $('msg').textContent = S ? 'Updating…' : 'Loading…';
   load();
 }
 function signIn() {
   token = null; localStorage.removeItem('token');
-  document.body.classList.add('out'); $('dlg').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
+  document.body.classList.add('out'); $('dlg').close(); $('lb').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
   google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en' });
 }
@@ -91,7 +110,7 @@ function who(jwt) {
   try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).name || ''; } catch (e) { return ''; }
 }
 function shell(person) {
-  document.body.classList.remove('out'); $('nav').hidden = false;
+  document.body.classList.remove('out'); $('nav').hidden = false; $('nbadge').hidden = true;
   document.querySelectorAll('[data-page]').forEach((b, i) => { b.classList.toggle('on', b.dataset.page === page); if (b.dataset.page === page) b.parentElement.style.setProperty('--i', i); });
   $('meav').innerHTML = person ? `<span class="av">${esc(person.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</span>` : '';
   $('mename').textContent = person;
@@ -114,7 +133,7 @@ async function load() {
     const data = await api('list');
     if (before !== edits || !token) return; // you changed something meanwhile
     if (owner && owner !== data.me.email) jobs = [];
-    if (!data.comments) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
+    if (!data.comments || !data.clients) throw new Error('The backend is out of date. Deploy the new Code.gs as a new version.');
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
   } catch (e) {
     if (e.message === 'SIGN_IN') signIn();
@@ -126,20 +145,24 @@ function change(action, data) {
   edits++; keep(); render();
   jobs.push({ action, data }); pump();
 }
+// Adds a background job without redrawing; "done" gets the server answer
+function queue(action, data, done) { edits++; jobs.push({ action, data, done }); pump(); }
 async function pump() {
   if (sending || !token) return;
   sending = true;
   let failed = false;
   while (jobs.length) {
-    $('msg').textContent = 'Saving…';
-    try { const r = await api(jobs[0].action, jobs[0].data); jobs.shift(); if (r && r.reload) failed = true; }
-    catch (e) {
+    const job = jobs[0];
+    try {
+      const r = await api(job.action, job.data); jobs.shift(); if (r && r.reload) failed = true;
+      try { if (job.done) job.done(r); } catch (e) { console.warn(e); }
+    } catch (e) {
       if (e.message === 'SIGN_IN') { sending = false; return signIn(); } // kept until you sign in
       jobs.shift(); failed = true;
       toast('A change was not saved: ' + e.message);
     }
   }
-  sending = false; $('msg').textContent = '';
+  sending = false;
   if (failed) load();
 }
 const stamp = () => new Date().toLocaleString('sv').slice(0, 16);
@@ -150,46 +173,52 @@ function update(t, data) {
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const avatar = email => `<span class="av" title="${esc(name(email))}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const fmtAt = at => at ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : '';
 const bars = p => icon(['M5 19v-4', 'M5 19v-4M12 19v-8', 'M5 19v-4M12 19v-8M19 19V7', 'M5 19v-4M12 19v-9M19 19V4'][Math.max(0, S.priorities.indexOf(p))]);
+const handles = text => (String(text).toLowerCase().match(/@[a-z0-9_-]+(?:\.[a-z0-9_-]+)*/g) || []).map(s => s.slice(1));
+const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) => S.members.some(x => x.username === u.toLowerCase()) ? `<span class="men">@${u}</span>` : m);
+
+// Every card is the same size: long titles and descriptions are cut with "…"
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < new Date().toLocaleDateString('en-CA');
   const n = S.comments.filter(c => c.taskId === t.id).length;
-  return `<button class="card" draggable="true" data-id="${esc(t.id)}"><b>${esc(t.title)}</b>
-  ${t.description ? `<span class="desc">${esc(t.description.replace(/\*\*/g, ''))}</span>` : ''}
-  <span class="meta"><span class="pri ${esc(t.priority)}">${bars(t.priority)}${esc(t.priority)}</span>
-  ${t.due ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue' : 'Due'} ${esc(day(t.due))}</span>` : ''}
-  ${t.label ? `<span class="tag">${esc(t.label)}</span>` : ''}${n ? `<span title="Comments">${icon('M4 5h16v11H9l-5 4z')}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
+  const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
+  return `<button class="card" draggable="true" data-id="${esc(t.id)}">
+  <span class="top1"><span class="cl${t.client ? '' : ' none'}">${esc(t.client || 'No client')}</span>${t.label ? `<span class="tag">${esc(t.label)}</span>` : ''}</span>
+  <b title="${esc(t.title)}">${esc(t.title)}</b><span class="desc">${esc(plain)}</span>
+  <span class="meta"><span class="pri ${esc(t.priority)}" title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
+  ${t.due ? `<span class="${late ? 'late' : ''}" title="Deadline${late ? ' (overdue)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
+  ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
 }
+const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
     const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, sub) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div><div class="actions"><button class="main" data-new title="Shortcut: N">${icon('M12 5v14M5 12h14')}New task</button></div></div>`;
-const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
+const heading = (title, sub, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
+const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const anyFilter = () => F.who || F.priority || F.label || F.client || F.late;
 function filtered() {
-  const today = new Date().toLocaleDateString('en-CA'), q = F.q.toLowerCase();
+  const today = new Date().toLocaleDateString('en-CA');
   return S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email)
     && (page !== 'team' || !F.who || t.assignee === F.who)
-    && (!q || (t.title + ' ' + t.description).toLowerCase().includes(q))
-    && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label)
+    && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label) && (!F.client || t.client === F.client)
     && (!F.late || (t.due && t.due < today && t.status !== 'Done')));
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar"><input type="search" data-f="q" value="${esc(F.q)}" placeholder="Search" aria-label="Search">
-  ${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
-  <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label></div>`;
+  return `<div class="bar">${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
+  <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
 }
 // Past weeks are worked out from the created and completed dates
 function weeks() {
   const start = addDays(S.week, wk * 7), end = addDays(start, 7);
-  return heading('Weeks', `${day(start)} to ${day(addDays(start, 6))}${wk ? '' : ' (this week)'}`)
-    + '<div class="bar"><button data-wk="-1">Previous week</button><button data-wk="0">This week</button><button data-wk="1">Next week</button></div>'
+  return heading('Weeks', SUB.week, false)
+    + `<div class="bar"><button data-wk="-1">Previous week</button><button data-wk="0">This week</button><button data-wk="1">Next week</button><span class="range">${day(start)} – ${day(addDays(start, 6))}${wk ? '' : ' · this week'}</span></div>`
     + S.members.map(m => {
       const theirs = S.tasks.filter(t => t.assignee === m.email);
       const done = theirs.filter(t => t.completedAt >= start && t.completedAt < end);
@@ -200,11 +229,32 @@ function weeks() {
 }
 function settings() {
   const admin = S.me.role === 'Admin';
-  return heading('Settings', 'Your name and your team.')
-    + `<section class="panel"><h3>Your name</h3><div class="bar"><input id="myname" value="${esc(S.me.name)}" aria-label="Your name"><button class="main" data-rename>Save name</button></div></section>`
-    + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} (${esc(m.email)})</span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '');
+  return heading('Settings', SUB.settings, false)
+    + `<section class="panel"><h3>Your profile</h3><div class="two"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div></div><p class="sub">Teammates type @username to mention you in a comment.</p><button class="main" data-rename>Save profile</button></section>`
+    + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
+      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username (optional)" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button><button data-copy>Copy app link</button></div></section>' : '');
 }
+
+// Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
+const seenKey = () => 'seen:' + S.me.email;
+const seenAt = () => localStorage.getItem(seenKey()) || '';
+function inbox() {
+  const mine = new Set(S.tasks.filter(t => t.creator === S.me.email || t.assignee === S.me.email).map(t => t.id));
+  return S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || handles(c.text).includes(S.me.username)))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+const unread = () => inbox().filter(c => c.at > seenAt()).length;
+function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
+function notes() {
+  const seen = seenAt(), list = inbox(), n = list.filter(c => c.at > seen).length;
+  return heading('Notifications', SUB.notes, false)
+    + `<div class="bar"><span class="sub">${n ? n + ' unread' : 'All caught up'}</span><button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div>`
+    + (list.map(c => {
+      const t = S.tasks.find(x => x.id === c.taskId), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
+      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small><span class="nx">${mentionHtml(c.text)}</span></span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
+    }).join('') || '<p class="empty">No comments yet. They will show up here.</p>');
+}
+
 // Cards glide from their old place to the new one
 function motion(paint) {
   const old = new Map([...document.querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
@@ -218,30 +268,34 @@ function motion(paint) {
     if (!a || a.left !== b.left || a.top !== b.top) c.animate([from, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
 }
-const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); };
+const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
 let shown;
 function draw() {
-  const tabs = { mine: 'My tasks', team: 'Team board', week: 'Weeks', settings: 'Settings' };
+  const tabs = { mine: 'My tasks', team: 'Team board' };
   const fresh = shown !== page; shown = page;
+  if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), S.comments.reduce((m, c) => c.at > m ? c.at : m, ''));
   document.body.classList.remove('out');
   $('nav').hidden = false;
   document.querySelectorAll('[data-page]').forEach((b, i) => {
     b.classList.toggle('on', b.dataset.page === page);
     if (b.dataset.page === page) b.parentElement.style.setProperty('--i', i);
   });
+  const u = unread(); $('nbadge').hidden = !u; $('nbadge').textContent = u > 99 ? '99+' : u;
   $('meav').innerHTML = avatar(S.me.email); $('mename').textContent = S.me.name;
   $('view').className = fresh ? 'enter' : '';
   if (page === 'week') $('view').innerHTML = weeks();
   else if (page === 'settings') $('view').innerHTML = settings();
+  else if (page === 'notes') $('view').innerHTML = notes();
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
-    $('view').innerHTML = heading(tabs[page], 'Done shows this week. Older work is under Weeks.')
-      + `<div class="strip"><span>${done} of ${mine.length} done</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
+    $('view').innerHTML = heading(tabs[page], SUB[page])
+      + `<div class="strip"><span>${done} of ${mine.length} done this week</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
+  enhance($('view'));
 }
 const render = () => motion(draw);
 function toast(text, label, run) {
@@ -257,73 +311,374 @@ function toast(text, label, run) {
 }
 function saveMember(m) {
   if (!m.name || !m.email) return toast('Name and email are required.');
+  if (m.username && !/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(m.username)) return toast('Username: letters, numbers, dots, dashes or underscores only.');
   const found = S.members.find(x => x.email === m.email);
   if (m.active === 'No') S.members = S.members.filter(x => x !== found);
-  else if (found) found.name = m.name;
-  else S.members.push({ ...m, role: 'Member' });
-  if (m.email === S.me.email) S.me.name = m.name;
+  else if (found) { found.name = m.name; if (m.username) found.username = m.username; }
+  else S.members.push({ ...m, role: 'Member', username: m.username || m.email.split('@')[0] });
+  if (m.email === S.me.email) { S.me.name = m.name; if (m.username) S.me.username = m.username; }
   change('member', m);
 }
-document.addEventListener('input', e => {
-  const k = e.target.dataset.f; if (!k) return;
-  F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
+
+// ---------- Custom dropdowns: every <select> gets a themed menu ----------
+function closePops(except) {
+  document.querySelectorAll('.selpop:not([hidden])').forEach(p => { if (p !== except) { p.hidden = true; p.parentElement.classList.remove('open'); } });
+}
+function enhance(root) {
+  root.querySelectorAll('select:not([data-x])').forEach(sel => {
+    sel.dataset.x = 1; sel.hidden = true;
+    const box = document.createElement('div'); box.className = ('sel ' + sel.className).trim();
+    box.innerHTML = `<button type="button" class="selbtn" aria-haspopup="listbox"><span></span>${icon(PATH.chev)}</button><div class="selpop" role="listbox" hidden></div>`;
+    sel.after(box);
+    const btn = box.firstChild, pop = btn.nextElementSibling, lab = btn.firstChild;
+    let at = 0;
+    const paint = () => { const o = sel.selectedOptions[0]; lab.textContent = o ? o.textContent : ''; lab.classList.toggle('ph', !sel.value); btn.disabled = sel.disabled; };
+    const mark = () => { pop.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === at)); const on = pop.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); };
+    const open = () => {
+      closePops(pop);
+      pop.innerHTML = [...sel.options].map((o, i) => `<div class="opt" role="option" data-i="${i}" aria-selected="${o.selected}">${esc(o.textContent)}</div>`).join('');
+      at = Math.max(0, sel.selectedIndex); pop.hidden = false; box.classList.add('open');
+      const r = btn.getBoundingClientRect(); pop.classList.toggle('up', r.bottom + 250 > innerHeight && r.top > 250);
+      mark();
+    };
+    const shut = () => { pop.hidden = true; box.classList.remove('open'); };
+    const pick = i => { sel.selectedIndex = i; paint(); shut(); sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+    paint();
+    sel.addEventListener('change', paint);
+    btn.onclick = e => { e.stopPropagation(); pop.hidden ? open() : shut(); };
+    pop.onclick = e => { e.stopPropagation(); const o = e.target.closest('.opt'); if (o) pick(Number(o.dataset.i)); };
+    btn.onkeyup = e => { if (e.key === ' ') e.preventDefault(); };
+    btn.onkeydown = e => {
+      if (pop.hidden) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } return; }
+      const n = sel.options.length;
+      if (e.key === 'ArrowDown') { e.preventDefault(); at = Math.min(n - 1, at + 1); mark(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, at - 1); mark(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(at); }
+      else if (e.key === 'Escape' || e.key === 'Tab') shut();
+    };
+  });
+}
+// Suggestions while typing in a text box (used for labels)
+function suggest(input, source) {
+  const pop = document.createElement('div'); pop.className = 'selpop'; pop.hidden = true;
+  input.after(pop); input.parentElement.classList.add('rel');
+  let items = [], at = 0;
+  const hide = () => { pop.hidden = true; };
+  const show = () => {
+    const q = input.value.trim().toLowerCase();
+    items = source().filter(v => v.toLowerCase().includes(q) && v.toLowerCase() !== q);
+    if (!items.length) return hide();
+    at = 0; pop.innerHTML = items.map((v, i) => `<div class="opt${i ? '' : ' on'}" data-i="${i}">${esc(v)}</div>`).join('');
+    closePops(pop); pop.hidden = false;
+  };
+  const mark = () => pop.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === at));
+  input.addEventListener('input', show); input.addEventListener('focus', show); input.addEventListener('blur', hide);
+  input.addEventListener('keydown', e => {
+    if (pop.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { if (e.key === 'Enter') e.preventDefault(); input.value = items[at]; hide(); }
+    else if (e.key === 'Escape') { e.preventDefault(); hide(); }
+  });
+  pop.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.opt'); if (o) { input.value = items[o.dataset.i]; hide(); } });
+}
+// Type @ in a comment to pick a teammate
+function mention(area, pop) {
+  let items = [], at = 0, from = 0;
+  const hide = () => { pop.hidden = true; };
+  const show = () => {
+    const pos = area.selectionStart, m = area.value.slice(0, pos).match(/(^|\s)@([\w.-]*)$/);
+    if (!m) return hide();
+    const q = m[2].toLowerCase(); from = pos - m[2].length - 1;
+    const rank = x => x.username.startsWith(q) ? 0 : x.name.toLowerCase().split(/\s+/).some(w => w.startsWith(q)) ? 1 : 2;
+    items = S.members.filter(x => x.email !== S.me.email && (x.name + ' ' + x.username).toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
+    if (!items.length) return hide();
+    at = Math.min(at, items.length - 1);
+    pop.innerHTML = items.map((x, i) => `<div class="opt${i === at ? ' on' : ''}" data-i="${i}">${avatar(x.email)}<span class="mu"><b>${esc(x.name)}</b><small>@${esc(x.username)}</small></span></div>`).join('');
+    closePops(pop); pop.hidden = false;
+  };
+  const pick = i => { const x = items[i]; area.setRangeText('@' + x.username + ' ', from, area.selectionStart, 'end'); hide(); area.focus(); };
+  area.addEventListener('input', () => { at = 0; show(); });
+  area.addEventListener('click', show);
+  area.addEventListener('blur', hide);
+  area.addEventListener('keydown', e => {
+    if (pop.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; show(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(at); }
+    else if (e.key === 'Escape') { e.preventDefault(); hide(); }
+  });
+  pop.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.opt'); if (o) pick(Number(o.dataset.i)); });
+}
+
+// ---------- Search across the whole team board ----------
+let gi = 0, hits = [];
+const hl = (s, q) => { s = String(s); const i = q ? s.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+function searchTasks(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return S.tasks.map(t => {
+    const hay = [t.title, (t.description || '').replace(/\*\*/g, ''), t.client, t.label, name(t.assignee), name(t.creator), t.status].join(' ').toLowerCase();
+    if (!words.every(w => hay.includes(w))) return null;
+    return { t, score: words.every(w => t.title.toLowerCase().includes(w)) ? 0 : 1 };
+  }).filter(Boolean).sort((a, b) => a.score - b.score || (b.t.updatedAt || '').localeCompare(a.t.updatedAt || '')).slice(0, 8).map(x => x.t);
+}
+function gsearch() {
+  const q = $('gq').value.trim();
+  if (!q || !S) { $('gres').hidden = true; return; }
+  hits = searchTasks(q); gi = 0;
+  const first = q.toLowerCase().split(/\s+/)[0];
+  $('gres').innerHTML = hits.length ? hits.map((t, i) => `<button class="hit${i ? '' : ' on'}" data-id="${esc(t.id)}"><span class="hb"><b>${hl(t.title, first)}</b><small>${t.client ? hl(t.client, first) + ' · ' : ''}${esc(t.status)} · ${esc(name(t.assignee))}</small></span>${avatar(t.assignee)}</button>`).join('')
+    : `<p class="empty">No tasks match “${esc(q)}”.</p>`;
+  $('gres').hidden = false;
+}
+$('gq').addEventListener('input', gsearch);
+$('gq').addEventListener('focus', gsearch);
+$('gq').addEventListener('keydown', e => {
+  const marks = () => $('gres').querySelectorAll('.hit').forEach((h, i) => h.classList.toggle('on', i === gi));
+  if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); gi = (gi + 1) % hits.length; marks(); }
+  else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); gi = (gi - 1 + hits.length) % hits.length; marks(); }
+  else if (e.key === 'Enter' && hits[gi]) { const t = hits[gi]; $('gres').hidden = true; $('gq').value = ''; $('gq').blur(); openTask(t); }
+  else if (e.key === 'Escape') { $('gres').hidden = true; $('gq').blur(); }
 });
-document.addEventListener('change', e => {
-  if (!e.target.classList.contains('move')) return;
-  const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
-  update(t, { status }); change('save', { id: t.id, status });
+
+// ---------- Files: fast previews (kept in memory and on this device) ----------
+const idb = (mode, fn) => new Promise(res => {
+  try {
+    const r = indexedDB.open('files', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f');
+    r.onerror = () => res();
+    r.onsuccess = () => {
+      const db = r.result, tx = db.transaction('f', mode), q = fn(tx.objectStore('f'));
+      tx.oncomplete = () => { db.close(); res(q.result); };
+      tx.onerror = tx.onabort = () => { db.close(); res(); };
+    };
+  } catch (e) { res(); }
 });
+const idbGet = k => idb('readonly', s => s.get(k)), idbSet = (k, v) => idb('readwrite', s => s.put(v, k)), idbClear = () => idb('readwrite', s => s.clear());
+const blobs = new Map(), locals = {};
+function getFile(taskId, fileId) {
+  if (!blobs.has(fileId)) blobs.set(fileId, (async () => {
+    let b = await idbGet(fileId);
+    if (!b) {
+      const f = await api('file', { taskId, fileId });
+      b = await (await fetch('data:' + (f.type || 'application/octet-stream') + ';base64,' + f.data)).blob();
+      idbSet(fileId, b);
+    }
+    return { url: URL.createObjectURL(b), type: b.type };
+  })().catch(e => { blobs.delete(fileId); throw e; }));
+  return blobs.get(fileId);
+}
+// Photos are shrunk before upload, so they upload and open much faster
+async function prep(f) {
+  const read = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(b); });
+  if (/^image\/(png|jpe?g|webp)$/.test(f.type)) {
+    try {
+      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      if (k < 1 || f.size > 600e3) {
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+        if (blob && blob.size < f.size) return { name: f.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg', blob, data: await read(blob) };
+      }
+    } catch (e) {}
+  }
+  return { name: f.name, type: f.type || 'application/octet-stream', blob: f, data: await read(f) };
+}
+const isImg = n => /\.(png|jpe?g|gif|webp|bmp)$/i.test(n);
+const ext = n => (n.includes('.') ? n.split('.').pop() : 'file').slice(0, 4).toUpperCase();
+const tile = (f, canRm) => {
+  const busy = f.uploading;
+  return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
+  <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : esc(ext(f.name))}</span><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span>
+  ${!busy && canRm ? `<button class="fx" data-rm aria-label="Remove ${esc(f.name)}" title="Remove">${icon(PATH.x)}</button>` : ''}
+  <span class="ask" hidden><span>Remove this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Remove</button></span></span></div>`;
+};
+const live = {}; // the task form that is open right now
+function uploaded(taskId, tmp, f, r) {
+  const t = S.tasks.find(x => x.id === taskId); if (!t) return;
+  const still = JSON.parse(t.files || '[]').filter(x => x.uploading && x.id !== tmp);
+  t.files = JSON.stringify(JSON.parse(r.files).concat(still)); keep();
+  const last = JSON.parse(r.files).pop();
+  if (last) { blobs.set(last.id, Promise.resolve({ url: f.url, type: f.type })); idbSet(last.id, f.blob); }
+  if ($('dlg').open && $('dlg').dataset.id === taskId && live.files) live.files();
+}
+// Full-screen file viewer
+const LB = { files: [], i: 0, tick: 0 };
+async function lbShow(i) {
+  const f = LB.files[i]; if (!f) return $('lb').close();
+  LB.i = i; const my = ++LB.tick;
+  $('lb').innerHTML = `<div class="lbt"><b>${esc(f.name)}</b>${LB.files.length > 1 ? `<span>${i + 1} / ${LB.files.length}</span>` : ''}<a id="lbdl" class="lbbtn" hidden>Download</a>${LB.can(f) ? '<button class="lbbtn" data-del>Delete</button>' : ''}<button class="lbbtn icon" data-x aria-label="Close">${icon(PATH.x)}</button></div>`
+    + '<div class="lbs"><i class="spin"></i></div>'
+    + (LB.files.length > 1 ? `<button class="lbnav prev" data-prev aria-label="Previous">${icon(PATH.prev)}</button><button class="lbnav next" data-next aria-label="Next">${icon(PATH.next)}</button>` : '');
+  if (!$('lb').open) $('lb').showModal();
+  const box = () => $('lb').querySelector('.lbs');
+  try {
+    const b = await LB.src(f); if (my !== LB.tick) return;
+    const a = $('lbdl'); a.href = b.url; a.download = f.name; a.hidden = false;
+    box().innerHTML = /^image\//.test(b.type) ? `<img src="${b.url}" alt="${esc(f.name)}">`
+      : b.type === 'application/pdf' ? `<iframe src="${b.url}" title="${esc(f.name)}"></iframe>`
+      : /^video\//.test(b.type) ? `<video src="${b.url}" controls></video>`
+      : `<div class="nopv">${icon(PATH.file)}<b>${esc(f.name)}</b><span>No preview for this file type. Use Download.</span></div>`;
+  } catch (e) { if (my === LB.tick) box().innerHTML = `<div class="nopv"><span>${esc(e.message)}</span></div>`; }
+}
+$('lb').onclick = e => {
+  if (e.target === $('lb') || e.target.classList.contains('lbs')) return $('lb').close();
+  const b = e.target.closest('button'); if (!b) return;
+  const n = LB.files.length;
+  if ('x' in b.dataset) $('lb').close();
+  else if ('prev' in b.dataset) lbShow((LB.i + n - 1) % n);
+  else if ('next' in b.dataset) lbShow((LB.i + 1) % n);
+  else if ('del' in b.dataset) {
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Click again to delete'; return; }
+    const f = LB.files[LB.i]; LB.rm(f.id); LB.files.splice(LB.i, 1);
+    LB.files.length ? lbShow(Math.min(LB.i, LB.files.length - 1)) : $('lb').close();
+  }
+};
+
+// ---------- The task form ----------
+const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'repeat', 'client'];
+const blank = () => ({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '', client: F.client });
 function openTask(t) {
-  const isNew = !t.id;
-  const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
+  if (!t) return;
+  const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
+  const pending = { files: [], comments: [] }; // things added before the task is saved
+  const cur = () => (t.id && S.tasks.find(x => x.id === t.id)) || t;
   const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))];
-  $('dlg').innerHTML = `<button class="icon" id="close" aria-label="Close" title="Close">${icon('M6 6l12 12M18 6L6 18')}</button><h2>${isNew ? 'New task' : 'Task details'}</h2>
-  <label>Title<input id="title" autofocus value="${esc(t.title)}"></label>
-  <div class="field"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button><button type="button" id="bbold" title="Bold (Ctrl or Cmd + B)" aria-label="Bold"><b>B</b></button></div>
+  const clients = [...new Set(S.clients.concat(t.client || []))];
+  const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
+  const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
+  $('dlg').dataset.id = t.id || '';
+  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  <div class="db">
+  ${full ? '' : '<p class="hint">You can change the assignee, status and description. The creator controls everything else.</p>'}
+  ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
+  <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
+  ${fld('Assigned to', 'assignee', `<select id="assignee">${opts(people, t.assignee, name)}</select>`)}</div>
+  <div class="fld"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button><button type="button" id="bbold" title="Bold (Ctrl or Cmd + B)" aria-label="Bold"><b>B</b></button></div>
   <div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div></div>
-  <div class="two">
-  <label>Assigned to<select id="assignee">${opts(people, t.assignee, name)}</select></label>
-  <label>Status<select id="status">${opts(S.statuses, t.status)}</select></label>
-  <label>Priority<select id="priority">${opts(S.priorities, t.priority)}</select></label>
-  <label>Due date<input type="date" id="due" value="${esc(t.due)}"></label>
-  <label>Planned week<input type="date" id="week" value="${esc(t.week)}"></label>
-  <label>Label or project<input id="label" list="labels" value="${esc(t.label)}"><datalist id="labels">${options(labels())}</datalist></label>
-  <label>Repeat<select id="repeat"><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select></label></div>
-  
-  ${isNew ? '' : `<p><small>Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</small></p>`}
-  <div class="actions"><button class="main" id="save">Save task</button>
-  ${t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>
-  <div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
-  ${isNew ? '<p><small>Save the task first to attach files.</small></p>' : '<h3>Attachments</h3><div id="files"></div><input type="file" id="pick" aria-label="Attach a file">'}
-  <div id="more"></div>`;
+  <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
+  ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
+  <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
+  ${fld('Planned week', 'week', `<input type="date" id="week" value="${esc(t.week)}"${lock}>`)}</div>
+  <div class="two">${fld('Label or project', 'label', `<input id="label" autocomplete="off" value="${esc(t.label)}"${lock}>`)}
+  ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
+  ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
+  <h3>Attachments</h3><div id="files" class="files"></div>
+  <label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label>
+  <h3>Comments</h3><div id="clist"></div>
+  <div class="cbox rel"><textarea id="text" rows="2" aria-label="Add a comment" placeholder="Write a comment. Type @ to mention a teammate."></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
+  </div>
+  <div class="df"><div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
+  <button class="main" id="save">Save task</button>${!isNew && t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>`;
   $('dlg').showModal();
   editor($('description'), t.description || '');
+  enhance($('dlg'));
+  if (full) suggest($('label'), labels);
+  mention($('text'), $('mpop'));
+
+  // files
+  const canRm = f => isNew || [cur().creator, cur().assignee, f.by].includes(S.me.email) || S.me.role === 'Admin';
+  const filesOf = () => isNew ? pending.files : JSON.parse(cur().files || '[]');
+  function paintFiles() {
+    if (!$('files') || $('dlg').dataset.id !== (t.id || '')) return;
+    const list = filesOf();
+    $('files').innerHTML = list.map(f => tile(f, canRm(f))).join('') || '<p class="empty small">No files attached.</p>';
+    list.forEach(f => { // photo thumbnails, from memory when possible
+      if (!isImg(f.name)) return;
+      const put = b => { const el = $('files').querySelector(`[data-fid="${CSS.escape(f.id)}"] .th`); if (el) el.style.backgroundImage = `url("${b.url}")`; };
+      const src = f.url ? { url: f.url } : locals[f.id];
+      if (src) put(src); else if (!f.uploading) getFile(cur().id, f.id).then(put).catch(() => {});
+    });
+  }
+  live.files = paintFiles;
+  function removeFile(id) {
+    if (isNew) pending.files = pending.files.filter(f => f.id !== id);
+    else {
+      const c = cur(); c.files = JSON.stringify(JSON.parse(c.files || '[]').filter(f => f.id !== id)); keep(); blobs.delete(id);
+      queue('unattach', { taskId: c.id, fileId: id }, r => { const x = S.tasks.find(y => y.id === c.id); if (x) { x.files = r.files; keep(); } paintFiles(); });
+    }
+    paintFiles();
+  }
+  function viewFile(id) {
+    const list = filesOf().filter(f => !f.uploading), at = list.findIndex(f => f.id === id); if (at < 0) return;
+    Object.assign(LB, { files: list.slice(), can: canRm, rm: removeFile, src: f => f.url ? Promise.resolve({ url: f.url, type: f.type }) : getFile(cur().id, f.id) });
+    lbShow(at);
+  }
+  $('files').onclick = e => {
+    const ft = e.target.closest('.ft'); if (!ft) return;
+    const ask = ft.querySelector('.ask');
+    if (e.target.closest('[data-rm]')) { ask.hidden = false; return; }
+    if (e.target.closest('[data-no]')) { ask.hidden = true; return; }
+    if (e.target.closest('[data-yes]')) return removeFile(ft.dataset.fid);
+    if (ft.dataset.view) viewFile(ft.dataset.view);
+  };
+  $('files').onkeydown = e => { const ft = e.target.closest('.ft'); if (ft && ft.dataset.view && (e.key === 'Enter' || e.key === ' ') && e.target === ft) { e.preventDefault(); viewFile(ft.dataset.view); } };
+  async function addFiles(list) {
+    for (const f of list) {
+      const p = await prep(f);
+      if (p.data.length > 7e6) { toast(`${f.name} is over 5 MB.`); continue; }
+      const id = crypto.randomUUID(), item = { id, name: p.name, type: p.type, data: p.data, blob: p.blob, url: URL.createObjectURL(p.blob) };
+      if (isNew) pending.files.push(item);
+      else {
+        const c = cur(); locals['tmp-' + id] = { url: item.url, type: p.type };
+        c.files = JSON.stringify(JSON.parse(c.files || '[]').concat({ id: 'tmp-' + id, name: p.name, uploading: true })); keep();
+        queue('upload', { taskId: c.id, name: p.name, type: p.type, data: p.data }, r => uploaded(c.id, 'tmp-' + id, item, r));
+      }
+      paintFiles();
+    }
+  }
+  $('pick').onchange = e => { const list = [...e.target.files]; e.target.value = ''; addFiles(list); };
+
+  // comments
+  function paintComments() {
+    const list = isNew ? pending.comments.map(c => ({ ...c, by: S.me.email, at: '' })) : S.comments.filter(c => c.taskId === t.id);
+    $('clist').innerHTML = list.map(c => `<div class="note"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small></div><div class="nx">${mentionHtml(c.text)}</div></div>`).join('') || '<p class="empty small">No comments yet.</p>';
+  }
+  paintFiles(); paintComments();
+  $('post').onclick = () => {
+    const text = $('text').value.trim(); if (!text) return;
+    const c = { id: crypto.randomUUID(), taskId: t.id, text };
+    if (isNew) pending.comments.push(c);
+    else { S.comments.push({ ...c, by: S.me.email, at: stamp() }); change('comment', c); }
+    $('text').value = ''; paintComments(); $('text').focus();
+  };
+
   $('close').onclick = () => $('dlg').close();
   $('save').onclick = () => {
     if (!$('title').value.trim()) return toast('Title is required.');
     const data = {}, was = {};
-    ['title', 'description', 'assignee', 'status', 'priority', 'due', 'week', 'label', 'repeat'].forEach(f => {
+    FIELDS.forEach(f => {
       let v = $(f).value;
       if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); v = d.toISOString().slice(0, 10); }
       if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
     });
+    if (!isNew && !Object.keys(data).length) return $('dlg').close();
+    const c = isNew ? t : cur();
     if (isNew) {
       Object.assign(t, { id: crypto.randomUUID(), creator: S.me.email, createdAt: stamp(), completedAt: '' });
       S.tasks.push(t);
+      pending.comments.forEach(x => S.comments.push({ ...x, taskId: t.id, by: S.me.email, at: stamp() }));
+      pending.files.forEach(f => { locals['tmp-' + f.id] = { url: f.url, type: f.type }; });
+      t.files = JSON.stringify(pending.files.map(f => ({ id: 'tmp-' + f.id, name: f.name, uploading: true })));
     }
-    update(t, data); $('dlg').close();
-    change('save', { ...data, id: t.id, isNew, was: isNew ? undefined : was });
+    update(c, data); $('dlg').close();
+    change('save', { ...data, id: c.id, isNew, was: isNew ? undefined : was });
+    if (isNew) { // comments and files follow the save, in order
+      pending.comments.forEach(x => queue('comment', { id: x.id, taskId: t.id, text: x.text }));
+      pending.files.forEach(f => queue('upload', { taskId: t.id, name: f.name, type: f.type, data: f.data }, r => uploaded(t.id, 'tmp-' + f.id, f, r)));
+    }
   };
-  if ($('del')) $('del').onclick = () => {
-    $('confirm').hidden = false; $('del').hidden = true; $('confirm').scrollIntoView({ block: 'nearest' });
-  };
-  $('cancel').onclick = () => { $('confirm').hidden = true; $('del').hidden = false; };
+  if ($('del')) $('del').onclick = () => { $('confirm').hidden = false; $('del').hidden = true; $('confirm').scrollIntoView({ block: 'nearest' }); };
+  $('cancel').onclick = () => { $('confirm').hidden = true; if ($('del')) $('del').hidden = false; };
   $('erase').onclick = () => {
     S.tasks = S.tasks.filter(x => x.id !== t.id); S.comments = S.comments.filter(c => c.taskId !== t.id); $('dlg').close();
     change('remove', { id: t.id }); toast('Task permanently deleted');
   };
-  if (!isNew) { showComments(t.id); attachments(t); }
 }
+// Closing: the X, the Esc key, or a click anywhere outside the form
+let downOutside = false;
+$('dlg').addEventListener('pointerdown', e => { downOutside = e.target === $('dlg'); });
+$('dlg').addEventListener('click', e => { if (downOutside && e.target === $('dlg')) $('dlg').close(); downOutside = false; });
+$('dlg').addEventListener('cancel', e => { if (document.querySelector('.selpop:not([hidden])')) { e.preventDefault(); closePops(); } });
+
 // Simple description editor: checklist, bullets, numbers, bold and links.
 // Saved as plain text: "☐ ", "☑ ", "• ", "1. " and **bold**
 const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
@@ -400,67 +755,52 @@ function editor(el, text) {
     getSelection().modify?.('move', 'forward', 'lineboundary');
   };
 }
-function attachments(t) {
-  const list = () => $('files').innerHTML = JSON.parse(t.files || '[]').map(f => `<div class="bar"><span>${esc(f.name)}</span><button data-file="${esc(f.id)}">Show</button></div>`).join('');
-  list();
-  $('files').onclick = async e => {
-    const b = e.target.closest('[data-file]'); if (!b) return;
-    b.disabled = true; b.textContent = 'Opening…';
-    try {
-      const f = await api('file', { taskId: t.id, fileId: b.dataset.file }), label = b.previousElementSibling.textContent;
-      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data), c => c.charCodeAt(0))], { type: f.type }));
-      const image = /^image\/(png|jpe?g|gif|webp)$/.test(f.type);
-      b.outerHTML = `${image ? `<img class="preview" src="${url}" alt="">` : ''}<a href="${url}" download="${esc(label)}">Download</a>`;
-    } catch (err) { toast(err.message); b.disabled = false; b.textContent = 'Show'; }
-  };
-  $('pick').onchange = e => {
-    const input = e.target, f = input.files[0]; if (!f) return;
-    if (f.size > 5e6 || jobs.length) { input.value = ''; return toast(jobs.length ? 'Still saving. Try again in a few seconds.' : 'Files must be under 5 MB.'); }
-    const reader = new FileReader();
-    reader.onload = async () => {
-      input.disabled = true; toast('Uploading ' + f.name);
-      try { edits++; t.files = (await api('upload', { taskId: t.id, name: f.name, type: f.type, data: reader.result.split(',')[1] })).files; keep(); list(); toast('File attached'); }
-      catch (err) { toast(err.message); }
-      input.disabled = false; input.value = '';
-    };
-    reader.readAsDataURL(f);
-  };
-}
-function showComments(taskId) {
-  $('more').innerHTML = '<h3>Comments</h3>' + S.comments.filter(c => c.taskId === taskId).map(c => `<p class="note"><b>${esc(name(c.by))}</b> <small>${esc(c.at)}</small><br>${esc(c.text)}</p>`).join('')
-    + '<label>Add a comment<textarea id="text" placeholder="Use @name to notify someone"></textarea></label><button id="post">Post comment</button>';
-  $('post').onclick = () => {
-    const text = $('text').value.trim(); if (!text) return;
-    const c = { id: crypto.randomUUID(), taskId, text };
-    S.comments.push({ ...c, by: S.me.email, at: stamp() });
-    change('comment', c); showComments(taskId);
-  };
-}
 
+document.addEventListener('input', e => {
+  const k = e.target.dataset.f; if (!k) return;
+  F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
+  if ($('clr')) $('clr').hidden = !anyFilter();
+});
+document.addEventListener('change', e => {
+  if (!e.target.classList.contains('move')) return;
+  const t = S.tasks.find(x => x.id === e.target.dataset.id), status = e.target.value;
+  update(t, { status }); change('save', { id: t.id, status });
+});
 document.addEventListener('click', e => {
+  closePops();
+  if (!e.target.closest('.gs')) $('gres').hidden = true;
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.page) { page = b.dataset.page; render(); }
-  else if ('new' in b.dataset) openTask({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '' });
+  if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes') markRead(); page = b.dataset.page; render(); }
+  else if ('new' in b.dataset) openTask(blank());
   else if (b.dataset.wk) { wk = b.dataset.wk === '0' ? 0 : wk + Number(b.dataset.wk); render(); }
-  else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim() });
-  else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), active: 'Yes' });
+  else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', label: '', client: '', late: false }); render(); }
+  else if ('readall' in b.dataset) { markRead(); render(); }
+  else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
+  else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
   else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
   else if ('copy' in b.dataset) navigator.clipboard.writeText(location.href).then(() => b.textContent = 'Link copied');
-  else if ('out' in b.dataset) { if (jobs.length) return toast('Still saving. Try again in a few seconds.'); google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); S = null; signIn(); }
-  else if (b.dataset.id && S) openTask(S.tasks.find(t => t.id === b.dataset.id));
+  else if ('out' in b.dataset) {
+    if (jobs.length) return toast('Still saving. Try again in a few seconds.');
+    google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn();
+  }
+  else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; openTask(S.tasks.find(t => t.id === b.dataset.id)); }
 });
 // Drag a card to another column to change its status
 document.addEventListener('dragstart', e => { e.dataTransfer.setData('text', e.target.dataset.id); e.target.classList.add('dragging'); });
 const mark = col => document.querySelectorAll('.col').forEach(c => c.classList.toggle('over', c === col));
 document.addEventListener('dragover', e => { const col = e.target.closest('.col'); mark(col); if (col) e.preventDefault(); });
 document.addEventListener('dragend', e => { e.target.classList.remove('dragging'); mark(null); });
-// N: new task, /: search, Ctrl or Cmd + Enter: save
+// N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
 document.addEventListener('keydown', e => {
+  if ($('lb').open) {
+    if (e.key === 'ArrowLeft') $('lb').querySelector('[data-prev]')?.click();
+    if (e.key === 'ArrowRight') $('lb').querySelector('[data-next]')?.click();
+    return;
+  }
   if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('save').click(); return; }
-  if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-  if (e.key === 'n') { e.preventDefault(); openTask({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', week: S.week, creator: '' }); }
-  const q = document.querySelector('[type=search]');
-  if (e.key === '/' && q) { e.preventDefault(); q.focus(); }
+  if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.key === 'n') { e.preventDefault(); openTask(blank()); }
+  if (e.key === '/') { e.preventDefault(); $('gq').focus(); }
 });
 document.addEventListener('drop', e => {
   const col = e.target.closest('.col'); if (!col) return;
@@ -471,7 +811,7 @@ document.addEventListener('drop', e => {
   update(t, { status }); change('save', { id, status });
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !document.querySelector('.dragging') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
+const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
 setInterval(sync, 30000);
 document.addEventListener('visibilitychange', sync);
 </script>
