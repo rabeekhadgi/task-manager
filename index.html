@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -79,7 +79,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const member = email => S.members.find(m => m.email === email) || {};
 const name = email => member(email).name || email;
 const handleOf = email => member(email).username || String(email).split('@')[0];
-const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5' };
+const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z' };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 function start() {
@@ -185,13 +185,14 @@ function card(t) {
   ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee)}</span></button>`;
 }
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
+const ord = t => t.sort === undefined || t.sort === '' ? Infinity : Number(t.sort);
 function board(list) {
   return '<div class="board">' + S.statuses.map(s => {
-    const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
+    const items = list.filter(t => t.status === s && (s !== 'Done' || t.completedAt.slice(0, 10) >= S.week)).sort((a, b) => { const x = ord(a), y = ord(b); return x === y ? 0 : x < y ? -1 : 1; });
     return `<section class="col" data-status="${esc(s)}"><h3><span class="ring"></span>${esc(s)} <small>${items.length}</small></h3>${items.map(t => card(t) + `<select class="move" data-id="${esc(t.id)}" aria-label="Move task">${options(S.statuses, t.status)}</select>`).join('') || '<p class="empty">Drop a task here</p>'}</section>`;
   }).join('') + '</div>';
 }
-const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New task</button></div>` : ''}</div>`;
+const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
 const labels = () => [...new Set(S.tasks.map(t => t.label).filter(Boolean))];
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
@@ -203,9 +204,10 @@ function filtered() {
     && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label) && (!F.client || t.client === F.client)
     && (!F.late || (t.due && t.due < today && t.status !== 'Done')));
 }
+const fcount = () => [page === 'team' && F.who, F.client, F.priority, F.label, F.late].filter(Boolean).length;
 function filters() {
-  const pick = (key, all, list, label) => `<select data-f="${key}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar">${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
+  const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
+  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters<b id="fn" ${fcount() ? '' : 'hidden'}>${fcount()}</b></span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
 }
 // Past weeks are worked out from the created and completed dates
@@ -243,16 +245,21 @@ function inbox() {
   return S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || handles(c.text).includes(S.me.username)))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
+const N = { who: '', client: '' };
 const unread = () => inbox().filter(c => c.at > seenAt()).length;
 function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
 function notes() {
-  const seen = seenAt(), list = inbox(), n = list.filter(c => c.at > seen).length;
+  const seen = seenAt(), all = inbox(), n = all.filter(c => c.at > seen).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
+  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
+  const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
+  const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
   return heading('Notifications', false)
-    + `<div class="bar">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters${N.who || N.client ? `<b>${(N.who ? 1 : 0) + (N.client ? 1 : 0)}</b>` : ''}</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
+    + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
     + (list.map(c => {
-      const t = S.tasks.find(x => x.id === c.taskId), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
+      const t = taskOf(c), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
       return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small><span class="nx">${mentionHtml(c.text)}</span></span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
-    }).join('') || '<p class="empty">No comments yet. They will show up here.</p>');
+    }).join('') || `<p class="empty">${all.length ? 'No comments match these filters.' : 'No comments yet. They will show up here.'}</p>`);
 }
 
 // Cards glide from their old place to the new one
@@ -547,7 +554,7 @@ function openTask(t) {
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   $('dlg').dataset.id = t.id || '';
-  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
@@ -573,7 +580,7 @@ function openTask(t) {
   enhance($('dlg'));
   if (full) suggest($('label'), labels);
   mention($('text'), $('mpop'));
-  const grow = () => { const a = $('text'); a.style.height = 'auto'; a.style.height = Math.max(36, Math.min(a.scrollHeight, 140)) + 'px'; a.style.overflowY = a.scrollHeight > 140 ? 'auto' : 'hidden'; };
+  const grow = () => { const a = $('text'); a.style.height = 'auto'; a.style.height = Math.max(30, Math.min(a.scrollHeight, 140)) + 'px'; a.style.overflowY = a.scrollHeight > 140 ? 'auto' : 'hidden'; };
   $('text').addEventListener('input', grow);
 
   // files
@@ -769,9 +776,12 @@ function editor(el, text) {
 }
 
 document.addEventListener('input', e => {
+  const nk = e.target.dataset.n; if (nk) { N[nk] = e.target.value; return render(); }
   const k = e.target.dataset.f; if (!k) return;
   F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
   if ($('clr')) $('clr').hidden = !anyFilter();
+  if ($('fn')) { $('fn').textContent = fcount(); $('fn').hidden = !fcount(); }
+  if (e.target.tagName === 'SELECT' && e.target.nextElementSibling) e.target.nextElementSibling.classList.toggle('act', !!F[k]);
 });
 document.addEventListener('change', e => {
   if (!e.target.classList.contains('move')) return;
@@ -786,6 +796,7 @@ document.addEventListener('click', e => {
   else if ('new' in b.dataset) openTask(blank());
   else if (b.dataset.wk) { wk = b.dataset.wk === '0' ? 0 : wk + Number(b.dataset.wk); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', label: '', client: '', late: false }); render(); }
+  else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
   else if ('readall' in b.dataset) { markRead(); render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
@@ -797,11 +808,40 @@ document.addEventListener('click', e => {
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; openTask(S.tasks.find(t => t.id === b.dataset.id)); }
 });
-// Drag a card to another column to change its status
-document.addEventListener('dragstart', e => { e.dataTransfer.setData('text', e.target.dataset.id); e.target.classList.add('dragging'); });
+// Drag a card: to another column to change its status, or up and down to change its place
+let drag = null;
 const mark = col => document.querySelectorAll('.col').forEach(c => c.classList.toggle('over', c === col));
-document.addEventListener('dragover', e => { const col = e.target.closest('.col'); mark(col); if (col) e.preventDefault(); });
-document.addEventListener('dragend', e => { e.target.classList.remove('dragging'); mark(null); });
+const dropline = document.createElement('div'); dropline.className = 'dropline';
+const slot = (col, y) => [...col.querySelectorAll('.card:not(.dragging)')].find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+function showLine(col, before) {
+  const cards = col.querySelectorAll('.card:not(.dragging)'), last = cards[cards.length - 1], head = col.querySelector('h3');
+  dropline.style.top = (before ? before.offsetTop - 5 : last ? last.offsetTop + last.offsetHeight + 3 : head.offsetTop + head.offsetHeight + 2) + 'px';
+  col.append(dropline);
+}
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest && e.target.closest('.card'); if (!c) return;
+  drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging');
+});
+document.addEventListener('dragover', e => {
+  const col = e.target.closest('.col'); mark(col);
+  if (!col || !drag) return dropline.remove();
+  e.preventDefault(); showLine(col, slot(col, e.clientY));
+});
+document.addEventListener('dragend', () => { drag = null; dropline.remove(); document.querySelectorAll('.dragging').forEach(c => c.classList.remove('dragging')); mark(null); });
+document.addEventListener('drop', e => {
+  const col = e.target.closest('.col'); if (!col || !drag) return;
+  e.preventDefault();
+  const id = drag, before = slot(col, e.clientY), t = S.tasks.find(x => x.id === id), status = col.dataset.status;
+  dropline.remove(); if (!t) return;
+  const now = [...col.querySelectorAll('.card')].map(c => c.dataset.id), ids = now.filter(x => x !== id);
+  ids.splice(before ? ids.indexOf(before.dataset.id) : ids.length, 0, id);
+  const moved = t.status !== status;
+  if (!moved && ids.join('|') === now.join('|')) return; // dropped where it already was
+  if (moved) { update(t, { status }); queue('save', { id, status }); }
+  const items = [];
+  ids.forEach((x, i) => { const task = S.tasks.find(y => y.id === x), v = String((i + 1) * 1000); if (task && task.sort !== v) { task.sort = v; items.push({ id: x, sort: v }); } });
+  if (items.length) change('order', { items }); else { keep(); render(); }
+});
 // N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
 document.addEventListener('keydown', e => {
   if ($('lb').open) {
@@ -813,14 +853,6 @@ document.addEventListener('keydown', e => {
   if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
   if (e.key === 'n') { e.preventDefault(); openTask(blank()); }
   if (e.key === '/') { e.preventDefault(); $('gq').focus(); }
-});
-document.addEventListener('drop', e => {
-  const col = e.target.closest('.col'); if (!col) return;
-  e.preventDefault();
-  const id = e.dataTransfer.getData('text');
-  const t = S.tasks.find(x => x.id === id), status = col.dataset.status;
-  if (!t || t.status === status) return;
-  update(t, { status }); change('save', { id, status });
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
 const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
