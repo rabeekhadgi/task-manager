@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -255,24 +255,34 @@ const seenKey = () => 'seen:' + S.me.email;
 const seenAt = () => localStorage.getItem(seenKey()) || '';
 function inbox() {
   const mine = new Set(S.tasks.filter(t => t.creator === S.me.email || t.assignee === S.me.email).map(t => t.id));
-  return S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || handles(c.text).includes(S.me.username)))
-    .sort((a, b) => b.at.localeCompare(a.at));
+  const comments = S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || handles(c.text).includes(S.me.username)));
+  const assigned = S.tasks.filter(t => t.assignee === S.me.email && t.assignedBy && t.assignedBy !== S.me.email && t.assignedAt)
+    .map(t => ({ id: 'a-' + t.id, kind: 'assign', taskId: t.id, by: t.assignedBy, at: t.assignedAt, text: '' }));
+  return comments.concat(assigned).sort((a, b) => b.at.localeCompare(a.at));
 }
 const N = { who: '', client: '' };
 const unread = () => inbox().filter(c => c.at > seenAt()).length;
 function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
 function notes() {
   const seen = seenAt(), all = inbox(), n = all.filter(c => c.at > seen).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
-  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
+  const t0 = today(), mineLate = S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0);
+  const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).concat(mineLate.map(t => t.client)).filter(Boolean))];
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
+  const late = N.who ? [] : mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
+  const overdue = late.length ? `<h3 class="ovh">Overdue <span class="cnt">${late.length}</span></h3>` + late.map(t => {
+    const d = Math.round((Date.parse(t0) - Date.parse(t.due)) / 864e5);
+    return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>Due ${esc(day(t.due))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
+  }).join('') + '<h3 class="ovh">Activity</h3>' : '';
   return heading('Notifications', false)
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button data-nclear ${N.who || N.client ? '' : 'hidden'}>Clear filters</button>`
     + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
+    + overdue
     + (list.map(c => {
-      const t = taskOf(c), tagged = handles(c.text).includes(S.me.username), fresh = c.at > seen;
-      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small><span class="nx">${mentionHtml(c.text)}</span></span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
-    }).join('') || `<p class="empty">${all.length ? 'No comments match these filters.' : 'No comments yet. They will show up here.'}</p>`);
+      const t = taskOf(c), assign = c.kind === 'assign', tagged = !assign && handles(c.text).includes(S.me.username), fresh = c.at > seen;
+      const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : mentionHtml(c.text);
+      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
+    }).join('') || `<p class="empty">${all.length ? 'No notifications match these filters.' : 'No notifications yet. They will show up here.'}</p>`);
 }
 
 // Cards glide from their old place to the new one
@@ -294,7 +304,7 @@ let shown;
 function draw() {
   const tabs = { mine: 'My Tasks', team: 'Team Board' };
   const fresh = shown !== page; shown = page;
-  if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), S.comments.reduce((m, c) => c.at > m ? c.at : m, ''));
+  if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), (inbox()[0] || {}).at || '');
   document.body.classList.remove('out');
   $('nav').hidden = false;
   document.querySelectorAll('[data-page]').forEach((b, i) => {
