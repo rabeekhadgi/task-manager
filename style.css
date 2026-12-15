@@ -95,8 +95,8 @@ body:not(.out) main{margin:0;padding:18px 14px 90px}.wl-hero{grid-template-colum
 .gs:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--tint)}.gs>svg{color:var(--mute)}
 .gs input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none}
 kbd{font:12px Figtree,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 6px}
-.gclr{display:grid;place-items:center;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}.gclr:hover{background:var(--tint);color:var(--text)}.gclr svg{width:14px;height:14px}
-.gs:has(input:placeholder-shown) .gclr,.gs:has(input:not(:placeholder-shown)) kbd{display:none}
+.gclr{display:none;place-items:center;flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}.gclr:hover{background:var(--tint);color:var(--text)}.gclr svg{width:14px;height:14px}
+.gs.has .gclr{display:grid}.gs.has kbd{display:none}
 .gres{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:25;max-height:min(420px,60vh);overflow:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 50px -22px #0008;animation:up .2s var(--ease)}
 .hit{display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;text-align:left;font-weight:400}
 .hit:hover,.hit.on{background:var(--tint)}.hb{flex:1;min-width:0;display:grid}.hb b,.hb small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb small{color:var(--mute);font-size:12px}
@@ -111,7 +111,7 @@ mark{background:color-mix(in srgb,var(--brand) 22%,transparent);color:inherit;bo
 .men{color:var(--text);background:var(--tint);border-radius:6px;padding:0 4px;font-weight:600}
 /* ---------- themed dropdowns ---------- */
 :root{--h:30px}
-.sel{position:relative;min-width:0}.bar .sel{min-width:160px}
+.sel{position:relative;min-width:0}.bar .sel{flex:none;width:170px;min-width:0}
 .selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:var(--h);padding:0 8px 0 10px;text-align:left;font-weight:400}
 .selbtn span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selbtn .ph{color:var(--mute)}
 .selbtn svg{width:14px;height:14px;color:var(--mute);transition:transform .2s var(--ease)}
