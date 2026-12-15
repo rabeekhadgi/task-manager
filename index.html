@@ -12,12 +12,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
   <div class="brand"><img src="https://files.catbox.moe/ew7ds8.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
-  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Weeks</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></svg>Archive</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
   <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
@@ -72,7 +72,7 @@
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
-let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner, wk = 0;
+let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner;
 const F = { who: '', priority: '', label: '', client: '', late: false };
 try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
@@ -163,7 +163,8 @@ async function pump() {
   sending = false;
   if (failed) load();
 }
-const stamp = () => new Date().toLocaleString('sv').slice(0, 16);
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kathmandu' });
+const stamp = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Kathmandu' }).slice(0, 16);
 function update(t, data) {
   Object.assign(t, data);
   t.completedAt = t.status === 'Done' ? t.completedAt || stamp() : '';
@@ -178,7 +179,7 @@ const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) 
 
 // Every card is the same size: long titles and descriptions are cut with "…"
 function card(t) {
-  const late = t.due && t.status !== 'Done' && t.due < new Date().toLocaleDateString('en-CA');
+  const late = t.due && t.status !== 'Done' && t.due < today();
   const n = S.comments.filter(c => c.taskId === t.id).length;
   const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
   return `<button class="card" draggable="true" data-id="${esc(t.id)}">
@@ -202,29 +203,38 @@ const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client)
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const anyFilter = () => F.who || F.priority || F.label || F.client || F.late;
 function filtered() {
-  const today = new Date().toLocaleDateString('en-CA');
   return S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email)
     && (page !== 'team' || !F.who || t.assignee === F.who)
     && (!F.priority || t.priority === F.priority) && (!F.label || t.label === F.label) && (!F.client || t.client === F.client)
-    && (!F.late || (t.due && t.due < today && t.status !== 'Done')));
+    && (!F.late || (t.due && t.due < today() && t.status !== 'Done')));
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
   return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}${pick('label', 'All labels', labels())}
   <label class="check"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>Overdue only</label><button id="clr" data-clear ${anyFilter() ? '' : 'hidden'}>Clear filters</button></div>`;
 }
-// Past weeks are worked out from the created and completed dates
-function weeks() {
-  const start = addDays(S.week, wk * 7), end = addDays(start, 7);
-  return heading('Weeks', false)
-    + `<div class="bar"><button data-wk="-1">Previous week</button><button data-wk="0">This week</button><button data-wk="1">Next week</button><span class="range">${day(start)} – ${day(addDays(start, 6))}${wk ? '' : ' · this week'}</span></div>`
-    + S.members.map(m => {
-      const theirs = S.tasks.filter(t => t.assignee === m.email);
-      const done = theirs.filter(t => t.completedAt >= start && t.completedAt < end);
-      const todo = theirs.filter(t => wk > 0 ? t.status !== 'Done' && t.week >= start && t.week < end
-        : t.createdAt < end && (!t.completedAt || t.completedAt >= end));
-      return `<section class="person"><h3>${avatar(m.email)}${esc(m.name)}</h3><div class="track"><i style="width:${100 * done.length / (todo.length + done.length || 1)}%"></i></div><p class="sub">${done.length} completed, ${todo.length} ${wk < 0 ? 'left unfinished' : wk ? 'planned' : 'open'}</p><div class="cards">${done.concat(todo).map(card).join('')}</div></section>`;
-    }).join('');
+// Archive: tasks completed before this week, newest first
+const A = { who: '', client: '', from: '', to: '' };
+const anyA = () => A.who || A.client || A.from || A.to;
+const dateFull = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const archiveAll = () => S.tasks.filter(t => t.status === 'Done' && t.completedAt.slice(0, 10) < S.week);
+function archiveRows() {
+  const all = archiveAll();
+  const list = all.filter(t => (!A.who || t.assignee === A.who) && (!A.client || t.client === A.client)
+    && (!A.from || t.completedAt.slice(0, 10) >= A.from) && (!A.to || t.completedAt.slice(0, 10) <= A.to))
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  if (!list.length) return `<p class="empty">${all.length ? 'No completed tasks match these filters.' : 'Nothing here yet. Tasks completed in earlier weeks will show up here.'}</p>`;
+  return `<p class="sub acount">${list.length} completed ${list.length === 1 ? 'task' : 'tasks'}</p><div class="arch">` + list.map(t => {
+    const info = [t.client, t.createdAt ? 'Created ' + dateFull(t.createdAt.slice(0, 10)) : ''].filter(Boolean).join(' · ');
+    return `<button class="arow" data-id="${esc(t.id)}"><span class="ack">${icon('M5 12l5 5L20 7')}</span><span class="atx"><b title="${esc(t.title)}">${esc(t.title)}</b><small>${esc(info)}</small></span><span class="adt">${t.completedAt ? esc(dateFull(t.completedAt.slice(0, 10))) : ''}</span>${avatar(t.assignee)}</button>`;
+  }).join('') + '</div>';
+}
+function archive() {
+  const pick = (key, label, list, fn) => `<select data-a="${key}" class="${A[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(list, A[key], fn)}</select>`;
+  return heading('Archive', false)
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', clientList())}`
+    + `<label class="rng">Completed from <input type="date" data-a="from" value="${esc(A.from)}" aria-label="Completed from"></label><label class="rng">to <input type="date" data-a="to" value="${esc(A.to)}" aria-label="Completed to"></label>`
+    + `<button id="aclr" data-aclear ${anyA() ? '' : 'hidden'}>Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
 }
 const theme = () => localStorage.getItem('theme') || 'system';
 function setTheme(k) {
@@ -294,7 +304,7 @@ function draw() {
   const u = unread(); $('nbadge').hidden = !u; $('nbadge').textContent = u > 99 ? '99+' : u;
   $('meav').innerHTML = avatar(S.me.email); $('mename').textContent = S.me.name;
   $('view').className = fresh ? 'enter' : '';
-  if (page === 'week') $('view').innerHTML = weeks();
+  if (page === 'archive') $('view').innerHTML = archive();
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
   else {
@@ -679,7 +689,7 @@ function openTask(t) {
     const data = {}, was = {};
     FIELDS.forEach(f => {
       let v = $(f).value;
-      if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); v = d.toISOString().slice(0, 10); }
+      if (f === 'week' && v) { const d = new Date(v + 'T00:00Z'); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); v = d.toISOString().slice(0, 10); }
       if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
     });
     if (!isNew && !Object.keys(data).length) return $('dlg').close();
@@ -789,6 +799,12 @@ function editor(el, text) {
 
 document.addEventListener('input', e => {
   const nk = e.target.dataset.n; if (nk) { N[nk] = e.target.value; return render(); }
+  const ak = e.target.dataset.a;
+  if (ak) {
+    A[ak] = e.target.value; $('archlist').innerHTML = archiveRows(); $('aclr').hidden = !anyA();
+    if (e.target.tagName === 'SELECT' && e.target.nextElementSibling) e.target.nextElementSibling.classList.toggle('act', !!A[ak]);
+    return;
+  }
   const k = e.target.dataset.f; if (!k) return;
   F[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; drawBoard();
   if ($('clr')) $('clr').hidden = !anyFilter();
@@ -805,7 +821,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes') markRead(); page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
-  else if (b.dataset.wk) { wk = b.dataset.wk === '0' ? 0 : wk + Number(b.dataset.wk); render(); }
+  else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', label: '', client: '', late: false }); render(); }
   else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
   else if ('readall' in b.dataset) { markRead(); render(); }
