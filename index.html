@@ -189,8 +189,8 @@ function card(t) {
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<b title="${esc(t.title)}"${mine ? ' data-qa="title"' : ''}>${esc(t.title)}</b>
   ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
-  ${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine ? ' data-qa="due"' : ''} title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}
-  ${n ? `<span title="Comments">${icon(PATH.cmt)}${n}</span>` : ''}${avatar(t.assignee, ' data-qa="assignee"')}</span></button>`;
+  <span class="dd">${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine ? ' data-qa="due"' : ''} title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}</span>
+  <span class="cm"${n ? ' title="Comments"' : ''}>${n ? icon(PATH.cmt) + (n > 99 ? '99+' : n) : ''}</span>${avatar(t.assignee, ' data-qa="assignee"')}</span></button>`;
 }
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
 const ord = t => t.sort === undefined || t.sort === '' ? Infinity : Number(t.sort);
