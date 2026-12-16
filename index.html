@@ -773,6 +773,32 @@ function editor(el, text) {
   const cmd = (c, v) => document.execCommand(c, false, v);
   const line = () => { let n = getSelection().anchorNode; while (n && n !== el && n.parentNode !== el) n = n.parentNode; return n; };
   el.innerHTML = toHTML(text);
+  const caret = (node, at) => getSelection().collapse(node, at);
+  const block = () => { // the <div> holding the cursor; wraps loose text in one if needed
+    let n = line(); if (!n) return null;
+    if (n === el) n = el.childNodes[getSelection().anchorOffset] || el.lastChild;
+    if (n && /^(DIV|P)$/.test(n.nodeName)) return n;
+    const d = document.createElement('div'), sel = getSelection(), a = sel.anchorNode, o = sel.anchorOffset;
+    if (!n) { d.append(document.createElement('br')); el.append(d); caret(d, 0); return d; }
+    const loose = x => x && !/^(DIV|P)$/.test(x.nodeName);
+    while (loose(n.previousSibling) && n.previousSibling.nodeName !== 'BR') n = n.previousSibling;
+    el.insertBefore(d, n);
+    while (loose(d.nextSibling)) { const x = d.nextSibling; d.append(x); if (x.nodeName === 'BR') break; }
+    if (a && a !== el && d.contains(a)) caret(a, o); else caret(d, d.childNodes.length);
+    return d;
+  };
+  const addBox = d => { // puts a checkbox at the start of a line, returns the space after it
+    const t = document.createElement('template'); t.innerHTML = BOX('☐');
+    const space = t.content.lastChild; d.prepend(t.content); return space;
+  };
+  const keepAfterBox = () => { // the cursor must never sit left of a checkbox
+    const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed || !el.contains(sel.anchorNode) || sel.anchorNode === el) return;
+    const d = line(), box = d && d.firstChild; if (!box || !box.classList?.contains('box')) return;
+    let space = box.nextSibling;
+    if (!space || space.nodeType !== 3 || !/^[ \u00a0]/.test(space.nodeValue)) { space = document.createTextNode('\u00a0'); box.after(space); }
+    const r = document.createRange(); r.setStart(space, 1); r.collapse(true);
+    if (sel.getRangeAt(0).compareBoundaryPoints(Range.START_TO_START, r) < 0) caret(space, 1);
+  };
   Object.defineProperty(el, 'value', { get: () => toText(el) });
   cmd('defaultParagraphSeparator', 'div');
   el.onblur = () => el.innerHTML = toHTML(toText(el)); // turns new addresses into links
@@ -783,27 +809,35 @@ function editor(el, text) {
     else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
   };
   el.addEventListener('beforeinput', e => { // fires for Enter on desktop and on phone keyboards
-    if (e.inputType !== 'insertParagraph') return;
-    const current = line(); if (!current) return;
-    const s = current.textContent, m = s.match(/^([☐☑]|•|(\d+)\.)[\s\u00a0]/) || s.match(/^([☐☑])/);
-    if (!m) return;
+    if (e.inputType !== 'insertParagraph') { keepAfterBox(); return; }
+    let current = line(); if (!current) return;
+    if (!/^([☐☑]|•|\d+\.)/.test((current === el ? el.lastChild || el : current).textContent)) return;
     e.preventDefault();
+    keepAfterBox();
+    getSelection().getRangeAt(0).deleteContents();
+    current = block();
+    const s = current.textContent, m = s.match(/^([☐☑]|•|(\d+)\.)[ \u00a0]?/); if (!m) return;
     if (!s.slice(m[0].length).trim()) { // Enter on an empty item ends the list
-      const r = document.createRange(); r.selectNodeContents(current);
-      getSelection().removeAllRanges(); getSelection().addRange(r); cmd('delete'); return;
+      current.innerHTML = '<br>'; caret(current, 0);
+    } else {
+      const r = getSelection().getRangeAt(0).cloneRange(); r.setEnd(current, current.childNodes.length);
+      const next = document.createElement('div'); next.append(r.extractContents());
+      current.after(next);
+      let space;
+      if (/[☐☑]/.test(m[1])) space = addBox(next);
+      else { space = document.createTextNode(m[2] ? Number(m[2]) + 1 + '.\u00a0' : '•\u00a0'); next.prepend(space); }
+      caret(space, space.length);
+      next.scrollIntoView({ block: 'nearest' });
     }
-    cmd('insertParagraph');
-    if (/[☐☑]/.test(m[1])) cmd('insertHTML', BOX('☐'));
-    else cmd('insertText', m[2] ? Number(m[2]) + 1 + '. ' : '• ');
   });
   el.oninput = () => {
     const sel = getSelection(), node = sel.anchorNode, at = sel.anchorOffset;
     if (!node || node.nodeType !== 3) return;
     const m = node.nodeValue.slice(0, at).match(/^(\[\]|-)[ \u00a0]$/);
-    if (!m) return;
-    const r = document.createRange(); r.setStart(node, 0); r.setEnd(node, at);
-    sel.removeAllRanges(); sel.addRange(r);
-    if (m[1] === '-') cmd('insertText', '• '); else cmd('insertHTML', BOX('☐'));
+    if (!m || node.previousSibling) return;
+    if (m[1] === '-') { node.replaceData(0, at, '•\u00a0'); caret(node, 2); return; }
+    const d = block(); node.deleteData(0, at);
+    caret(addBox(d), 1);
   };
   const focusEl = () => { if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); } };
   const tools = [...document.querySelectorAll('.edtools [data-f]')];
@@ -832,14 +866,15 @@ function editor(el, text) {
   $('bbul').onclick = () => listLine('bullet'); $('bnum').onclick = () => listLine('number');
   $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
   $('bcheck').onclick = () => {
-    if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); }
-    const current = line();
+    focusEl(); const current = block();
     if (!current || /^[☐☑]/.test(current.textContent)) return;
-    const r = document.createRange(); r.setStart(current.nodeType === 3 ? current : current, 0); r.collapse(true);
-    getSelection().removeAllRanges(); getSelection().addRange(r);
-    cmd('insertHTML', BOX('☐'));
-    getSelection().modify?.('move', 'forward', 'lineboundary');
+    if (current.textContent === '') current.innerHTML = '';
+    const space = addBox(current), rest = space.nextSibling;
+    if (rest && rest.nodeType === 3) rest.nodeValue = rest.nodeValue.replace(/^(•|\d+\.)[ \u00a0]/, '');
+    const r = document.createRange(); r.selectNodeContents(current); r.collapse(false);
+    if (current.lastChild === space) caret(space, 1); else { getSelection().removeAllRanges(); getSelection().addRange(r); }
   };
+  ['keyup', 'mouseup'].forEach(ev => el.addEventListener(ev, keepAfterBox));
 }
 
 document.addEventListener('input', e => {
