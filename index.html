@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -282,7 +282,7 @@ function card(t) {
   const plain = unmark(t.description).replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
   return `<button class="card ${esc(t.priority)}" data-id="${esc(t.id)}">
-  ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<span class="cpen${mine ? ' two' : ''}" data-qa="title" title="Edit title" aria-label="Edit title">${icon('M4 20h4L19 9l-4-4L4 16zM14 6l4 4')}</span><b title="${esc(t.title)}">${esc(t.title)}</b>
+  ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<span class="cpen" data-qa="title" title="Edit title" aria-label="Edit title">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</span><b title="${esc(t.title)}">${esc(t.title)}</b>
   ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
   <span class="dd">${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine ? ' data-qa="due"' : ''} title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}</span>
@@ -345,10 +345,10 @@ function settings() {
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
     + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
-    + (admin ? '<section class="panel"><h3>Clients</h3>' + S.clients.map(c => `<div class="bar crow"><input value="${esc(c)}" data-old="${esc(c)}" aria-label="Client name"><button data-cop="rename">Rename</button><button data-cop="remove">Remove</button></div>`).join('')
-      + '<div class="bar crow"><input placeholder="New client name" aria-label="New client name"><button class="main" data-cop="add">Add client</button></div></section>' : '')
     + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
+      + '<div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '')
+    + (admin ? '<section class="panel"><h3>Clients</h3><div class="bar crow"><div class="cf"><input id="cnew" placeholder="New client name" aria-label="New client name" autocomplete="off"><small class="uhint"></small></div><button class="main" data-cop="add">Add client</button></div><div class="clist">'
+      + S.clients.map(c => `<div class="bar crow" data-old="${esc(c)}"><span>${esc(c)}</span><button class="icon" data-cop="edit" title="Rename" aria-label="Rename ${esc(c)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-cop="remove" title="Remove" aria-label="Remove ${esc(c)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button></div>`).join('') + '</div></section>' : '');
 }
 
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
@@ -464,19 +464,39 @@ function saveMember(m) {
   change('member', m);
 }
 
+const clientTaken = (v, old) => S.clients.some(c => c !== old && c.trim().toLowerCase() === v.toLowerCase());
+function clientHint(input, old) {
+  const v = input.value.trim().replace(/\s+/g, ' '), hint = input.nextElementSibling, bad = !!v && clientTaken(v, old);
+  hint.textContent = !v || v === old ? '' : bad ? 'Already added' : 'Available';
+  hint.className = 'uhint ' + (bad ? 'bad' : 'ok'); input.setAttribute('aria-invalid', bad);
+}
+function saveClient(op, old, to) {
+  to = to.trim().replace(/\s+/g, ' ');
+  if (op !== 'remove') {
+    if (!to || to === old) return render();
+    if (clientTaken(to, old)) { toast('That client already exists.'); return render(); }
+  }
+  if (op === 'add') S.clients.push(to);
+  else if (op === 'remove') S.clients = S.clients.filter(c => c !== old);
+  else { S.clients = S.clients.map(c => c === old ? to : c); S.tasks.forEach(t => { if (t.client === old) t.client = to; }); }
+  change('client', { op, name: old, to });
+}
+document.addEventListener('input', e => { if (S && e.target.id === 'cnew') { e.target.classList.toggle('tedit', !!e.target.value); clientHint(e.target, ''); } });
+document.addEventListener('keydown', e => { if (S && e.target.id === 'cnew' && e.key === 'Enter') saveClient('add', '', e.target.value); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-cop]'); if (!b || !S) return;
-  const inp = b.parentElement.querySelector('input'), op = b.dataset.cop, old = inp.dataset.old || '', to = inp.value.trim();
-  const apply = () => {
-    if (op === 'add') S.clients.push(to);
-    else if (op === 'remove') S.clients = S.clients.filter(c => c !== old);
-    else { S.clients = S.clients.map(c => c === old ? to : c); S.tasks.forEach(t => { if (t.client === old) t.client = to; }); }
-    change('client', { op, name: old, to });
-  };
-  if (op === 'remove') return ask('Remove this client?', 'Existing tasks keep the name ' + old + '.', 'Remove').then(ok => { if (ok) apply(); });
-  if (!to || to === old) return;
-  if (S.clients.some(c => c !== old && c.toLowerCase() === to.toLowerCase())) return toast('That client already exists.');
-  apply();
+  const row = b.closest('.crow'), old = row.dataset.old || '', op = b.dataset.cop;
+  if (op === 'add') return saveClient('add', '', $('cnew').value);
+  if (op === 'remove') return ask('Remove this client?', 'Existing tasks keep the name ' + old + '.', 'Remove').then(ok => { if (ok) saveClient('remove', old, ''); });
+  const box = document.createElement('div'); box.className = 'cf';
+  box.innerHTML = `<input class="tedit" value="${esc(old)}" aria-label="Client name"><small class="uhint"></small>`;
+  row.querySelector('span').replaceWith(box); b.hidden = true;
+  const input = box.firstChild; let done = false;
+  const end = save => { if (done) return; done = true; input.classList.remove('tedit'); save ? saveClient('rename', old, input.value) : render(); };
+  input.oninput = () => clientHint(input, old);
+  input.onkeydown = ev => { if (ev.key === 'Enter') end(true); else if (ev.key === 'Escape') end(false); };
+  input.onblur = () => end(true);
+  input.focus(); input.select();
 });
 
 // ---------- Custom dropdowns: every <select> gets a themed menu ----------
@@ -1075,10 +1095,17 @@ function quick(el) {
     if (v !== (t[k] || '')) { update(t, { [k]: v }); change('save', { id: t.id, [k]: v }); }
   };
   if (k === 'title') {
-    const card = el.closest('.card'), box = document.createElement('div'); box.className = 'tedit';
-    box.innerHTML = `<textarea rows="3" aria-label="Title">${esc(t.title)}</textarea><small>Enter to save, Esc to cancel</small>`;
+    const card = el.closest('.card'), box = document.createElement('div');
+    box.className = card.className + ' editing tedit'; box.innerHTML = card.innerHTML;
+    box.querySelectorAll('.cpen, .cdel').forEach(x => x.remove());
+    box.querySelectorAll('[data-qa]').forEach(x => x.removeAttribute('data-qa'));
+    const ta = document.createElement('textarea'); ta.rows = 2; ta.value = t.title; ta.setAttribute('aria-label', 'Title');
+    box.querySelector('b').replaceWith(ta);
+    box.onpointerdown = box.ontouchstart = e => e.stopPropagation();
     card.before(box); card.hidden = true;
-    const ta = box.firstChild; let done = false;
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+    ta.oninput = grow; grow();
+    let done = false;
     const end = save => { if (done) return; done = true; const v = ta.value.replace(/\s+/g, ' '); box.remove(); card.hidden = false; if (save) set(v); };
     ta.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
     ta.onblur = () => end(true);
