@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -525,7 +525,7 @@ function calendar(box, value, min, max, pick) {
 function datepicker(input) {
   input.dataset.x = 1; input.type = 'text'; input.hidden = true;
   const box = document.createElement('div'); box.className = 'sel dpick';
-  box.innerHTML = `<button type="button" class="selbtn"><span></span>${icon(PATH.cal)}</button><div class="datepop" hidden><div class="cal"></div><button type="button" class="clear">Clear date</button></div>`;
+  box.innerHTML = `<button type="button" class="selbtn"><span></span>${icon(PATH.cal)}</button><div class="datepop" popover="manual" hidden><div class="cal"></div><button type="button" class="clear">Clear date</button></div>`;
   input.after(box);
   const [btn, pop] = box.children, k = input.dataset.a;
   const paint = () => { btn.firstChild.textContent = input.value ? new Date(input.value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Select date'; btn.disabled = input.disabled; };
@@ -535,8 +535,18 @@ function datepicker(input) {
     const open = pop.hidden; closePops(); if (!open) return;
     const min = k ? (k === 'to' ? A.from : '') : today(), max = k ? (k === 'from' && A.to) || today() : '';
     calendar(pop.firstChild, input.value, min, max, set); pop.hidden = false;
+    if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
+    place();
   };
   pop.onclick = e => { e.stopPropagation(); e.preventDefault(); if (e.target.closest('.clear')) set(''); };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
+    const below = r.bottom + 6, top = below + ht <= innerHeight - 8 ? below : r.top - ht - 6;
+    pop.style.top = Math.max(8, top) + 'px';
+  };
+  // month changes can add a row, so place it again
+  pop.addEventListener('click', () => setTimeout(() => { if (!pop.hidden) place(); }), true);
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
   paint();
 }
@@ -1079,6 +1089,7 @@ document.addEventListener('input', e => {
 });
 // Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
 const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
+['scroll', 'resize'].forEach(ev => addEventListener(ev, e => { if (!e.target.closest?.('.datepop')) document.querySelectorAll('.datepop:not([hidden])').forEach(p => { p.hidden = true; }); }, true));
 addEventListener('scroll', e => { if (!qa.hidden && !qa.contains(e.target)) closePops(); }, true);
 const ask = (title, text, yes) => new Promise(res => { // our own confirm box
   const box = $('ask'), done = v => { box.close(); res(v); };
@@ -1100,11 +1111,10 @@ function quick(el) {
     box.querySelectorAll('.cpen, .cdel').forEach(x => x.remove());
     box.querySelectorAll('[data-qa]').forEach(x => x.removeAttribute('data-qa'));
     const ta = document.createElement('textarea'); ta.rows = 2; ta.value = t.title; ta.setAttribute('aria-label', 'Title');
+    ta.style.height = card.querySelector('b').offsetHeight + 'px';
     box.querySelector('b').replaceWith(ta);
     box.onpointerdown = box.ontouchstart = e => e.stopPropagation();
     card.before(box); card.hidden = true;
-    const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
-    ta.oninput = grow; grow();
     let done = false;
     const end = save => { if (done) return; done = true; const v = ta.value.replace(/\s+/g, ' '); box.remove(); card.hidden = false; if (save) set(v); };
     ta.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
