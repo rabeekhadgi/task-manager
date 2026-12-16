@@ -183,7 +183,7 @@ function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < today();
   const soon = t.due && t.status !== 'Done' && !late && t.due === today();
   const n = S.comments.filter(c => c.taskId === t.id).length;
-  const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
+  const plain = unmark(t.description).replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
   return `<button class="card ${esc(t.priority)}" data-id="${esc(t.id)}">
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<b title="${esc(t.title)}"${mine ? ' data-qa="title"' : ''}>${esc(t.title)}</b>
@@ -433,7 +433,7 @@ const hl = (s, q) => { s = String(s); const i = q ? s.toLowerCase().indexOf(q) :
 function searchTasks(q) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   return S.tasks.map(t => {
-    const hay = [t.title, (t.description || '').replace(/\*\*/g, ''), t.client, name(t.assignee), name(t.creator), t.status].join(' ').toLowerCase();
+    const hay = [t.title, unmark(t.description), t.client, name(t.assignee), name(t.creator), t.status].join(' ').toLowerCase();
     if (!words.every(w => hay.includes(w))) return null;
     return { t, score: words.every(w => t.title.toLowerCase().includes(w)) ? 0 : 1 };
   }).filter(Boolean).sort((a, b) => a.score - b.score || (b.t.updatedAt || '').localeCompare(a.t.updatedAt || '')).slice(0, 8).map(x => x.t);
@@ -575,8 +575,8 @@ function openTask(t) {
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
-  <div class="fld"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button></div>
-  <div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div></div>
+  <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div>
+  <div class="edtools" role="toolbar" aria-label="Formatting"><button type="button" data-f="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><span class="sep"></span><button type="button" id="bbul" title="Bulleted list" aria-label="Bulleted list">${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}</button><button type="button" id="bnum" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg></button><button type="button" id="bcheck" title="Checklist" aria-label="Checklist">${icon('M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5')}</button></div></div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
@@ -734,10 +734,12 @@ $('dlg').addEventListener('click', e => { if (downOutside && e.target === $('dlg
 $('dlg').addEventListener('cancel', e => { if (document.querySelector('.selpop:not([hidden])')) { e.preventDefault(); closePops(); } });
 
 // Simple description editor: checklist, bullets, numbers, bold and links.
-// Saved as plain text: "☐ ", "☑ ", "• ", "1. " and **bold**
+// Saved as plain text: "☐ ", "☑ ", "• ", "1. ", **bold**, *italic* and ++underline++
+const unmark = s => String(s || '').replace(/\*\*/g, '').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1$2').replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '$1');
 const BOX = c => `<span class="box" contenteditable="false">${c}</span>&nbsp;`;
 const toHTML = text => text.split('\n').map(line => {
-  let s = esc(line).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  let s = esc(line).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>')
     .replace(/((?:https?:\/\/|www\.)[^\s<]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<]*)/gi, '<a>$1</a>')
     .replace(/^([☐☑]) ?/, (m, c) => BOX(c));
   return `<div>${s || '<br>'}</div>`;
@@ -748,6 +750,9 @@ function toText(el) {
     if (n.nodeName === 'BR') return n.nextSibling ? '\n' : '';
     const kids = [...n.childNodes].map(inline).join('');
     if (/^(B|STRONG)$/.test(n.nodeName)) return kids.trim() ? `**${kids}**` : kids;
+    const wrap = m => kids.trim() ? kids.match(/^\s*/)[0] + m + kids.trim() + m + kids.match(/\s*$/)[0] : kids;
+    if (/^(I|EM)$/.test(n.nodeName)) return wrap('*');
+    if (n.nodeName === 'U') return wrap('++');
     return /^(DIV|P)$/.test(n.nodeName) ? '\n' + kids : kids;
   };
   const lines = []; let loose = null;
@@ -797,6 +802,31 @@ function editor(el, text) {
     sel.removeAllRanges(); sel.addRange(r);
     if (m[1] === '-') cmd('insertText', '• '); else cmd('insertHTML', BOX('☐'));
   };
+  const focusEl = () => { if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); } };
+  const tools = [...document.querySelectorAll('.edtools [data-f]')];
+  const refresh = () => tools.forEach(b => b.classList.toggle('on', document.activeElement === el && document.queryCommandState(b.dataset.f)));
+  tools.forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { focusEl(); cmd(b.dataset.f); refresh(); }; });
+  ['keyup', 'mouseup', 'focus', 'blur'].forEach(ev => el.addEventListener(ev, refresh));
+  const bullet = /^•[\s\u00a0]/, number = /^\d+\.[\s\u00a0]/;
+  const listLine = kind => { // adds, removes or switches the "• " / "1. " at the start of the line
+    focusEl(); const current = line(); if (!current) return;
+    const s = current.textContent; if (/^[☐☑]/.test(s)) return;
+    const mine = kind === 'bullet' ? bullet : number, had = s.match(bullet) || s.match(number);
+    const firstText = () => current.nodeType === 3 ? current : document.createTreeWalker(current, NodeFilter.SHOW_TEXT).nextNode();
+    const r = document.createRange(), sel = getSelection();
+    if (had) {
+      const f = firstText(); if (!f || f.nodeValue.length < had[0].length) return;
+      r.setStart(f, 0); r.setEnd(f, had[0].length); sel.removeAllRanges(); sel.addRange(r); cmd('delete');
+    }
+    if (!had || !mine.test(s)) {
+      const prev = current.previousElementSibling, pm = prev && prev.textContent.match(/^(\d+)\.[\s\u00a0]/), f = firstText();
+      r.setStart(f || current, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+      cmd('insertText', kind === 'bullet' ? '• ' : (pm ? Number(pm[1]) + 1 : 1) + '. ');
+    }
+    sel.modify?.('move', 'forward', 'lineboundary');
+  };
+  $('bbul').onmousedown = $('bnum').onmousedown = e => e.preventDefault();
+  $('bbul').onclick = () => listLine('bullet'); $('bnum').onclick = () => listLine('number');
   $('bcheck').onmousedown = e => e.preventDefault(); // keep the cursor
   $('bcheck').onclick = () => {
     if (document.activeElement !== el) { el.focus(); getSelection().selectAllChildren(el.lastChild || el); getSelection().collapseToEnd(); }
