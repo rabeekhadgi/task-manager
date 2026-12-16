@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <aside id="nav" class="rail" hidden>
@@ -70,7 +70,7 @@
 <dialog id="lb" aria-label="File preview"></dialog>
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
-<script src="avatars.js"></script>
+<script src="avatars.js?v=3"></script>
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -173,13 +173,13 @@ function update(t, data) {
 }
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 // 16 built-in avatars with editable looks, drawn by avatars.js
-document.head.insertAdjacentHTML('beforeend', '<style id="avcss">.avs{display:flex;flex-wrap:wrap;gap:8px}.avs button{box-sizing:border-box;flex:none;display:grid;place-items:center;width:50px;height:50px;min-width:0;min-height:0;padding:0;border:2px solid transparent;border-radius:50%;background:none}.avs button.on{border-color:var(--text)}.avs .av{width:40px;height:40px}.avopt{margin-top:14px}.avopt small{display:block;margin-bottom:4px;color:var(--mute)}.avopt.sw button{width:32px;height:32px}.avopt i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886}.uhint{display:block;margin-top:4px;font-size:12px}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style id="avcss">.avs{display:flex;flex-wrap:wrap;gap:8px}.avs button{box-sizing:border-box;flex:none;display:grid;place-items:center;width:50px;height:50px;min-width:0;min-height:0;padding:0;border:2px solid transparent;border-radius:50%;background:none}.avs button.on{border-color:var(--text)}.avs .av{width:40px;height:40px}.avopt{margin-top:14px}.avopt small{display:block;margin-bottom:4px;color:var(--mute)}.avopt.sw button{width:32px;height:32px}.avopt i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886}</style>');
 const avDone = new Set();
 function avClass(key) { // each look is drawn once, when first shown
-  if (!window.AvatarLib || !AvatarLib.parse(key)) return '';
+  try { if (!window.AvatarLib || !AvatarLib.parse(key)) return ''; } catch (e) { return ''; }
   if (!avDone.has(key)) {
     avDone.add(key);
-    $('avcss').append(`.av.${key}{background:url("data:image/svg+xml,${encodeURIComponent(AvatarLib.draw(key))}") center/cover;color:transparent}`);
+    try { $('avcss').append(`.av.${key}{background:url("data:image/svg+xml,${encodeURIComponent(AvatarLib.draw(key))}") center/cover;color:transparent}`); } catch (e) { return ''; }
   }
   return key;
 }
@@ -194,7 +194,8 @@ function pickLook(key, fresh) {
   }
   saveMember({ email: S.me.email, name: S.me.name, avatar: key });
 }
-const picker = () => {
+const picker = () => { try { return pickerHtml(); } catch (e) { console.warn('Avatar picker failed:', e); return ''; } };
+const pickerHtml = () => {
   if (!window.AvatarLib) return '';
   const L = AvatarLib, cur = member(S.me.email).avatar || '', mine = L.parse(cur);
   const btn = (key, on, title, inner, fresh) => `<button type="button" data-av="${key}"${fresh ? ' data-fresh="1"' : ''} class="${on ? 'on' : ''}" aria-pressed="${on}" title="${title}">${inner}</button>`;
@@ -208,14 +209,22 @@ const picker = () => {
   return `<section class="panel"><h3>Avatar</h3><div class="avs">${faces}</div>${rows}</section>`;
 };
 const userTaken = (u, email) => !!u && S.members.some(m => m.email !== email && m.username === u);
-document.addEventListener('input', e => { // live username availability
-  const t = e.target; if (!S || (t.id !== 'myuser' && t.id !== 'nuser')) return;
-  let h = t.parentNode.querySelector('#h' + t.id);
-  if (!h) { h = document.createElement('small'); h.id = 'h' + t.id; h.className = 'uhint'; t.after(h); }
-  const u = t.value.trim().toLowerCase();
-  h.textContent = !u ? '' : !/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(u) || u.length < 2 || u.length > 24 ? '✗ Use 2 to 24 letters, numbers, dots, dashes or underscores'
-    : userTaken(u, t.id === 'myuser' ? S.me.email : $('nemail').value.trim().toLowerCase()) ? '✗ Already taken' : '✓ Available';
-});
+// Small live note under a username box: shown only while the name is taken or invalid
+function userHint(t) {
+  const box = t.parentNode, u = t.value.trim().toLowerCase(), own = t.id === 'myuser' ? S.me.email : $('nemail').value.trim().toLowerCase();
+  let msg = '', kind = '';
+  if (u) {
+    if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(u) || u.length < 2 || u.length > 24) { msg = 'Use 2–24 letters, numbers, . - or _'; kind = 'bad'; }
+    else if (userTaken(u, own)) { msg = 'Already taken'; kind = 'bad'; }
+    else if (t.id === 'nuser' || u !== S.me.username) { msg = 'Available'; kind = 'ok'; }
+  }
+  t.setAttribute('aria-invalid', kind === 'bad');
+  let h = box.querySelector('.uhint');
+  if (!msg) return h && h.remove();
+  if (!h) { h = document.createElement('small'); h.setAttribute('role', 'status'); box.append(h); }
+  h.className = 'uhint ' + kind; h.textContent = msg;
+}
+document.addEventListener('input', e => { if (S && (e.target.id === 'myuser' || e.target.id === 'nuser')) userHint(e.target); });
 const avatar = (email, attrs = '') => `<span class="av ${avClass(member(email).avatar)}"${attrs} title="${esc(name(email) || 'No one')}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const fmtAt = at => at ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : '';
@@ -298,7 +307,7 @@ function settings() {
     + picker()
     + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
     + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar inv"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
+      + '<div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
 }
 
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
@@ -384,7 +393,7 @@ function draw() {
   }
   enhance($('view'));
 }
-const render = () => motion(draw);
+const render = () => motion(() => { try { draw(); } catch (e) { console.error(e); $('view').innerHTML = '<p class="empty">Could not open this page: ' + esc(e.message) + '</p>'; } });
 function toast(text, label, run) {
   const el = document.createElement('div'), box = $('toasts');
   el.className = 'toast'; el.textContent = text;
