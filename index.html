@@ -203,7 +203,7 @@ const picker = () => {
     + L.defaults.map((d, i) => { const on = !!mine && mine.n === i, k = on ? cur : d; return btn(k, on, 'Avatar ' + (i + 1), face(k), !on); }).join('');
   const rows = !mine ? '' : L.KEYS.map((f, x) => {
     const sw = f !== 'hair' && f !== 'beard';
-    return `<div class="avopt${sw ? ' sw' : ''}"><small>${L.NAMES[f]}</small><div class="avs">${L.OPT[f].map((v, n) => { const k = L.set(cur, f, n); return btn(k, mine.v[x] === n, L.NAMES[f] + ' ' + (n + 1), sw ? `<i style="background:#${v}"></i>` : face(k)); }).join('')}</div></div>`;
+    return !L.options(cur, f).length ? '' : `<div class="avopt${sw ? ' sw' : ''}"><small>${L.NAMES[f]}</small><div class="avs">${L.options(cur, f).map((v, n) => { const k = L.set(cur, f, n); return btn(k, mine.v[x] === n, L.NAMES[f] + ' ' + (n + 1), sw ? `<i style="background:#${v}"></i>` : face(k)); }).join('')}</div></div>`;
   }).join('');
   return `<section class="panel"><h3>Avatar</h3><div class="avs">${faces}</div>${rows}</section>`;
 };
