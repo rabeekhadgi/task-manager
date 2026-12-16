@@ -242,9 +242,9 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 .tdrag{-webkit-user-select:none;user-select:none}.tdrag .board{scroll-snap-type:none}
 
 /* confirm box */
-#ask{margin:auto;height:auto;width:min(400px,calc(100% - 32px));border:1px solid var(--line);border-radius:18px;translate:none;opacity:1;box-shadow:0 30px 60px -30px #000a;transition:opacity .2s,display .2s allow-discrete,overlay .2s allow-discrete}
+#ask{margin:auto;height:fit-content;width:min(400px,calc(100% - 32px));border:1px solid var(--line);border-radius:18px;translate:none;opacity:1;box-shadow:0 30px 60px -30px #000a;transition:opacity .2s,display .2s allow-discrete,overlay .2s allow-discrete}
 #ask[open]{translate:none;display:block}@starting-style{#ask[open]{translate:none;opacity:0}}
 #ask .ab{padding:22px 22px 18px}#ask h3{margin:0 0 8px;font-size:16px}#ask p{margin:0;color:var(--mute);font-size:14px}
 #ask .df{justify-content:flex-end;border-top:0;padding-top:0}
-/* settings: both action buttons share one column */
-@media(min-width:601px){.prof,.inv{display:grid;grid-template-columns:repeat(3,minmax(0,230px)) 120px;justify-content:start;gap:12px}.prof{align-items:end}.prof>button{grid-column:4}.inv>button{grid-column:4;width:100%}.prof>button{width:100%}}
+/* settings: profile and add-member rows end on the same line */
+@media(min-width:601px){.prof,.inv{display:grid;max-width:820px;gap:12px}.prof{grid-template-columns:repeat(2,minmax(0,1fr)) 120px;align-items:end}.inv{grid-template-columns:repeat(3,minmax(0,1fr)) 120px}.prof>button,.inv>button{width:100%}}
