@@ -253,3 +253,4 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 #ask .df{justify-content:flex-end;border-top:0;padding-top:0}
 /* settings: profile and add-member rows end on the same line */
 @media(min-width:601px){.prof,.inv{display:grid;max-width:600px;gap:12px}.prof{grid-template-columns:repeat(2,minmax(0,1fr)) 120px;align-items:end}.inv{grid-template-columns:repeat(3,minmax(0,1fr)) 120px}.prof>button,.inv>button{width:100%}}
+.card .meta{min-height:24px}.card .meta .av{position:absolute;right:12px;bottom:12px}
