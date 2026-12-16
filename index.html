@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -345,8 +345,9 @@ function settings() {
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
     + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
-    + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
-      + '<div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '')
+    + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div><div class="clist">'
+      + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
+      + '</div></section>' : '')
     + (admin ? '<section class="panel"><h3>Clients</h3><div class="bar crow"><div class="cf"><input id="cnew" placeholder="New client name" aria-label="New client name" autocomplete="off"><small class="uhint"></small></div><button class="main" data-cop="add">Add client</button></div><div class="clist">'
       + S.clients.map(c => `<div class="bar crow" data-old="${esc(c)}"><span>${esc(c)}</span><button class="icon" data-cop="edit" title="Rename" aria-label="Rename ${esc(c)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-cop="remove" title="Remove" aria-label="Remove ${esc(c)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button></div>`).join('') + '</div></section>' : '');
 }
@@ -610,7 +611,7 @@ function datepicker(input) {
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
   paint();
 }
-// Phone layout at 760px and below, and above that only while the filter row on screen cannot fit on one line
+// One switching width for every tab: the phone layout starts where the widest unfiltered filter row would no longer fit
 let phoneMax = 760;
 const phone = () => matchMedia(`(max-width:${phoneMax}px)`).matches;
 function setPhoneMax(max) {
@@ -623,20 +624,34 @@ function setPhoneMax(max) {
   });
   for (const sheet of document.styleSheets) { try { retune(sheet.cssRules); } catch (e) { /* other-site stylesheet */ } }
 }
+// width of that row: the label and boxes of the busiest tab, plus room for the small "clear" button
+function filterRowWidth() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:max-content;white-space:nowrap';
+  document.body.append(probe);
+  const wide = html => { probe.innerHTML = html; return probe.firstElementChild.getBoundingClientRect().width; };
+  const label = wide(`<span class="fl">${icon(PATH.filter)}Filters</span>`);
+  const late = wide(`<label class="chip">${icon(PATH.clock)}Overdue only</label>`);
+  const actions = wide('<div class="actions" style="display:inline-flex"><span class="sub" style="font-size:13px">99 unread</span><button style="height:30px">Mark all as read</button></div>');
+  probe.remove();
+  return label + Math.max(3 * 170 + late + 4 * 8, 3 * 170 + 2 * 8 + 8, 2 * 170 + actions + 3 * 8) + 38;
+}
 function fitLayout() {
   if (innerWidth <= 760) return setPhoneMax(760);
-  // try the PC layout first; this all happens before the screen is repainted
-  const kept = [...document.querySelectorAll('.frow, .board')].map(el => [el, el.scrollLeft]), y = scrollY;
-  setPhoneMax(760);
-  const wraps = [...document.querySelectorAll('.fbar')].some(bar => {
+  // sidebar 224, the page's side padding, and 20 spare for a scrollbar
+  const need = filterRowWidth() + 224 + 20;
+  let w = 760;
+  while (w < 2000 && w - 2 * Math.min(40, Math.max(16, w * .03)) < need) w++;
+  setPhoneMax(Math.max(760, w - 1));
+  // PC only: when "Clear filters" does not fit on the line, it becomes just the ✕
+  document.querySelectorAll('.fbar').forEach(bar => {
+    bar.classList.remove('tight');
+    if (phone()) return;
     const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear, :scope > .actions')]
       .map(el => el.getBoundingClientRect()).filter(r => r.width);
     const firstLine = Math.min(...boxes.map(r => r.bottom));
-    return boxes.some(r => r.top >= firstLine);
+    bar.classList.toggle('tight', boxes.some(r => r.top >= firstLine));
   });
-  if (wraps) setPhoneMax(innerWidth);
-  kept.forEach(([el, x]) => { el.scrollLeft = x; });
-  scrollTo(scrollX, y);
 }
 addEventListener('load', fitLayout);
 addEventListener('resize', fitLayout);
