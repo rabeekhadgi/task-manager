@@ -278,7 +278,7 @@ input[aria-invalid=true]{border-color:color-mix(in srgb,var(--brand) 50%,var(--l
 .calg small{color:var(--mute)}
 .cal button{display:grid;place-items:center;height:32px;min-width:32px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
 .cal button svg{width:16px;height:16px}
-.cal button:hover:enabled{background:var(--tint)}
+@media(hover:hover){.cal button:hover:enabled:not(.on){background:var(--tint)}}
 .cal button.now{box-shadow:inset 0 0 0 1px var(--brand)}
 .cal button.on{background:var(--brand);color:#fff}
 .cal button:disabled{opacity:.28;cursor:default}
