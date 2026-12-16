@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -525,7 +525,9 @@ function calendar(box, value, min, max, pick, span) {
   paint();
 }
 function floatPop(btn, pop) {
-  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+  const r = btn.getBoundingClientRect();
+  if (pop.classList.contains('selpop')) pop.style.minWidth = r.width + 'px';
+  const w = pop.offsetWidth, ht = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
   const below = r.bottom + 6;
   pop.style.top = Math.max(8, below + ht <= innerHeight - 8 ? below : r.top - ht - 6) + 'px';
@@ -608,7 +610,38 @@ function datepicker(input) {
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
   paint();
 }
-const phone = () => matchMedia('(max-width:760px)').matches;
+// The phone layout starts where the widest filter row would no longer fit on one line (never below 760px)
+let phoneMax = 760;
+const phone = () => matchMedia(`(max-width:${phoneMax}px)`).matches;
+function fitLayout() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:max-content;white-space:nowrap';
+  const wide = html => { probe.innerHTML = html; return probe.firstElementChild.getBoundingClientRect().width; };
+  document.body.append(probe);
+  const label = wide(`<span class="fl">${icon(PATH.filter)}Filters</span>`);
+  const clear = wide(`<button class="clear">${icon(PATH.x)}Clear filters</button>`);
+  const late = wide(`<label class="chip">${icon(PATH.clock)}Overdue only</label>`);
+  const range = Math.max(170, wide(`<div class="sel drange" style="display:inline-block"><button class="selbtn">${icon(PATH.cal)}<span>28 Sep 2025 – 28 Sep 2026</span></button></div>`));
+  const actions = wide('<div class="actions" style="display:inline-flex"><span class="sub">99 unread</span><button>Mark all as read</button></div>');
+  probe.remove();
+  const gap = 8, box = 170;
+  const need = label + clear + Math.max(
+    3 * box + late + 5 * gap,        // Team Board
+    2 * box + range + 4 * gap,       // Archive
+    2 * box + actions + 4 * gap);    // Alerts
+  const side = 224, spare = 20;      // sidebar, and room for a scrollbar
+  let w = 760;
+  while (w < 2000 && w - side - 2 * Math.min(40, Math.max(16, w * .03)) - spare < need) w++;
+  phoneMax = Math.max(760, w - 1);
+  const retune = rules => [...rules].forEach(r => {
+    if (!r.media) return;
+    r.phoneRule ||= /max-width:\s*760px/.test(r.media.mediaText) ? 'max' : /min-width:\s*761px/.test(r.media.mediaText) ? 'min' : 'no';
+    if (r.phoneRule !== 'no') r.media.mediaText = r.phoneRule === 'max' ? `(max-width:${phoneMax}px)` : `(min-width:${phoneMax + 1}px)`;
+  });
+  for (const sheet of document.styleSheets) { try { retune(sheet.cssRules); } catch (e) { /* other-site stylesheet */ } }
+}
+addEventListener('load', fitLayout);
+if (document.fonts) document.fonts.addEventListener('loadingdone', fitLayout);
 function enhance(root) {
   // filters get their own wrapper; on desktop it is invisible to the layout (display:contents)
   root.querySelectorAll('.fbar:not([data-row])').forEach(bar => {
