@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -331,7 +331,7 @@ function archive() {
   const pick = (key, label, list, fn) => `<select data-a="${key}" class="${A[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(list, A[key], fn)}</select>`;
   return heading('Archive', false)
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', clientList())}`
-    + `<label class="rng">Completed from <input type="date" data-a="from" value="${esc(A.from)}" aria-label="Completed from"></label><label class="rng">to <input type="date" data-a="to" value="${esc(A.to)}" aria-label="Completed to"></label>`
+    + `<div class="sel drange${A.from ? ' act' : ''}"><button type="button" class="selbtn" aria-label="Filter by completion date">${icon(PATH.cal)}<span>${esc(rangeText())}</span></button>${A.from ? `<button type="button" class="rx" title="Clear dates" aria-label="Clear dates">${icon(PATH.x)}</button>` : ''}<div class="datepop" popover="manual" hidden></div></div>`
     + `<button id="aclr" class="clear" data-aclear ${anyA() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
 }
 const theme = () => localStorage.getItem('theme') || 'system';
@@ -503,7 +503,7 @@ document.addEventListener('click', e => {
 function closePops(except) {
   document.querySelectorAll('.selpop:not([hidden]), .datepop:not([hidden])').forEach(p => { if (p !== except) { p.hidden = true; p.parentElement.classList.remove('open'); } });
 }
-function calendar(box, value, min, max, pick) {
+function calendar(box, value, min, max, pick, span) {
   const now = today(), iso = d => d.toISOString().slice(0, 10);
   let view = new Date((value || (max && max < now ? max : min > now ? min : now)).slice(0, 7) + '-01T00:00Z');
   const paint = () => {
@@ -511,7 +511,7 @@ function calendar(box, value, min, max, pick) {
     let days = '<i></i>'.repeat(view.getUTCDay());
     for (let n = 1; n <= count; n++) {
       const d = iso(new Date(Date.UTC(y, m, n)));
-      days += `<button type="button" data-d="${d}" class="${d === value ? 'on' : d === now ? 'now' : ''}" ${(min && d < min) || (max && d > max) ? 'disabled' : ''}>${n}</button>`;
+      days += `<button type="button" data-d="${d}" class="${d === value || (span && (d === span[0] || d === span[1])) ? 'on' : span && d > span[0] && d < span[1] ? 'mid' : d === now ? 'now' : ''}" ${(min && d < min) || (max && d > max) ? 'disabled' : ''}>${n}</button>`;
     }
     box.innerHTML = `<div class="calh"><button type="button" data-m="-1" aria-label="Previous month">${icon(PATH.prev)}</button><b>${view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><button type="button" data-m="1" aria-label="Next month">${icon(PATH.next)}</button></div><div class="calg">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<small>${d}</small>`).join('')}${days}</div>`;
   };
@@ -521,6 +521,50 @@ function calendar(box, value, min, max, pick) {
     if (b.dataset.m) { view.setUTCMonth(view.getUTCMonth() + Number(b.dataset.m)); paint(); } else pick(b.dataset.d);
   };
   paint();
+}
+function floatPop(btn, pop) {
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
+  const below = r.bottom + 6;
+  pop.style.top = Math.max(8, below + ht <= innerHeight - 8 ? below : r.top - ht - 6) + 'px';
+}
+const shortDay = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', d.slice(0, 4) === today().slice(0, 4) ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+function rangeText() {
+  if (!A.from) return 'All dates';
+  return A.from === A.to ? shortDay(A.from) : shortDay(A.from) + ' – ' + shortDay(A.to);
+}
+// One button: pick a shortcut, or tap a start day and then an end day
+function rangepicker(box) {
+  box.dataset.x = 1;
+  const btn = box.querySelector('.selbtn'), pop = box.querySelector('.datepop'), x = box.querySelector('.rx');
+  let start = '';
+  const apply = (from, to) => { A.from = from; A.to = to; pop.hidden = true; render(); };
+  const quick = () => {
+    const now = today(), first = now.slice(0, 8) + '01', end = addDays(first, -1);
+    return [['This week', S.week, now], ['This month', first, now], ['Last month', end.slice(0, 8) + '01', end]];
+  };
+  const paint = () => {
+    pop.innerHTML = `<div class="rq">${quick().map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}</div><div class="cal"></div><small class="rh">${start ? 'Now tap the end day' : 'Tap the start day'}</small>`;
+    const from = start || A.from, to = start || A.to;
+    calendar(pop.querySelector('.cal'), to, '', today(), d => {
+      if (!start) { start = d; paint(); return; }
+      apply(d < start ? d : start, d < start ? start : d);
+    }, from ? [from, to] : null);
+    floatPop(btn, pop);
+  };
+  btn.onclick = e => {
+    e.stopPropagation();
+    const open = pop.hidden; closePops(); if (!open) return;
+    start = ''; pop.hidden = false;
+    if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
+    paint();
+  };
+  pop.onclick = e => {
+    e.stopPropagation();
+    const q = e.target.closest('[data-q]'); if (q) { const [, from, to] = quick()[q.dataset.q]; apply(from, to); }
+  };
+  box.onkeydown = e => { if (e.key === 'Escape') pop.hidden = true; };
+  if (x) x.onclick = e => { e.stopPropagation(); apply('', ''); };
 }
 function datepicker(input) {
   input.dataset.x = 1; input.type = 'text'; input.hidden = true;
@@ -539,12 +583,7 @@ function datepicker(input) {
     place();
   };
   pop.onclick = e => { e.stopPropagation(); e.preventDefault(); if (e.target.closest('.clear')) set(''); };
-  const place = () => {
-    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
-    pop.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + 'px';
-    const below = r.bottom + 6, top = below + ht <= innerHeight - 8 ? below : r.top - ht - 6;
-    pop.style.top = Math.max(8, top) + 'px';
-  };
+  const place = () => floatPop(btn, pop);
   // month changes can add a row, so place it again
   pop.addEventListener('click', () => setTimeout(() => { if (!pop.hidden) place(); }), true);
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
@@ -552,6 +591,7 @@ function datepicker(input) {
 }
 function enhance(root) {
   root.querySelectorAll('input[type="date"]:not([data-x])').forEach(datepicker);
+  root.querySelectorAll('.drange:not([data-x])').forEach(rangepicker);
   root.querySelectorAll('select:not([data-x])').forEach(sel => {
     sel.dataset.x = 1; sel.hidden = true;
     const box = document.createElement('div'); box.className = ('sel ' + sel.className).trim();
