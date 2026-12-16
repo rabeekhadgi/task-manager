@@ -264,3 +264,28 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 :root[data-theme=dark] .uhint.ok{color:#5fbf93}@media(prefers-color-scheme:dark){:root:not([data-theme]) .uhint.ok{color:#5fbf93}}
 input[aria-invalid=true]{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
 @media(max-width:600px){.prof{row-gap:26px}.inv{row-gap:26px}.inv .uf{flex:1 1 150px}}
+
+/* title pencil and in-place editing */
+.card b{padding-right:28px}
+.cpen{position:absolute;top:12px;right:12px;z-index:1;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.cpen svg{width:13px;height:13px}
+@media(hover:hover){.cpen{opacity:0}.cpen.two{right:40px}.card:hover .cpen{opacity:1}.card b{padding-right:48px}}
+.tedit{padding:10px;margin-bottom:8px;background:var(--card);border:1px solid var(--brand);border-radius:12px}
+.tedit textarea{width:100%;box-sizing:border-box;resize:none;font:600 16px/1.35 inherit;font-family:inherit;color:var(--ink);background:transparent;border:0;outline:0}
+.tedit small{color:var(--mute)}
+/* calendar */
+.dpick{position:relative}
+.datepop{position:absolute;z-index:40;top:calc(100% + 4px);left:0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}
+dialog .datepop{position:static;margin-top:4px;box-shadow:none}
+.cal{width:252px;max-width:100%}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calg small{color:var(--mute)}
+.cal button{display:grid;place-items:center;height:32px;min-width:32px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer}
+.cal button svg{width:16px;height:16px}
+.cal button:hover:enabled{background:var(--tint)}
+.cal button.now{box-shadow:inset 0 0 0 1px var(--brand)}
+.cal button.on{background:var(--brand);color:#fff}
+.cal button:disabled{opacity:.28;cursor:default}
+.crow input{flex:1;min-width:0}
+main:has(#view:empty) .top{visibility:hidden}
