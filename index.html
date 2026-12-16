@@ -588,8 +588,15 @@ function openTask(t) {
   <div class="df"><div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
   <button class="main" id="save">Save task</button>${!isNew && t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>`;
   $('dlg').showModal();
+  if (!$('title').disabled) $('title').focus();
   editor($('description'), t.description || '');
   enhance($('dlg'));
+  $('title').onkeydown = e => {
+    if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.isComposing) return;
+    e.preventDefault();
+    const next = ['client', 'assignee'].map(id => $(id).nextElementSibling.querySelector('.selbtn')).find(b => b && !b.disabled);
+    if (next) next.focus();
+  };
   mention($('text'), $('mpop'));
   const grow = () => { const a = $('text'); a.style.height = 'auto'; a.style.height = Math.max(30, Math.min(a.scrollHeight, 140)) + 'px'; a.style.overflowY = a.scrollHeight > 140 ? 'auto' : 'hidden'; };
   $('text').addEventListener('input', grow);
@@ -817,6 +824,26 @@ document.addEventListener('input', e => {
 // Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
 const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
 addEventListener('scroll', e => { if (!qa.hidden && !qa.contains(e.target)) closePops(); }, true);
+function editTitle(el) { // edit the title right where it sits
+  const card = el.closest('.card'), t = S.tasks.find(x => x.id === card.dataset.id); if (!t) return;
+  closePops();
+  const r = el.getBoundingClientRect(), ta = document.createElement('textarea');
+  ta.className = 'tedit'; ta.value = t.title; ta.setAttribute('aria-label', 'Title');
+  Object.assign(ta.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  card.classList.add('editing'); document.body.append(ta);
+  let done = false;
+  const end = save => {
+    if (done) return; done = true;
+    removeEventListener('scroll', away, true); ta.remove(); card.classList.remove('editing');
+    const v = ta.value.replace(/\s+/g, ' ').trim();
+    if (save && v && v !== t.title) { update(t, { title: v }); change('save', { id: t.id, title: v }); }
+  };
+  const away = e => { if (e.target !== ta) end(true); };
+  addEventListener('scroll', away, true);
+  ta.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
+  ta.onblur = () => end(true);
+  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+}
 function quick(el) {
   const t = S.tasks.find(x => x.id === el.closest('.card').dataset.id), k = el.dataset.qa; if (!t) return;
   const set = v => {
@@ -849,8 +876,8 @@ document.addEventListener('click', e => {
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
   const x = e.target.closest('[data-cdel]');
-  if (x && S) { const id = x.closest('.card').dataset.id; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); return change('remove', { id }); }
-  const q = e.target.closest('[data-qa]'); if (q && S && matchMedia('(hover:hover)').matches) return quick(q);
+  if (x && S) { if (!confirm('Permanently delete this task, its comments and attachments? This can’t be undone here.')) return; const id = x.closest('.card').dataset.id; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); return change('remove', { id }); }
+  const q = e.target.closest('[data-qa]'); if (q && S) return q.dataset.qa === 'title' ? editTitle(q) : quick(q);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
@@ -882,7 +909,11 @@ function showLine(col, before) {
 document.addEventListener('dragstart', e => {
   if (touching || page === 'team') return e.preventDefault(); // Team Board is view-only; phones use the touch drag below
   const c = e.target.closest && e.target.closest('.card'); if (!c) return;
-  drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging');
+  drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move';
+  const r = c.getBoundingClientRect(), g = c.cloneNode(true);
+  g.removeAttribute('data-id'); g.classList.add('ghost'); g.style.width = r.width + 'px'; g.style.left = '-9999px'; g.style.top = '0';
+  document.body.append(g); e.dataTransfer.setDragImage(g, e.clientX - r.left, e.clientY - r.top);
+  setTimeout(() => { g.remove(); c.classList.add('dragging'); });
 });
 document.addEventListener('dragover', e => {
   const col = e.target.closest('.col'); mark(col);
@@ -979,7 +1010,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); $('gq').focus(); }
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
+const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) load(); };
 setInterval(sync, 30000);
 document.addEventListener('visibilitychange', sync);
 </script>
