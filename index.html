@@ -809,6 +809,17 @@ function editor(el, text) {
     else if (a) window.open((/^https?:/i.test(a.textContent) ? '' : 'https://') + a.textContent, '_blank', 'noopener');
   };
   el.addEventListener('beforeinput', e => { // fires for Enter on desktop and on phone keyboards
+    if (e.inputType === 'deleteContentBackward' && getSelection().isCollapsed) { // Backspace just after a checkbox removes it
+      const d = line(), box = d && d !== el && d.firstChild;
+      if (box && box.classList?.contains('box')) {
+        const r = getSelection().getRangeAt(0).cloneRange(); r.setStartAfter(box);
+        if (r.toString().length <= 1) {
+          e.preventDefault(); r.setStartBefore(box); r.deleteContents();
+          if (!d.textContent) d.innerHTML = '<br>';
+          caret(d, 0); return;
+        }
+      }
+    }
     if (e.inputType !== 'insertParagraph') { keepAfterBox(); return; }
     let current = line(); if (!current) return;
     if (!/^([☐☑]|•|\d+\.)/.test((current === el ? el.lastChild || el : current).textContent)) return;
