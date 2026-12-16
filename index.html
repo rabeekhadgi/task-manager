@@ -68,6 +68,7 @@
 </main>
 <dialog id="dlg" aria-label="Task"></dialog>
 <dialog id="lb" aria-label="File preview"></dialog>
+<dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
@@ -170,7 +171,7 @@ function update(t, data) {
   t.completedAt = t.status === 'Done' ? t.completedAt || stamp() : '';
 }
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-const avatar = (email, attrs = '') => `<span class="av"${attrs} title="${esc(name(email))}">${esc(initials(email))}</span>`;
+const avatar = (email, attrs = '') => `<span class="av"${attrs} title="${esc(name(email) || 'No one')}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const fmtAt = at => at ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : '';
 const bars = p => icon(['M5 19v-4', 'M5 19v-4M12 19v-8', 'M5 19v-4M12 19v-8M19 19V7', 'M5 19v-4M12 19v-9M19 19V4'][Math.max(0, S.priorities.indexOf(p))]);
@@ -184,7 +185,7 @@ function card(t) {
   const n = S.comments.filter(c => c.taskId === t.id).length;
   const plain = (t.description || '').replace(/\*\*/g, '').replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
-  return `<button class="card ${esc(t.priority)}" draggable="${page === 'team' ? 'false' : 'true'}" data-id="${esc(t.id)}">
+  return `<button class="card ${esc(t.priority)}" data-id="${esc(t.id)}">
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<b title="${esc(t.title)}"${mine ? ' data-qa="title"' : ''}>${esc(t.title)}</b>
   ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
@@ -248,7 +249,7 @@ function settings() {
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
     + (admin ? '<section class="panel"><h3>Team</h3>' + S.members.map(m => `<div class="bar">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button data-drop="${esc(m.email)}">Remove</button>` : ''}</div>`).join('')
-      + '<div class="bar"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username (optional)" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
+      + '<div class="bar inv"><input id="nname" placeholder="Name"><input id="nuser" placeholder="Username (optional)" autocomplete="off"><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div></section>' : '');
 }
 
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
@@ -557,13 +558,13 @@ $('lb').onclick = e => {
 
 // ---------- The task form ----------
 const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client'];
-const blank = () => ({ assignee: S.me.email, status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
+const blank = () => ({ assignee: '', due: today(), status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
 function openTask(t) {
   if (!t) return;
   const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
   const pending = { files: [], comments: [] }; // things added before the task is saved
   const cur = () => (t.id && S.tasks.find(x => x.id === t.id)) || t;
-  const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))];
+  const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))].filter(Boolean);
   const clients = [...new Set(S.clients.concat(t.client || []))];
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
@@ -573,7 +574,7 @@ function openTask(t) {
   ${full ? '' : '<p class="hint">You can change the assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}"${lock}>`)}
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
-  ${fld('Assigned to', 'assignee', `<select id="assignee">${opts(people, t.assignee, name)}</select>`)}</div>
+  ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
   <div class="fld"><div class="toolbar"><span>Description</span><button type="button" id="bcheck" title="Checklist">☐ Checklist</button></div>
   <div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div></div>
   <div class="two">${fld('Status', 'status', `<select id="status">${opts(S.statuses, t.status)}</select>`)}
@@ -824,26 +825,13 @@ document.addEventListener('input', e => {
 // Hover quick actions: on a card, click the priority or the avatar to change it without opening the task
 const qa = document.createElement('div'); qa.className = 'selpop qa'; qa.hidden = true; document.body.append(qa);
 addEventListener('scroll', e => { if (!qa.hidden && !qa.contains(e.target)) closePops(); }, true);
-function editTitle(el) { // edit the title right where it sits
-  const card = el.closest('.card'), t = S.tasks.find(x => x.id === card.dataset.id); if (!t) return;
-  closePops();
-  const r = el.getBoundingClientRect(), ta = document.createElement('textarea');
-  ta.className = 'tedit'; ta.value = t.title; ta.setAttribute('aria-label', 'Title');
-  Object.assign(ta.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  card.classList.add('editing'); document.body.append(ta);
-  let done = false;
-  const end = save => {
-    if (done) return; done = true;
-    removeEventListener('scroll', away, true); ta.remove(); card.classList.remove('editing');
-    const v = ta.value.replace(/\s+/g, ' ').trim();
-    if (save && v && v !== t.title) { update(t, { title: v }); change('save', { id: t.id, title: v }); }
-  };
-  const away = e => { if (e.target !== ta) end(true); };
-  addEventListener('scroll', away, true);
-  ta.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
-  ta.onblur = () => end(true);
-  ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
-}
+const ask = (title, text, yes) => new Promise(res => { // our own confirm box
+  const box = $('ask'), done = v => { box.close(); res(v); };
+  $('askt').textContent = title; $('askm').textContent = text; $('askyes').textContent = yes;
+  $('askyes').onclick = () => done(true); $('askno').onclick = () => done(false);
+  box.onclick = e => { if (e.target === box) done(false); }; box.onclose = () => res(false);
+  box.showModal(); $('askno').focus();
+});
 function quick(el) {
   const t = S.tasks.find(x => x.id === el.closest('.card').dataset.id), k = el.dataset.qa; if (!t) return;
   const set = v => {
@@ -855,8 +843,8 @@ function quick(el) {
   if (typed) {
     qa.innerHTML = `<div class="qrow"><input class="qin" ${k === 'due' ? 'type="date"' : ''} aria-label="${k === 'due' ? 'Deadline' : 'Title'}" value="${esc(k === 'due' ? t.due : t.title)}"><button class="main" data-qsave>Save</button></div>${k === 'due' && t.due ? '<div class="opt" data-v="">Remove deadline</div>' : ''}`;
   } else {
-    const list = k === 'assignee' ? S.members.map(m => m.email) : k === 'client' ? [''].concat(clientList()) : S.priorities;
-    const text = k === 'assignee' ? name : k === 'client' ? x => x || 'No client' : x => x;
+    const list = k === 'assignee' ? [''].concat(S.members.map(m => m.email)) : k === 'client' ? [''].concat(clientList()) : S.priorities;
+    const text = k === 'assignee' ? x => x ? name(x) : 'No one' : k === 'client' ? x => x || 'No client' : x => x;
     qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === (t[k] || '')}">${esc(text(v))}</div>`).join('');
   }
   const inp = qa.querySelector('.qin');
@@ -876,8 +864,8 @@ document.addEventListener('click', e => {
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
   const x = e.target.closest('[data-cdel]');
-  if (x && S) { if (!confirm('Permanently delete this task, its comments and attachments? This can’t be undone here.')) return; const id = x.closest('.card').dataset.id; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); return change('remove', { id }); }
-  const q = e.target.closest('[data-qa]'); if (q && S) return q.dataset.qa === 'title' ? editTitle(q) : quick(q);
+  if (x && S) { const id = x.closest('.card').dataset.id; ask('Delete this task?', 'Its comments and attachments will be deleted too. This can’t be undone here.', 'Delete').then(ok => { if (!ok) return; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); change('remove', { id }); }); return; }
+  const q = e.target.closest('[data-qa]'); if (q && S) return quick(q);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
@@ -888,7 +876,7 @@ document.addEventListener('click', e => {
   else if ('readall' in b.dataset) { markRead(); render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
-  else if (b.dataset.drop) { if (confirm('Remove this member?')) saveMember({ email: b.dataset.drop, name: name(b.dataset.drop), active: 'No' }); }
+  else if (b.dataset.drop) { const em = b.dataset.drop; ask('Remove this member?', name(em) + ' will be removed from the team.', 'Remove').then(ok => { if (ok) saveMember({ email: em, name: name(em), active: 'No' }); }); }
   else if ('out' in b.dataset) {
     if (jobs.length) return toast('Still saving. Try again in a few seconds.');
     google.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn();
@@ -906,23 +894,7 @@ function showLine(col, before) {
   dropline.style.top = (before ? before.offsetTop - 5 : last ? last.offsetTop + last.offsetHeight + 3 : head.offsetTop + head.offsetHeight + 2) + 'px';
   col.append(dropline);
 }
-document.addEventListener('dragstart', e => {
-  if (touching || page === 'team') return e.preventDefault(); // Team Board is view-only; phones use the touch drag below
-  const c = e.target.closest && e.target.closest('.card'); if (!c) return;
-  drag = c.dataset.id; e.dataTransfer.setData('text', drag); e.dataTransfer.effectAllowed = 'move';
-  const r = c.getBoundingClientRect(), g = c.cloneNode(true);
-  g.removeAttribute('data-id'); g.classList.add('ghost'); g.style.width = r.width + 'px'; g.style.left = '-9999px'; g.style.top = '0';
-  document.body.append(g); e.dataTransfer.setDragImage(g, e.clientX - r.left, e.clientY - r.top);
-  setTimeout(() => { g.remove(); c.classList.add('dragging'); });
-});
-document.addEventListener('dragover', e => {
-  const col = e.target.closest('.col'); mark(col);
-  if (!col || !drag) return dropline.remove();
-  e.preventDefault();
-  if (!col.querySelector('.card:not(.dragging)')) return dropline.remove(); // no line in an empty column
-  showLine(col, slot(col, e.clientY));
-});
-document.addEventListener('dragend', () => { drag = null; dropline.remove(); document.querySelectorAll('.dragging').forEach(c => c.classList.remove('dragging')); mark(null); });
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.card')) e.preventDefault(); }); // we drag cards ourselves, below
 // Puts a card in a column at the height y: changes its status and/or its place
 function place(id, col, y) {
   const before = slot(col, y), t = S.tasks.find(x => x.id === id), status = col.dataset.status;
@@ -936,11 +908,7 @@ function place(id, col, y) {
   ids.forEach((x, i) => { const task = S.tasks.find(y => y.id === x), v = String((i + 1) * 1000); if (task && task.sort !== v) { task.sort = v; items.push({ id: x, sort: v }); } });
   if (items.length) change('reorder', { items }); else { keep(); render(); }
 }
-document.addEventListener('drop', e => {
-  const col = e.target.closest('.col'); if (!col || !drag || page === 'team') return;
-  e.preventDefault(); place(drag, col, e.clientY);
-});
-// Touch: hold a card for a moment, then drag it anywhere (the browser's own drag and drop does not work on phones)
+// Drag: mouse (move a few pixels) or touch (hold a moment), then drag a card anywhere
 let tp = null, touching = false;
 const colAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('.col'); };
 function endTouch() {
@@ -996,6 +964,30 @@ document.addEventListener('touchend', e => {
   endTouch();
 });
 document.addEventListener('touchcancel', endTouch);
+let swallow = false;
+document.addEventListener('mousedown', e => {
+  if (touching || e.button !== 0 || !S || $('dlg').open || $('ask').open || page === 'team') return;
+  const c = e.target.closest && e.target.closest('.card'); if (!c || e.target.closest('[data-cdel]')) return;
+  endTouch(); tp = { id: c.dataset.id, card: c, x: e.clientX, y: e.clientY, on: false, mouse: true };
+});
+document.addEventListener('mousemove', e => {
+  if (!tp || !tp.mouse) return;
+  if (!tp.on) { if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 6) return; startTouch(); getSelection().removeAllRanges(); }
+  tp.cx = e.clientX; tp.cy = e.clientY;
+  tp.ghost.style.left = e.clientX - tp.dx + 'px'; tp.ghost.style.top = e.clientY - tp.dy + 'px';
+});
+document.addEventListener('mouseup', () => {
+  if (!tp || !tp.mouse) return;
+  if (tp.on) {
+    swallow = true; setTimeout(() => { swallow = false; }, 60); // no click on a card after a drag
+    const { id, cx, cy } = tp, col = colAt(cx, cy);
+    tp.ghost.remove(); tp.ghost = null;
+    if (col) place(id, col, cy);
+  }
+  endTouch();
+});
+document.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener('blur', endTouch);
 document.addEventListener('contextmenu', e => { if (tp) e.preventDefault(); });
 // N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
 document.addEventListener('keydown', e => {
@@ -1010,7 +1002,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); $('gq').focus(); }
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
-const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) load(); };
+const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
 setInterval(sync, 30000);
 document.addEventListener('visibilitychange', sync);
 </script>
