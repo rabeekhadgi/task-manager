@@ -272,7 +272,6 @@ input[aria-invalid=true]{border-color:color-mix(in srgb,var(--brand) 50%,var(--l
 /* calendar */
 .dpick{position:relative}
 .datepop{position:absolute;z-index:40;top:calc(100% + 4px);left:0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px #0003}
-dialog .datepop{position:static;margin-top:4px;box-shadow:none}
 .cal{width:252px;max-width:100%}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
@@ -291,9 +290,12 @@ main:has(#view:empty) .top{visibility:hidden}
 .card .cdel{top:33px}
 .card .meta .late,.card .meta .soon{border-radius:99px}
 .card.editing{background:var(--card);border:1px solid var(--line);font-size:13px;cursor:default;transform:none;flex:none}
-.card.editing textarea{width:100%;box-sizing:border-box;min-height:2.7em;resize:none;overflow:hidden;padding:2px 6px;font-size:14px;font-weight:600;line-height:1.35;border:2px solid var(--brand);border-radius:8px}
+.card.editing textarea{flex:none;display:block;box-sizing:border-box;width:auto;margin:0 22px 0 0;padding:0 4px 0 0;border:0;border-radius:4px;resize:none;overflow-y:auto;scrollbar-width:none;font-size:14px;font-weight:600;line-height:1.35;background:transparent}
+.card.editing textarea:focus{outline:1px solid var(--brand);outline-offset:3px;box-shadow:0 0 0 6px var(--tint)}
 /* clients */
-.clist{max-height:276px;overflow-y:auto}
+.clist{max-height:calc(5 * var(--crow));overflow-y:auto;--crow:45px}
+.clist .crow{box-sizing:border-box;height:var(--crow);margin:0;padding-block:0;flex-wrap:nowrap}
+.clist .crow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crow>span,.crow .cf{flex:1;min-width:0;overflow-wrap:anywhere}
 .cf input{width:100%;box-sizing:border-box}
 .crow .icon{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0}
@@ -301,4 +303,19 @@ main:has(#view:empty) .top{visibility:hidden}
 .crow .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
 .crow .cf{position:relative}
 .crow .uhint:empty{display:none}
-.crow:has(.uhint:not(:empty)){padding-bottom:20px}
+.crow:has(>.cf .uhint:not(:empty)){padding-bottom:20px}
+.clist .cf input{height:30px}
+.clist .crow:has(.uhint:not(:empty)){padding-bottom:0}
+.clist .cf{display:flex;align-items:center;gap:10px}
+.clist .uhint{position:static;flex:none}
+.datepop{position:fixed;inset:auto;margin:0;width:274px;max-width:calc(100vw - 16px);box-sizing:border-box;color:var(--ink);overflow:visible}
+.datepop .cal{width:100%}
+.datepop .calg{grid-template-columns:repeat(7,minmax(0,1fr))}
+.datepop .calg button{min-width:0;width:100%}
+/* hover colours: rename is a light brand tint, delete is solid */
+.crow [data-cop=edit]:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+.crow [data-cop=remove]:hover{color:#fff;background:var(--brand);border-color:var(--brand)}
+/* delete shows on touch screens too */
+.card .cdel{display:grid;place-items:center;position:absolute;z-index:1;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.card .cdel svg{width:12px;height:12px}
+@media(hover:hover){.card .cdel:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}.card .cpen:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}}
