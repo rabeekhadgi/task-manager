@@ -78,7 +78,9 @@ body.out{background:var(--bg)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes reveal{from{clip-path:inset(100% 0 0 0);transform:translateY(16px)}to{clip-path:inset(0)}}
 @media(max-width:760px){.rail{position:static;width:auto;flex-direction:row;justify-content:space-between;align-items:center;padding:8px 14px;border:0;border-bottom:1px solid var(--line)}.me{margin:0}.me span:nth-child(2){display:none}
 .rail nav{position:fixed;inset:auto 0 0;z-index:2;grid-template-columns:repeat(5,1fr);gap:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.rail nav i{display:none}.rail nav button{flex-direction:column;justify-content:center;gap:0;font-size:11px;padding:2px}.rail nav button.on{background:var(--tint);border-radius:var(--bend)}
-body:not(.out) main{margin:0;padding:18px 14px 90px}.wl-hero{grid-template-columns:1fr;min-height:0;padding:8px 0 48px}.wl-copy{text-align:center}.wl-cta{align-items:center}.wl-trust{justify-content:center}.pv-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-col:nth-child(3){display:none}.pv-chip{left:8px;bottom:-16px}.wl-foot{justify-content:center;text-align:center}dialog{border-radius:0}}
+body:not(.out) main{margin:0;padding:18px 14px 90px}dialog{border-radius:0}}
+/* sign-in page keeps the 760px switch (47.5em), so fitLayout leaves it alone */
+@media(max-width:47.5em){.wl-hero{grid-template-columns:1fr;min-height:0;padding:8px 0 48px}.wl-copy{text-align:center}.wl-cta{align-items:center}.wl-trust{justify-content:center}.pv-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-col:nth-child(3){display:none}.pv-chip{left:8px;bottom:-16px}.wl-foot{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .preview{display:block;width:100%;border-radius:8px}
 
@@ -321,7 +323,7 @@ main:has(#view:empty) .top{visibility:hidden}
 @media(hover:hover){.card .cdel:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}.card .cpen:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}}
 /* date range filter */
 .bar .drange{display:flex;gap:4px;width:auto}
-.drange .selbtn{width:auto;min-width:150px;justify-content:flex-start}
+.drange .selbtn{width:auto;min-width:170px;justify-content:flex-start}
 .drange .selbtn span{white-space:nowrap}
 .rq{display:flex;gap:4px;margin-bottom:8px}
 .rq button{flex:1;padding:4px;font-size:12px;white-space:nowrap}
@@ -338,9 +340,12 @@ main:has(#view:empty) .top{visibility:hidden}
 .fbar .clear::after{content:"Clear";font-size:13px}
 .fbar .frow{order:2;display:flex;flex-wrap:nowrap;gap:8px;flex:0 0 100%;min-width:0;overflow-x:auto;padding:3px 28px 3px 3px;margin:-3px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .fbar .frow::-webkit-scrollbar{display:none}
-.fbar .frow>.sel,.fbar .frow>.chip{flex:0 0 142px;width:142px;min-width:0}
+.fbar .frow>.sel{flex:0 0 145px;width:145px;min-width:0}
+.fbar .frow>.chip{flex:none}
+.fbar .frow>.sel.drange{flex:none;width:auto}
+.fbar .frow>.sel.drange>.selbtn{width:auto;min-width:145px}
 .fbar .frow>.sel>.selbtn{width:100%;min-width:0;gap:6px}
 .fbar .frow>.chip{box-sizing:border-box;white-space:nowrap}
 .fbar .actions{order:3;flex:0 0 100%;justify-content:flex-end}
-.selpop[popover]{position:fixed;inset:auto;margin:0;color:var(--ink)}
+.selpop[popover]{position:fixed;inset:auto;margin:0;min-width:0;color:var(--ink)}
 }
