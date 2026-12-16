@@ -254,3 +254,13 @@ main:has(.board) #view>#boardbox,main:has(.board) #view>.board{flex:1 1 0;min-he
 /* settings: profile and add-member rows end on the same line */
 @media(min-width:601px){.prof,.inv{display:grid;max-width:600px;gap:12px}.prof{grid-template-columns:repeat(2,minmax(0,1fr)) 120px;align-items:end}.inv{grid-template-columns:repeat(3,minmax(0,1fr)) 120px}.prof>button,.inv>button{width:100%}}
 .card .meta{min-height:24px}.card .meta .av{position:absolute;right:12px;bottom:12px}
+
+/* username note: sits under the box, takes no layout space */
+.fld,.uf{position:relative}
+.uf input{display:block;width:100%;height:var(--h);padding:0 10px}
+.uhint{position:absolute;left:2px;top:calc(100% + 3px);font-size:12px;line-height:14px;font-weight:400;color:var(--mute);white-space:nowrap;pointer-events:none}
+.uhint::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:currentColor;vertical-align:middle;position:relative;top:-1px}
+.uhint.bad{color:var(--text)}.uhint.ok{color:#2b805a}
+:root[data-theme=dark] .uhint.ok{color:#5fbf93}@media(prefers-color-scheme:dark){:root:not([data-theme]) .uhint.ok{color:#5fbf93}}
+input[aria-invalid=true]{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+@media(max-width:600px){.prof{row-gap:26px}.inv{row-gap:26px}.inv .uf{flex:1 1 150px}}
