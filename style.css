@@ -349,7 +349,10 @@ main:has(#view:empty) .top{visibility:hidden}
 .fbar .actions{order:3;flex:0 0 100%;justify-content:flex-end}
 .selpop[popover]{position:fixed;inset:auto;margin:0;min-width:0;color:var(--ink)}
 }
-/* team rows: trash button on the far right, like the client list */
-.mrow{flex-wrap:nowrap}.mrow>span:not(.av){min-width:0;overflow-wrap:anywhere}
+/* team rows: five visible, then scroll; trash buttons line up with the client list */
+.clist{scrollbar-gutter:stable;margin-bottom:-6px}
+.clist .mrow{box-sizing:border-box;height:var(--crow);margin:0;flex-wrap:nowrap}
+.mrow>span:not(.av){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .icon{display:grid;place-items:center;flex:none;width:32px;height:32px;margin-left:auto;padding:0}
 .mrow .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.fbar.tight .clear{font-size:0;gap:0;padding:0 8px;height:30px}
