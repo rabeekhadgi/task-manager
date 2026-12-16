@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -331,7 +331,7 @@ function archive() {
   const pick = (key, label, list, fn) => `<select data-a="${key}" class="${A[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(list, A[key], fn)}</select>`;
   return heading('Archive', false)
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', S.members.map(m => m.email), name)}${pick('client', 'All clients', clientList())}`
-    + `<div class="sel drange${A.from ? ' act' : ''}"><button type="button" class="selbtn" aria-label="Filter by completion date">${icon(PATH.cal)}<span>${esc(rangeText())}</span></button>${A.from ? `<button type="button" class="rx" title="Clear dates" aria-label="Clear dates">${icon(PATH.x)}</button>` : ''}<div class="datepop" popover="manual" hidden></div></div>`
+    + `<div class="sel drange${A.from ? ' act' : ''}"><button type="button" class="selbtn" aria-label="Filter by completion date">${icon(PATH.cal)}<span class="${A.from ? '' : 'ph'}">${esc(rangeText())}</span></button><div class="datepop" popover="manual" hidden></div></div>`
     + `<button id="aclr" class="clear" data-aclear ${anyA() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div><div id="archlist">${archiveRows()}</div>`;
 }
 const theme = () => localStorage.getItem('theme') || 'system';
@@ -536,20 +536,38 @@ function rangeText() {
 // One button: pick a shortcut, or tap a start day and then an end day
 function rangepicker(box) {
   box.dataset.x = 1;
-  const btn = box.querySelector('.selbtn'), pop = box.querySelector('.datepop'), x = box.querySelector('.rx');
+  const btn = box.querySelector('.selbtn'), pop = box.querySelector('.datepop');
   let start = '';
   const apply = (from, to) => { A.from = from; A.to = to; pop.hidden = true; render(); };
-  const quick = () => {
-    const now = today(), first = now.slice(0, 8) + '01', end = addDays(first, -1);
-    return [['This week', S.week, now], ['This month', first, now], ['Last month', end.slice(0, 8) + '01', end]];
+  const quick = () => [7, 30, 60].map(n => [n + ' Days', addDays(today(), 1 - n), today()]);
+  // highlights the range up to the day under the mouse or finger, without redrawing
+  let pressed = false;
+  const dayAt = e => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-d]'); return b && pop.contains(b) && !b.disabled ? b.dataset.d : ''; };
+  const preview = end => {
+    const lo = end < start ? end : start, hi = end < start ? start : end;
+    pop.querySelectorAll('[data-d]').forEach(b => { const d = b.dataset.d; b.classList.toggle('on', d === lo || d === hi); b.classList.toggle('mid', d > lo && d < hi); });
+    pop.querySelector('.rh').textContent = 'Now pick the end day';
   };
+  pop.onpointermove = e => { const d = start && dayAt(e); if (d) preview(d); };
+  pop.onpointerdown = e => {
+    const d = !start && dayAt(e); if (!d) return;
+    start = d; pressed = true; preview(d);
+  };
+  pop.onpointerup = e => {
+    const d = dayAt(e), first = pressed; pressed = false;
+    if (start && d && (!first || d !== start)) apply(d < start ? d : start, d < start ? start : d);
+  };
+  pop.onpointercancel = () => { pressed = false; };
   const paint = () => {
-    pop.innerHTML = `<div class="rq">${quick().map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}</div><div class="cal"></div><small class="rh">${start ? 'Now tap the end day' : 'Tap the start day'}</small>`;
+    pop.innerHTML = `<div class="rq">${quick().map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}</div><div class="cal"></div><small class="rh">${start ? 'Now pick the end day' : 'Pick the start day'}</small>`;
     const from = start || A.from, to = start || A.to;
     calendar(pop.querySelector('.cal'), to, '', today(), d => {
       if (!start) { start = d; paint(); return; }
       apply(d < start ? d : start, d < start ? start : d);
     }, from ? [from, to] : null);
+    // mouse and touch are handled above; this click path stays for the keyboard
+    const cal = pop.querySelector('.cal'), base = cal.onclick;
+    cal.onclick = e => { if (e.detail && e.target.closest('[data-d]')) return e.stopPropagation(); base(e); };
     floatPop(btn, pop);
   };
   btn.onclick = e => {
@@ -564,7 +582,6 @@ function rangepicker(box) {
     const q = e.target.closest('[data-q]'); if (q) { const [, from, to] = quick()[q.dataset.q]; apply(from, to); }
   };
   box.onkeydown = e => { if (e.key === 'Escape') pop.hidden = true; };
-  if (x) x.onclick = e => { e.stopPropagation(); apply('', ''); };
 }
 function datepicker(input) {
   input.dataset.x = 1; input.type = 'text'; input.hidden = true;
