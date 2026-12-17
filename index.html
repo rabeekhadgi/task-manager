@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=', maximum-scale=1'</script>  
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=', maximum-scale=1'</script>
 <meta name="color-scheme" content="light dark">
 <title>Becorp Task Manager</title>
 <link rel="icon" href="https://files.catbox.moe/pbs18a.png">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -194,6 +194,23 @@ const stamp = () => new Date().toLocaleString('sv', { timeZone: 'Asia/Kathmandu'
 function update(t, data) {
   Object.assign(t, data);
   t.completedAt = t.status === 'Done' ? t.completedAt || stamp() : '';
+  if (t.status !== 'Approved' && t.status !== 'Done') t.scheduled = '';
+}
+const isPost = t => t.type === 'Posting';
+const pubOf = t => t.publisher || t.creator;
+const waiting = t => t.status === 'Approved' || /review/i.test(t.status);
+const myTask = t => isPost(t) && (t.status === 'Approved' || t.status === 'Done') ? pubOf(t) === S.me.email : t.assignee === S.me.email;
+const isLate = t => t.status !== 'Done' && ((isPost(t) && t.postOn && t.postOn < today()) || (!waiting(t) && t.due && t.due < today()));
+// the date I am late on, or '' when the task is not overdue for me
+const lateOn = t => t.status === 'Done' ? '' : isPost(t) && t.postOn && t.postOn < today() && pubOf(t) === S.me.email ? t.postOn : t.assignee === S.me.email && !waiting(t) && t.due && t.due < today() ? t.due : '';
+// why this person cannot move a task to that status ('' when they can)
+function blocked(t, to) {
+  if (to === t.status) return '';
+  const me = S.me.email, admin = S.me.role === 'Admin', rev = admin || me === (t.reviewer || t.creator || me), pub = admin || me === t.creator || me === pubOf(t);
+  if (!isPost(t)) return to === 'Approved' ? 'Only posting tasks use Approved.' : to === 'Done' && !rev ? 'Only the reviewer can mark this Done. Move it to In Review.' : '';
+  if (to === 'Approved') return rev || (t.status === 'Done' && pub) ? '' : 'Only the reviewer can approve this.';
+  if (to === 'Done') return t.status !== 'Approved' ? 'Approve it before marking it Done.' : pub ? '' : 'Only the publisher can mark this Done.';
+  return '';
 }
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 // 16 built-in avatars with editable looks, drawn by avatars.js
@@ -312,8 +329,11 @@ const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) 
 
 // Cards grow with their title: long titles wrap to two lines, a description is cut with "…"
 function card(t) {
-  const late = t.due && t.status !== 'Done' && t.due < today();
-  const soon = t.due && t.status !== 'Done' && !late && t.due === today();
+  const post = isPost(t) && t.status === 'Approved', date = post ? t.postOn : t.due;
+  const wait = !post && waiting(t) && t.due && t.due < today();
+  const late = date && !wait && t.status !== 'Done' && date < today();
+  const soon = date && !wait && t.status !== 'Done' && !late && date === today();
+  const word = post ? (t.scheduled ? 'Scheduled · ' : 'To post · ') : '';
   const n = S.comments.filter(c => c.taskId === t.id && !c.deleted).length;
   const plain = unmark(t.description).replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
@@ -321,7 +341,7 @@ function card(t) {
   ${mine ? `<span class="cdel" data-cdel title="Delete task" aria-label="Delete task">${icon(PATH.x)}</span>` : ''}<span class="cpen" data-qa="title" title="Edit title" aria-label="Edit title">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</span><b title="${esc(t.title)}">${esc(t.title)}</b>
   ${t.client ? `<span class="cl" title="${esc(t.client)}"${mine ? ' data-qa="client"' : ''}><i></i><span>${esc(t.client)}</span></span>` : ''}${plain ? `<span class="desc">${esc(plain)}</span>` : ''}
   <span class="meta"><span class="pri ${esc(t.priority)}"${mine ? ' data-qa="priority"' : ''} title="Priority: ${esc(t.priority)}">${bars(t.priority)}<em>${esc(t.priority)}</em></span>
-  <span class="dd">${t.due ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine ? ' data-qa="due"' : ''} title="Deadline${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${esc(day(t.due))}</em></span>` : ''}</span>
+  <span class="dd">${date || wait ? `<span class="${late ? 'late' : soon ? 'soon' : ''}"${mine && !post ? ' data-qa="due"' : ''} title="${post ? 'Post date' : wait ? 'Waiting for review' : 'Deadline'}${late ? ' (overdue)' : soon ? ' (due soon)' : ''}">${icon(PATH.cal)}<em>${wait ? 'Waiting for review' : word + esc(day(date))}</em></span>` : ''}</span>
   <span class="cm"${n ? ' title="Comments"' : ''}>${n ? icon(PATH.cmt) + (n > 99 ? '99+' : n) : ''}</span>${avatar(t.assignee, ' data-qa="assignee"')}</span></button>`;
 }
 const options = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
@@ -337,10 +357,10 @@ const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client)
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const anyFilter = () => F.who || F.priority || F.client || F.late;
 function filtered() {
-  return S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email)
+  return S.tasks.filter(t => (page !== 'mine' || myTask(t))
     && (page !== 'team' || !F.who || t.assignee === F.who)
     && (!F.priority || t.priority === F.priority) && (!F.client || t.client === F.client)
-    && (!F.late || (t.due && t.due < today() && t.status !== 'Done')));
+    && (!F.late || isLate(t)));
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
@@ -359,7 +379,7 @@ function archiveRows() {
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
   if (!list.length) return `<p class="empty">${all.length ? 'No completed tasks match these filters.' : 'Nothing here yet. Tasks completed in earlier weeks will show up here.'}</p>`;
   return `<p class="sub acount">${list.length} completed ${list.length === 1 ? 'task' : 'tasks'}</p><div class="arch">` + list.map(t => {
-    const info = [t.client, t.createdAt ? 'Created ' + dateFull(t.createdAt.slice(0, 10)) : ''].filter(Boolean).join(' · ');
+    const info = [t.client, isPost(t) && t.completedBy ? 'Posted by ' + name(t.completedBy) : '', t.createdAt ? 'Created ' + dateFull(t.createdAt.slice(0, 10)) : ''].filter(Boolean).join(' · ');
     return `<button class="arow" data-id="${esc(t.id)}"><span class="ack">${icon('M5 12l5 5L20 7')}</span><span class="atx"><b title="${esc(t.title)}">${esc(t.title)}</b><small>${esc(info)}</small></span><span class="adt">${t.completedAt ? esc(dateFull(t.completedAt.slice(0, 10))) : ''}</span>${avatar(t.assignee)}</button>`;
   }).join('') + '</div>';
 }
@@ -378,7 +398,7 @@ function setTheme(k) {
 function settings() {
   const admin = S.me.role === 'Admin';
   return heading('Settings', false)
-    + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. becorp" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
+    + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
     + `<section class="panel"><h3>Appearance</h3><div class="seg" role="group" aria-label="Theme">${[['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'], ['dark', 'Dark', 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z'], ['system', 'System', 'M4 5h16v11H4zM9 20h6M12 16v4']].map(([k, l, d]) => `<button data-mode="${k}" class="${theme() === k ? 'on' : ''}" aria-pressed="${theme() === k}">${icon(d)}${l}</button>`).join('')}</div></section>`
     + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div><div class="clist">'
@@ -398,9 +418,15 @@ function inbox() {
     .map(t => ({ id: 'a-' + t.id, kind: 'assign', taskId: t.id, by: t.assignedBy, at: t.assignedAt, text: '' }));
   const moved = [];
   S.tasks.forEach(t => {
-    if ((t.assignedBy || t.creator) !== S.me.email) return;
-    if (/review/i.test(t.status) && t.reviewAt && t.reviewBy !== S.me.email) moved.push({ id: 'r-' + t.id, kind: 'review', taskId: t.id, by: t.reviewBy, at: t.reviewAt, text: '' });
-    if (t.status === 'Done' && t.completedBy && t.completedBy !== S.me.email) moved.push({ id: 'd-' + t.id, kind: 'done', taskId: t.id, by: t.completedBy, at: t.completedAt, text: '' });
+    const me = S.me.email, add = (k, by, at) => moved.push({ id: k[0] + k[1] + '-' + t.id, kind: k, taskId: t.id, by, at, text: '' });
+    if (t.status === 'Approved' && t.approvedAt && t.approvedBy !== me && (t.assignee === me || pubOf(t) === me)) add(pubOf(t) === me ? 'ready' : 'approved', t.approvedBy, t.approvedAt);
+    if (t.changesAt && t.changesBy !== me && !waiting(t) && t.status !== 'Done') {
+      if (t.assignee === me) add('changes', t.changesBy, t.changesAt);
+      else if (t.changesSched && pubOf(t) === me) add('unschedule', t.changesBy, t.changesAt);
+    }
+    if (isPost(t) && t.status !== 'Done' && (t.status !== 'Approved' || t.pubAt > t.approvedAt) && t.pubAt && t.pubBy !== me && pubOf(t) === me) add('publisher', t.pubBy, t.pubAt);
+    if ((t.reviewer || t.creator) === me && /review/i.test(t.status) && t.reviewAt && t.reviewBy !== me) moved.push({ id: 'r-' + t.id, kind: 'review', taskId: t.id, by: t.reviewBy, at: t.reviewAt, text: '' });
+    if (t.creator === me && t.status === 'Done' && t.completedBy && t.completedBy !== me) moved.push({ id: 'd-' + t.id, kind: 'done', taskId: t.id, by: t.completedBy, at: t.completedAt, text: '' });
   });
   return comments.concat(assigned, moved).sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -412,7 +438,7 @@ const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(rea
 const isUnread = (c, read) => c.at > seenAt() && !read.has(itemKey(c));
 function markOne(key) { const read = readSet().add(key); localStorage.setItem(readKey(), JSON.stringify([...read].slice(-500))); }
 // Your unfinished tasks that are past their due date
-const overdue = () => { const t0 = today(); return S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0); };
+const overdue = () => S.tasks.filter(lateOn);
 // The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
 function badge() { const n = unread() + overdue().length; $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
 function notes() {
@@ -423,12 +449,12 @@ function notes() {
   const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock]].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   if (view === 'overdue') {
     const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
-    const late = mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
+    const late = mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => lateOn(a).localeCompare(lateOn(b)));
     return heading('Notifications', false) + tabs
       + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
       + (late.map(t => {
-        const d = Math.round((Date.parse(t0) - Date.parse(t.due)) / 864e5);
-        return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>Due ${esc(day(t.due))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
+        const on = lateOn(t), d = Math.round((Date.parse(t0) - Date.parse(on)) / 864e5);
+        return `<button class="notif" data-id="${esc(t.id)}"><span class="ode">${icon(PATH.cal)}</span><span class="nb"><span class="nt"><b>${esc(t.title)}</b> is overdue</span><small>${isPost(t) && on === t.postOn ? 'Post date' : 'Due'} ${esc(day(on))} · ${d} ${d === 1 ? 'day' : 'days'} overdue${t.client ? ' · ' + esc(t.client) : ''}</small></span></button>`;
       }).join('') || `<p class="empty">${mineLate.length ? 'No overdue tasks match this filter.' : 'No overdue tasks. Nice work!'}</p>`);
   }
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
@@ -438,8 +464,8 @@ function notes() {
     + `</div>`
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
-      const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : c.deleted ? '<i class="gone">Comment deleted</i>' : mentionHtml(c.text);
-      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}" data-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? 'completed' : assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
+      const extra = c.kind === 'ready' || c.kind === 'publisher' ? esc('Post date ' + day(t.postOn)) : assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : c.deleted ? '<i class="gone">Comment deleted</i>' : mentionHtml(c.text);
+      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}" data-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? (isPost(t) ? 'posted' : 'completed') : c.kind === 'approved' ? 'approved' : c.kind === 'ready' ? 'approved, ready to post:' : c.kind === 'changes' ? 'asked for changes on' : c.kind === 'unschedule' ? 'sent back, cancel the scheduled post:' : c.kind === 'publisher' ? 'set you to publish' : assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
     }).join('') || `<p class="empty">${all.length ? 'No notifications match these filters.' : 'No notifications yet. They will show up here.'}</p>`);
 }
 
@@ -502,7 +528,7 @@ function draw() {
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
   else {
-    const mine = S.tasks.filter(t => (page !== 'mine' || t.assignee === S.me.email) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
+    const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
     $('view').innerHTML = heading(tabs[page])
       + `<div class="strip"><span>${done} of ${mine.length} done this week</span><div class="track"><i style="width:${100 * done / (mine.length || 1)}%"></i></div></div>`
@@ -937,8 +963,8 @@ $('lb').onclick = e => {
 };
 
 // ---------- The task form ----------
-const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client'];
-const blank = () => ({ assignee: '', due: today(), status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
+const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client', 'type', 'reviewer', 'publisher', 'postOn', 'scheduled'];
+const blank = () => ({ assignee: '', due: '', status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
 function openTask(t) {
   if (!t) return;
   const isNew = !t.id, full = isNew || t.creator === S.me.email, lock = full ? '' : ' disabled';
@@ -953,6 +979,7 @@ function openTask(t) {
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the title, assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}">`)}
+  <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General'], ['Posting', 'Posting']].map(([v, l]) => `<button type="button" data-v="${v}"${lock}>${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
   <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div>
@@ -961,6 +988,10 @@ function openTask(t) {
   ${fld('Priority', 'priority', `<select id="priority"${lock}>${opts(S.priorities, t.priority)}</select>`)}</div>
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
+  <div class="two">${fld('Reviewer', 'reviewer', `<select id="reviewer"${lock}>${opts(people, t.reviewer || t.creator || S.me.email, name)}</select>`)}
+  <div id="pubf">${fld('Publisher', 'publisher', `<select id="publisher"${lock}>${opts(people, t.publisher || t.creator || S.me.email, name)}</select>`)}</div></div>
+  <div class="two" id="postrow">${fld('Post date', 'postOn', `<input type="date" id="postOn" value="${esc(t.postOn)}"${lock}>`)}
+  <div class="fld" id="schedf"><label>Posting</label><input type="hidden" id="scheduled" value="${esc(t.scheduled)}"><div class="seg" id="sched" role="group" aria-label="Posting">${[['', 'To post'], ['Yes', 'Scheduled']].map(([v, l]) => `<button type="button" data-v="${v}"${full || pubOf(t) === S.me.email ? '' : ' disabled'}>${l}</button>`).join('')}</div></div></div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div class="fwrap"><div id="files" class="files"></div><button type="button" class="fnav prev" aria-label="Scroll attachments left" hidden>${icon(PATH.prev)}</button><button type="button" class="fnav next" aria-label="Scroll attachments right" hidden>${icon(PATH.next)}</button></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
@@ -972,6 +1003,18 @@ function openTask(t) {
   if (!$('title').disabled) $('title').focus();
   editor($('description'), t.description || '');
   enhance($('dlg'));
+  // posting-only fields, and Approved is offered only to posting tasks
+  const sync = () => {
+    const post = $('type').value === 'Posting', st = $('status');
+    if (!post && st.value === 'Approved') st.value = S.statuses.find(s => /review/i.test(s)) || S.statuses[0];
+    const now = st.value;
+    st.innerHTML = opts(S.statuses.filter(s => post || s !== 'Approved'), now);
+    const label = st.parentNode.querySelector('.selbtn span'); if (label) label.textContent = now;
+    $('pubf').hidden = $('postrow').hidden = !post; $('schedf').hidden = now !== 'Approved';
+    [['kind', 'type'], ['sched', 'scheduled']].forEach(([g, f]) => $(g).querySelectorAll('button').forEach(b => { const on = b.dataset.v === $(f).value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  };
+  [['kind', 'type'], ['sched', 'scheduled']].forEach(([g, f]) => $(g).onclick = e => { const b = e.target.closest('button'); if (b) { $(f).value = b.dataset.v; sync(); } });
+  $('status').addEventListener('change', sync); sync();
   $('title').onkeydown = e => {
     if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.isComposing) return;
     e.preventDefault();
@@ -1083,10 +1126,17 @@ function openTask(t) {
   $('close').onclick = () => $('dlg').close();
   $('save').onclick = () => {
     if (!$('title').value.trim()) return toast('Title is required.');
-    const data = {}, was = {};
+    const post = $('type').value === 'Posting', date = $('postOn').value;
+    if (!$('assignee').value) return toast('Assigned to is required.');
+    if (post && !date) return toast('Post date is required.');
+    if (post && date !== (t.postOn || '') && date < today()) return toast('The post date cannot be in the past.');
+    if (post && $('due').value && date < $('due').value) return toast('The post date cannot be before the deadline.');
+    const no = blocked({ ...cur(), type: $('type').value, reviewer: $('reviewer').value, publisher: $('publisher').value, creator: t.creator || S.me.email, status: isNew ? S.statuses[0] : cur().status }, $('status').value);
+    if (no) return toast(no);
+    const data = {}, was = {}, def = { reviewer: t.creator, publisher: t.creator };
     FIELDS.forEach(f => {
       let v = $(f).value;
-      if (isNew || v !== (t[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
+      if (isNew || v !== (t[f] || def[f] || '')) { data[f] = v; was[f] = t[f] || ''; }
     });
     if (!isNew && !Object.keys(data).length) return $('dlg').close();
     const c = isNew ? t : cur();
@@ -1392,6 +1442,7 @@ function place(id, col, y) {
   ids.splice(before ? ids.indexOf(before.dataset.id) : ids.length, 0, id);
   const moved = t.status !== status;
   if (!moved && ids.join('|') === now.join('|')) return; // dropped where it already was
+  const no = blocked(t, status); if (no) return toast(no);
   if (moved) { update(t, { status }); queue('save', { id, status }); }
   const items = [];
   ids.forEach((x, i) => { const task = S.tasks.find(y => y.id === x), v = String((i + 1) * 1000); if (task && task.sort !== v) { task.sort = v; items.push({ id: x, sort: v }); } });
