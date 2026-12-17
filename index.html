@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -884,7 +884,7 @@ const tile = (f, canRm) => {
   const busy = f.uploading;
   return `<div class="ft${busy ? ' busy' : ''}" data-fid="${esc(f.id)}" ${busy ? '' : `role="button" tabindex="0" data-view="${esc(f.id)}"`}>
   <span class="th">${busy ? '<i class="spin"></i>' : isImg(f.name) ? '' : `<span class="ex">${icon(PATH.file)}${esc(ext(f.name))}</span>`}</span>
-  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' : esc(ext(f.name)) + ' · ' + (canPreview(f.name) ? 'Preview' : 'Download')}</span></span>
+  <span class="fi"><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="ty">${busy ? 'Uploading…' : esc(ext(f.name)) + ' · ' + (canPreview(f.name) ? 'Preview' : 'No preview')}</span></span>
   ${!busy && canRm ? `<button class="fx" data-rm aria-label="Remove ${esc(f.name)}" title="Remove">${icon(PATH.x)}</button>` : ''}
   <span class="ask" hidden><span>Remove this file?</span><span class="row"><button data-no>Cancel</button><button class="main" data-yes>Remove</button></span></span></div>`;
 };
@@ -898,21 +898,24 @@ function uploaded(taskId, tmp, f, r) {
   if ($('dlg').open && $('dlg').dataset.id === taskId && live.files) live.files();
 }
 // Full-screen file viewer
+const KIND = [[/\.(mp4|mov|avi|mkv|webm|m4v|3gp)$/i, 'M4 6h11v12H4zM15 10l5-3v10l-5-3'], [/\.(mp3|wav|m4a|aac|ogg|flac)$/i, 'M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'], [/\.(zip|rar|7z|tar|gz)$/i, 'M4 4h16v5H4zM6 9v11h12V9M10 13h4']];
+const noPreview = n => `<div class="nopv">${icon((KIND.find(k => k[0].test(n)) || [0, PATH.file])[1])}<b>Preview not available</b><span>${esc(n)}</span></div>`;
 const LB = { files: [], i: 0, tick: 0 };
 async function lbShow(i) {
   const f = LB.files[i]; if (!f) return $('lb').close();
   LB.i = i; const my = ++LB.tick;
   $('lb').innerHTML = `<div class="lbt"><b>${esc(f.name)}</b>${LB.files.length > 1 ? `<span>${i + 1} / ${LB.files.length}</span>` : ''}<a id="lbdl" class="lbbtn" hidden>Download</a>${LB.can(f) ? '<button class="lbbtn" data-del>Delete</button>' : ''}<button class="lbbtn icon" data-x aria-label="Close">${icon(PATH.x)}</button></div>`
-    + '<div class="lbs"><i class="spin"></i></div>'
+    + `<div class="lbs">${canPreview(f.name) ? '<i class="spin"></i>' : noPreview(f.name)}</div>`
     + (LB.files.length > 1 ? `<button class="lbnav prev" data-prev aria-label="Previous">${icon(PATH.prev)}</button><button class="lbnav next" data-next aria-label="Next">${icon(PATH.next)}</button>` : '');
   if (!$('lb').open) $('lb').showModal();
   const box = () => $('lb').querySelector('.lbs');
   try {
     const b = await LB.src(f); if (my !== LB.tick) return;
     const a = $('lbdl'); a.href = b.url; a.download = f.name; a.hidden = false;
+    if (!canPreview(f.name)) return; // the message is already showing; Download is now ready
     box().innerHTML = /^image\//.test(b.type) ? `<img src="${b.url}" alt="${esc(f.name)}">`
       : b.type === 'application/pdf' ? `<iframe src="${b.url}" title="${esc(f.name)}"></iframe>`
-      : `<div class="nopv">${icon(PATH.file)}<b>${esc(f.name)}</b><span>No preview for this file. Use Download.</span></div>`;
+      : noPreview(f.name);
   } catch (e) { if (my === LB.tick) box().innerHTML = `<div class="nopv"><span>${esc(e.message)}</span></div>`; }
 }
 $('lb').onclick = e => {
@@ -955,7 +958,7 @@ function openTask(t) {
   <div class="two">${fld('Deadline', 'due', `<input type="date" id="due" value="${esc(t.due)}"${lock}>`)}
   ${fld('Repeat', 'repeat', `<select id="repeat"${lock}><option value="">Never</option>${opts(['Weekly', 'Monthly'], t.repeat)}</select>`)}</div>
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
-  <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div id="files" class="files"></div>
+  <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div class="fwrap"><div id="files" class="files"></div><button type="button" class="fnav prev" aria-label="Scroll attachments left" hidden>${icon(PATH.prev)}</button><button type="button" class="fnav next" aria-label="Scroll attachments right" hidden>${icon(PATH.next)}</button></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
   <div class="cbox rel"><textarea id="text" rows="1" aria-label="Add a comment" placeholder="Write a comment. Type @ to mention a teammate."></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
   </div>
@@ -978,11 +981,23 @@ function openTask(t) {
   // files
   const canRm = f => isNew || [cur().creator, cur().assignee, f.by].includes(S.me.email) || S.me.role === 'Admin';
   const filesOf = () => isNew ? pending.files : JSON.parse(cur().files || '[]');
+  // one row of attachments: fade and arrows show only where there is more to see
+  function edges() {
+    const el = $('files'); if (!el) return;
+    const left = el.scrollLeft > 2, right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    el.classList.toggle('more-l', left); el.classList.toggle('more-r', right);
+    el.parentNode.querySelector('.prev').hidden = !left; el.parentNode.querySelector('.next').hidden = !right;
+  }
+  $('files').onscroll = edges;
+  new ResizeObserver(edges).observe($('files'));
+  $('files').parentNode.querySelectorAll('.fnav').forEach(b => b.onclick = () => $('files').scrollBy({ left: (b.classList.contains('prev') ? -.8 : .8) * $('files').clientWidth, behavior: 'smooth' }));
   function paintFiles() {
     if (!$('files') || $('dlg').dataset.id !== (t.id || '')) return;
     const list = filesOf();
     $('fcnt').textContent = list.length;
+    const x = $('files').scrollLeft;
     $('files').innerHTML = list.map(f => tile(f, canRm(f))).join('') || `<div class="nofile">${icon(PATH.file)}<span>No files attached yet</span></div>`;
+    $('files').scrollLeft = x; edges();
     list.forEach(f => { // photo thumbnails, from memory when possible
       if (!isImg(f.name)) return;
       const put = b => { const el = $('files').querySelector(`[data-fid="${CSS.escape(f.id)}"] .th`); if (el) el.style.backgroundImage = `url("${b.url}")`; };
@@ -999,17 +1014,8 @@ function openTask(t) {
     }
     paintFiles();
   }
-  async function download(f) {
-    try {
-      toast('Preparing ' + f.name + '…');
-      const b = f.url ? { url: f.url } : await getFile(cur().id, f.id), a = document.createElement('a');
-      a.href = b.url; a.download = f.name; document.body.append(a); a.click(); a.remove();
-    } catch (e) { toast(e.message); }
-  }
   function viewFile(id) {
-    const all = filesOf().filter(f => !f.uploading), f = all.find(x => x.id === id); if (!f) return;
-    if (!canPreview(f.name)) return download(f); // no preview: just download it
-    const list = all.filter(x => canPreview(x.name)), at = list.findIndex(x => x.id === id);
+    const list = filesOf().filter(f => !f.uploading), at = list.findIndex(x => x.id === id); if (at < 0) return;
     Object.assign(LB, { files: list, can: canRm, rm: removeFile, src: x => x.url ? Promise.resolve({ url: x.url, type: x.type }) : getFile(cur().id, x.id) });
     lbShow(at);
   }
@@ -1034,6 +1040,7 @@ function openTask(t) {
         queue('upload', { taskId: c.id, name: p.name, type: p.type, data: p.data }, r => uploaded(c.id, 'tmp-' + id, item, r));
       }
       paintFiles();
+      const row = $('files'); if (row) row.scrollLeft = row.scrollWidth; // bring the new file into view
     }
   }
   $('pick').onchange = e => { const list = [...e.target.files]; e.target.value = ''; addFiles(list); };
