@@ -377,5 +377,6 @@ body:not(.out) main:has(.board),
 main:has(.board) #view,
 main:has(.board) #boardbox,
 main:has(.board) .board{display:flex;flex-direction:column;flex:1 0 auto}
-body:not(.out) main:has(.board) .board{display:grid}
+body:not(.out) main:has(.board){padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 }
