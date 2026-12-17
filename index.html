@@ -14,12 +14,28 @@
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=24">
+<style>
+/* Phone only: page slide, gliding highlight and filled icon */
+.rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
+.leaving{pointer-events:none}
+@media(max-width:760px){
+html.sliding main{overflow-x:clip}
+.rail nav button{-webkit-tap-highlight-color:transparent}
+.rail nav i{display:block;inset:6px auto calc(6px + env(safe-area-inset-bottom)) 6px;width:calc((100% - 12px)/5);height:auto;border-radius:var(--bend);transform:translateX(calc(var(--i,0)*100%));transition:transform .4s cubic-bezier(.34,1.3,.5,1)}
+.rail nav button.on{background:none}
+.rail nav .navfill{transition:opacity .3s}
+.rail nav button.on .navfill{opacity:.3}
+.rail nav button.on svg{animation:navpop .4s var(--ease)}
+}
+@keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
 <aside id="nav" class="rail" hidden>
   <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
-  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></svg>Archive</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v14H4z"/><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v4H4zM6 9v10h12V9z"/><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></svg>Archive</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4z"/><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
   <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
@@ -419,7 +435,31 @@ function notes() {
 }
 
 // Cards glide from their old place to the new one
+// On phones a new page slides in from the side of the tab you picked
+const narrow = matchMedia('(max-width:760px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const pages = () => [...document.querySelectorAll('[data-page]')].map(b => b.dataset.page);
+function slide(paint, from) {
+  const view = $('view'), r = view.getBoundingClientRect(), old = document.createElement('main'), copy = view.cloneNode(true);
+  document.querySelector('.leaving')?.remove();
+  old.className = 'leaving'; copy.className = ''; old.append(copy); // a still picture of the page being left
+  old.style.cssText = `position:fixed;z-index:1;margin:0;padding:0;display:flex;flex-direction:column;min-height:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  document.body.append(old);
+  const was = view.querySelectorAll('*'), now = copy.querySelectorAll('*');
+  was.forEach((e, i) => { if (e.scrollLeft || e.scrollTop) { now[i].scrollLeft = e.scrollLeft; now[i].scrollTop = e.scrollTop; } });
+  paint();
+  view.classList.remove('enter');
+  document.documentElement.classList.add('sliding');
+  const list = pages(), w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
+  view.getAnimations().forEach(a => a.cancel());
+  view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
+  old.animate([{ transform: 'none' }, { transform: `translateX(${-w}px)` }], { ...how, fill: 'forwards' }).onfinish = () => {
+    old.remove();
+    if (!document.querySelector('.leaving')) document.documentElement.classList.remove('sliding');
+  };
+}
 function motion(paint) {
+  if (narrow.matches && !calm.matches && shown && shown !== page) return slide(paint, shown);
   const old = new Map([...document.querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
   const x = document.querySelector('.board')?.scrollLeft;
   paint();
@@ -1395,6 +1435,23 @@ document.addEventListener('touchend', e => {
   endTouch();
 });
 document.addEventListener('touchcancel', endTouch);
+// Swipe left or right to change page. Anything that scrolls sideways keeps its own swipe.
+let sw = null;
+const scrollsSideways = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+document.addEventListener('touchstart', e => {
+  const p = e.touches[0];
+  sw = narrow.matches && S && e.touches.length === 1 && p.clientX > 24 && p.clientX < innerWidth - 24 && !e.target.closest('input,textarea,select,[contenteditable],#top,#nav,#toasts') && !$('dlg').open && !$('ask').open && !scrollsSideways(e.target)
+    ? { x: p.clientX, y: p.clientY, at: Date.now() } : null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const s = sw, p = e.changedTouches[0]; sw = null;
+  if (!s || drag || e.touches.length || Date.now() - s.at > 600) return;
+  const dx = p.clientX - s.x, dy = p.clientY - s.y;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const next = pages()[pages().indexOf(page) + (dx < 0 ? 1 : -1)];
+  if (next) document.querySelector(`[data-page="${next}"]`).click();
+}, { passive: true });
+document.addEventListener('touchcancel', () => { sw = null; });
 let swallow = false;
 document.addEventListener('mousedown', e => {
   if (touching || e.button !== 0 || !S || $('dlg').open || $('ask').open || page === 'team') return;
