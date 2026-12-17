@@ -72,7 +72,7 @@
 <dialog id="lb" aria-label="File preview"></dialog>
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
-<script defer src="avatars.js?v=5"></script>
+<script defer src="avatars.js?v=6"></script>
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -180,7 +180,7 @@ function update(t, data) {
 }
 const initials = email => name(email).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 // 16 built-in avatars with editable looks, drawn by avatars.js
-document.head.insertAdjacentHTML('beforeend', '<style id="avcss">.avs{display:flex;flex-wrap:wrap;gap:8px}.avs button{box-sizing:border-box;flex:none;display:grid;place-items:center;width:50px;height:50px;min-width:0;min-height:0;padding:0;border:2px solid transparent;border-radius:50%;background:none}.avs button.on{border-color:var(--text)}.avs .av{width:40px;height:40px}.avhead{display:flex;align-items:center;gap:14px}.avhead .av{width:80px;height:80px;font-size:24px;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--line)}.avtxt{flex:1;min-width:0;font-weight:600}.avhead button{flex:none}.avedit{display:grid;gap:10px;margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--bend)}.avrow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px}.avrow>span{font-size:13px;color:var(--mute)}.avrow .avs{gap:4px}.avs.sw button{width:36px;height:36px}.avs i{display:block;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886}.avlist{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}@media(max-width:520px){.avrow{grid-template-columns:1fr;gap:4px}}</style>');
+document.head.insertAdjacentHTML('beforeend', '<style id="avcss">.avp .avhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}.avp .avhead h3{flex:1;margin:0}.avp .avhead .av{width:60px;height:60px;font-size:19px;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--brand)}.avp .avhead button{border-radius:var(--d);padding:5px 14px}.avs{display:flex;flex-wrap:wrap;gap:6px}.avs button{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;border:2px solid transparent;border-radius:50%;background:none}.avs button:hover{border-color:var(--line)}.avs button.on{border-color:var(--brand);background:var(--tint)}.avs .av{width:38px;height:38px}.avedit{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.avedit .seg{margin-bottom:12px}.avedit .seg button{padding:3px 14px}.avs button.taken .av{opacity:.3;filter:grayscale(1)}.avs button.taken b{position:absolute;right:-2px;bottom:-2px;padding:2px 4px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:8px;line-height:1.2}.avrow{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px}.avrow>span{font-size:13px;color:var(--mute)}.avrow+.avrow{margin-top:6px}.avs.sw button{width:32px;height:32px}.avs i{display:block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886}@media(max-width:520px){.avrow{grid-template-columns:1fr;gap:2px}}</style>');
 const avDone = new Set();
 function avClass(key) { // each look is drawn once, when first shown
   try { if (!window.AvatarLib || !AvatarLib.parse(key)) return ''; } catch (e) { return ''; }
@@ -190,29 +190,47 @@ function avClass(key) { // each look is drawn once, when first shown
   }
   return key;
 }
-const lookOwner = key => S.members.find(m => m.email !== S.me.email && m.avatar === key);
+// Same face needs a different hairstyle or glasses. Colours do not count.
+const combo = key => key ? key.slice(0, 4) + key.slice(8) : '';
+const lookOwner = key => key && S.members.find(m => m.email !== S.me.email && combo(m.avatar) === combo(key));
+// Hairstyle numbers for a face, leaving out any that looks the same as its own hair
+const hairs = key => { const own = AvatarLib.parse(key).b[1]; return AvatarLib.options(key, 'hair').map((v, n) => v === own ? -1 : n).filter(n => n >= 0); };
+function freeLook(key) { // keep the glasses if possible, and only then try other ones
+  const L = AvatarLib, was = L.parse(key).v[5];
+  for (const g of [was, ...L.OPT.glasses.keys()]) for (const h of hairs(key)) {
+    const next = L.set(L.set(key, 'hair', h), 'glasses', g);
+    if (!lookOwner(next)) return next;
+  }
+}
 function pickLook(key, fresh) {
-  let other = key && lookOwner(key);
-  if (other && !fresh) return toast(other.name + ' already has this exact look. Change something else.');
-  if (other) { // a new face whose look is taken gets the next free background
-    for (let n = 0; n < AvatarLib.OPT.bg.length && lookOwner(key); n++) key = AvatarLib.set(key, 'bg', n);
-    if (lookOwner(key)) return toast('That face is taken. Pick another one.');
-    toast(other.name + ' has that look, so yours got a different background.');
+  const other = lookOwner(key);
+  if (other && !fresh && combo(key) !== combo(member(S.me.email).avatar)) return toast(other.name + ' already uses that. Pick another one.');
+  if (other && fresh) {
+    const next = freeLook(key);
+    if (!next) return toast('Every style of this avatar is taken. Pick another one.');
+    const glassed = AvatarLib.parse(next).v[5] !== AvatarLib.parse(key).v[5];
+    key = next;
+    toast(other.name + ' uses this avatar, so yours got a different ' + (glassed ? 'hairstyle and glasses.' : 'hairstyle.'));
   }
   saveMember({ email: S.me.email, name: S.me.name, avatar: key });
 }
 const picker = () => { try { return pickerHtml(); } catch (e) { console.warn('Avatar picker failed:', e); return ''; } };
-const AVED = { open: false }; // faces always show; the look editor opens on Customize and hides on Done
+const AVED = { open: false, tab: 'hair' }; // the editor stays hidden until Customize
 const pickerHtml = () => {
   if (!window.AvatarLib) return '';
   const L = AvatarLib, cur = member(S.me.email).avatar || '', mine = L.parse(cur);
-  const btn = (key, on, title, inner, fresh) => `<button type="button" data-av="${key}"${fresh ? ' data-fresh="1"' : ''} class="${on ? 'on' : ''}" aria-pressed="${on}" title="${title}">${inner}</button>`;
+  const btn = (key, on, title, inner, fresh, owner) => `<button type="button" data-av="${key}"${fresh ? ' data-fresh="1"' : ''} class="${on ? 'on' : ''}${owner ? ' taken' : ''}" aria-pressed="${on}" title="${owner ? 'Used by ' + esc(owner.name) : title}" aria-label="${title}${owner ? ', used by ' + esc(owner.name) : ''}">${inner}${owner ? `<b>${esc(initials(owner.email))}</b>` : ''}</button>`;
   const face = key => `<span class="av ${avClass(key)}"></span>`;
   const faces = btn('', !mine, 'Use initials', `<span class="av">${esc(initials(S.me.email))}</span>`)
     + L.defaults.map(d => { const n = Number(d.slice(1, 3)) - 1, on = !!mine && mine.n === n, k = on ? cur : d; return btn(k, on, 'Avatar ' + (n + 1), face(k), !on); }).join('');
-  const row = f => { const x = L.KEYS.indexOf(f), sw = f !== 'hair'; return `<div class="avrow"><span>${L.NAMES[f]}</span><div class="avs${sw ? ' sw' : ''}" role="group" aria-label="${L.NAMES[f]}">${L.options(cur, f).map((v, n) => btn(L.set(cur, f, n), mine.v[x] === n, L.NAMES[f] + ' ' + (n + 1), sw ? `<i style="background:#${v}"></i>` : face(L.set(cur, f, n)))).join('')}</div></div>`; };
+  const group = (f, list, inner, sw) => `<div class="avs${sw ? ' sw' : ''}" role="group" aria-label="${L.NAMES[f]}">${list.map(([v, n]) => { const k = L.set(cur, f, n), on = mine.v[L.KEYS.indexOf(f)] === n; return btn(k, on, L.NAMES[f] + ' ' + (n + 1), inner(k, v), false, !sw && !on && lookOwner(k)); }).join('')}</div>`;
+  const all = f => L.options(cur, f).map((v, n) => [v, n]);
+  const body = () => AVED.tab === 'colors'
+    ? ['skin', 'color', 'shirt', 'bg'].map(f => `<div class="avrow"><span>${L.NAMES[f]}</span>${group(f, all(f), (k, v) => `<i style="background:#${v}"></i>`, true)}</div>`).join('')
+    : group(AVED.tab, AVED.tab === 'hair' ? all('hair').filter(([, n]) => hairs(cur).includes(n)) : all('glasses'), face);
   const open = !!mine && AVED.open;
-  return `<section class="panel avp"><h3>Avatar</h3><div class="avhead">${avatar(S.me.email)}<span class="avtxt">${mine ? 'Your look' : 'Using your initials'}</span>${mine ? `<button type="button" data-avtoggle class="${open ? 'main' : ''}" aria-expanded="${open}">${open ? 'Done' : 'Customize'}</button>` : ''}</div>${open ? `<div class="avedit">${L.KEYS.filter(f => f !== 'beard').map(row).join('')}</div>` : ''}<div class="avs avlist" role="group" aria-label="Avatars">${faces}</div></section>`;
+  const tabs = () => `<div class="seg" role="group" aria-label="Customize">${[['hair', 'Hair'], ['glasses', 'Glasses'], ['colors', 'Colours']].map(([k, l]) => `<button type="button" data-avtab="${k}" class="${AVED.tab === k ? 'on' : ''}" aria-pressed="${AVED.tab === k}">${l}</button>`).join('')}</div>`;
+  return `<section class="panel avp"><div class="avhead">${avatar(S.me.email)}<h3>Avatar</h3>${mine ? `<button type="button" data-avtoggle class="${open ? 'main' : ''}" aria-expanded="${open}">${open ? 'Done' : 'Customize'}</button>` : ''}</div><div class="avs" role="group" aria-label="Avatars">${faces}</div>${open ? `<div class="avedit">${tabs()}${body()}</div>` : ''}</section>`;
 };
 const userTaken = (u, email) => !!u && S.members.some(m => m.email !== email && m.username === u);
 // Small live note under a username box: shown only while the name is taken or invalid
@@ -271,13 +289,14 @@ const bars = p => { // always three bars, the unused ones faint, so every priori
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M5 19v-4M12 19v-8M19 19V7"/><path d="${on}"/></svg>`;
 };
 const handles = text => (String(text).toLowerCase().match(/@[a-z0-9_-]+(?:\.[a-z0-9_-]+)*/g) || []).map(s => s.slice(1));
+const tagsOf = c => c.deleted ? (c.tags || []) : handles(c.text); // a deleted comment keeps who it tagged
 const mentionHtml = text => esc(text).replace(/@([\w-]+(?:\.[\w-]+)*)/g, (m, u) => S.members.some(x => x.username === u.toLowerCase()) ? `<span class="men">@${u}</span>` : m);
 
 // Cards grow with their title: long titles wrap to two lines, a description is cut with "…"
 function card(t) {
   const late = t.due && t.status !== 'Done' && t.due < today();
   const soon = t.due && t.status !== 'Done' && !late && t.due === today();
-  const n = S.comments.filter(c => c.taskId === t.id).length;
+  const n = S.comments.filter(c => c.taskId === t.id && !c.deleted).length;
   const plain = unmark(t.description).replace(/\s*\n\s*/g, '  ');
   const mine = t.creator === S.me.email;
   return `<button class="card ${esc(t.priority)}" data-id="${esc(t.id)}">
@@ -356,7 +375,7 @@ const seenKey = () => 'seen:' + S.me.email;
 const seenAt = () => localStorage.getItem(seenKey()) || '';
 function inbox() {
   const mine = new Set(S.tasks.filter(t => t.creator === S.me.email || t.assignee === S.me.email).map(t => t.id));
-  const comments = S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || handles(c.text).includes(S.me.username)));
+  const comments = S.comments.filter(c => c.by !== S.me.email && S.tasks.some(t => t.id === c.taskId) && (mine.has(c.taskId) || tagsOf(c).includes(S.me.username)));
   const assigned = S.tasks.filter(t => t.assignee === S.me.email && t.assignedBy && t.assignedBy !== S.me.email && t.assignedAt)
     .map(t => ({ id: 'a-' + t.id, kind: 'assign', taskId: t.id, by: t.assignedBy, at: t.assignedAt, text: '' }));
   const moved = [];
@@ -392,8 +411,8 @@ function notes() {
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.who || N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
     + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
     + (list.map(c => {
-      const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && handles(c.text).includes(S.me.username), fresh = c.at > seen;
-      const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : mentionHtml(c.text);
+      const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = c.at > seen;
+      const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : c.deleted ? '<i class="gone">Comment deleted</i>' : mentionHtml(c.text);
       return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? 'completed' : assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
     }).join('') || `<p class="empty">${all.length ? 'No notifications match these filters.' : 'No notifications yet. They will show up here.'}</p>`);
 }
@@ -415,6 +434,7 @@ const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); enhance(
 const drawBoard = () => motion(paintBoard);
 let shown;
 function draw() {
+  if (page !== 'settings') AVED.open = false;
   const tabs = { mine: 'My Tasks', team: 'Team Board' };
   const fresh = shown !== page; shown = page;
   if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), (inbox()[0] || {}).at || '');
@@ -975,7 +995,7 @@ function openTask(t) {
 
   // comments
   function paintComments() {
-    const list = isNew ? pending.comments.map(c => ({ ...c, by: S.me.email, at: '' })) : S.comments.filter(c => c.taskId === t.id);
+    const list = isNew ? pending.comments.map(c => ({ ...c, by: S.me.email, at: '' })) : S.comments.filter(c => c.taskId === t.id && !c.deleted);
     $('clist').innerHTML = list.map(c => {
       const mine = c.by === S.me.email;
       return `<div class="note"><div class="nh"><b>${esc(name(c.by))}</b><span class="un">@${esc(handleOf(c.by))}</span><small>${c.at ? esc(fmtAt(c.at)) : 'Posts when you save'}</small>${mine ? `<button class="cx" data-cdel aria-label="Delete comment" title="Delete comment">${icon(PATH.trash)}</button>` : ''}</div><div class="nx">${mentionHtml(c.text)}</div>${mine ? `<div class="cask" hidden><span>Delete this comment?</span><span class="row"><button data-cno>Cancel</button><button class="main" data-cyes data-id="${esc(c.id)}">Delete</button></span></div>` : ''}</div>`;
@@ -990,7 +1010,7 @@ function openTask(t) {
     const yes = e.target.closest('[data-cyes]'); if (!yes) return;
     const id = yes.dataset.id;
     if (isNew) pending.comments = pending.comments.filter(c => c.id !== id);
-    else { S.comments = S.comments.filter(c => c.id !== id); change('uncomment', { id }); }
+    else { S.comments = S.comments.map(c => c.id === id ? { ...c, deleted: true, tags: handles(c.text), text: '' } : c); change('uncomment', { id }); }
     paintComments();
   };
   $('post').onclick = () => {
@@ -1283,6 +1303,7 @@ document.addEventListener('click', e => {
   else if ('readall' in b.dataset) { markRead(); render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('avtoggle' in b.dataset) { AVED.open = !AVED.open; render(); }
+  else if (b.dataset.avtab) { AVED.tab = b.dataset.avtab; render(); }
   else if ('av' in b.dataset) pickLook(b.dataset.av, !!b.dataset.fresh);
   else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
   else if (b.dataset.drop) { const em = b.dataset.drop; ask('Remove this member?', name(em) + ' will be removed from the team.', 'Remove').then(ok => { if (ok) saveMember({ email: em, name: name(em), active: 'No' }); }); }
