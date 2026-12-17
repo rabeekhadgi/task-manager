@@ -430,7 +430,7 @@ function inbox() {
   });
   return comments.concat(assigned, moved).sort((a, b) => b.at.localeCompare(a.at));
 }
-const N = { who: '', client: '', tab: 'activity' };
+const N = { who: '', client: '', unread: false, tab: 'activity' };
 const unread = () => { const read = readSet(); return inbox().filter(c => isUnread(c, read)).length; };
 // A notification stays unread until you open that one. seenAt is only the starting point: it no longer moves.
 const readKey = () => 'read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
@@ -458,9 +458,9 @@ function notes() {
       }).join('') || `<p class="empty">${mineLate.length ? 'No overdue tasks match this filter.' : 'No overdue tasks. Nice work!'}</p>`);
   }
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
-  const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
+  const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client) && (!N.unread || isUnread(c, read)));
   return heading('Notifications', false) + tabs
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.who || N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}Unread only</label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
     + `</div>`
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
@@ -689,7 +689,7 @@ function datepicker(input) {
   box.innerHTML = `<button type="button" class="selbtn"><span></span>${icon(PATH.cal)}</button><div class="datepop" popover="manual" hidden><div class="cal"></div><button type="button" class="clear">Clear date</button></div>`;
   input.after(box);
   const [btn, pop] = box.children, k = input.dataset.a;
-  const paint = () => { btn.firstChild.textContent = input.value ? new Date(input.value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Select date'; btn.disabled = input.disabled; };
+  const paint = () => { btn.firstChild.textContent = input.value ? new Date(input.value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Select date'; btn.firstChild.classList.toggle('ph', !input.value); btn.disabled = input.disabled; };
   const set = v => { input.value = v; paint(); pop.hidden = true; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
   btn.onclick = e => {
     e.preventDefault(); e.stopPropagation();
@@ -769,7 +769,7 @@ function enhance(root) {
     sel.after(box);
     const btn = box.firstChild, pop = btn.nextElementSibling, lab = btn.firstChild;
     let at = 0;
-    const paint = () => { const o = sel.selectedOptions[0]; lab.textContent = o ? o.textContent : ''; lab.classList.toggle('ph', !sel.value); btn.disabled = sel.disabled; };
+    const paint = () => { const o = sel.selectedOptions[0]; lab.textContent = o ? o.textContent : ''; lab.classList.toggle('ph', !sel.value && sel.id !== 'repeat'); btn.disabled = sel.disabled; };
     const mark = () => { pop.querySelectorAll('.opt').forEach((o, i) => o.classList.toggle('on', i === at)); const on = pop.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); };
     const open = () => {
       closePops(pop);
@@ -979,7 +979,7 @@ function openTask(t) {
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the title, assignee, status and description. The creator controls everything else.</p>'}
   ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}">`)}
-  <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General'], ['Posting', 'Posting']].map(([v, l]) => `<button type="button" data-v="${v}"${lock}>${l}</button>`).join('')}</div></div>
+  <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
   <div class="fld"><label>Description</label><div class="edbox"><div id="description" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Description"></div>
@@ -1320,7 +1320,7 @@ function editor(el, text) {
 }
 
 document.addEventListener('input', e => {
-  const nk = e.target.dataset.n; if (nk) { N[nk] = e.target.value; return render(); }
+  const nk = e.target.dataset.n; if (nk) { N[nk] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; return render(); }
   const ak = e.target.dataset.a;
   if (ak) {
     A[ak] = e.target.value; $('archlist').innerHTML = archiveRows(); $('aclr').hidden = !anyA();
@@ -1405,7 +1405,7 @@ document.addEventListener('click', e => {
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
   else if (b.dataset.ntab) { N.tab = b.dataset.ntab; render(); }
-  else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
+  else if ('nclear' in b.dataset) { N.who = N.client = ''; N.unread = false; render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('avtoggle' in b.dataset) { AVED.open = !AVED.open; render(); }
   else if (b.dataset.avtab) { AVED.tab = b.dataset.avtab; render(); }
@@ -1420,7 +1420,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); const id = b.dataset.id; if (b.dataset.key) { // update in place, so the row being pressed is not redrawn mid-animation
     markOne(b.dataset.key); b.classList.remove('new'); const dot = b.querySelector('.dot'); if (dot) dot.style.opacity = 0;
     const n = unread(), c = $('view').querySelector('[data-ntab="activity"] .cnt'); if (c) n ? c.textContent = n : c.remove();
-    badge();
+    badge(); if (N.unread) render();
   } openTask(S.tasks.find(t => t.id === id)); }
 });
 // Drag a card: to another column to change its status, or up and down to change its place
