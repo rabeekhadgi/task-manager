@@ -370,3 +370,4 @@ main:has(#view:empty) .top{visibility:hidden}
 .dot{transition:opacity .2s}
 .gs input{padding-bottom:2px}
 .col[data-status="Approved"]{--c:#0f7f8c;--f:87%}
+#signin{color-scheme:light}
