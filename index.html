@@ -406,12 +406,16 @@ function inbox() {
 const N = { who: '', client: '', tab: 'activity' };
 const unread = () => inbox().filter(c => c.at > seenAt()).length;
 function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
+// Your unfinished tasks that are past their due date
+const overdue = () => { const t0 = today(); return S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0); };
+// The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
+function badge() { const n = unread() + overdue().length; $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
 function notes() {
   const seen = seenAt(), all = inbox(), n = all.filter(c => c.at > seen).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
-  const t0 = today(), mineLate = S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0);
+  const t0 = today(), mineLate = overdue();
   const view = N.tab === 'overdue' ? 'overdue' : 'activity';
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
-  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n], ['overdue', 'Overdue', mineLate.length]].map(([k, l, c]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
+  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock]].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   if (view === 'overdue') {
     const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
     const late = mineLate.filter(t => !N.client || t.client === N.client).sort((a, b) => a.due.localeCompare(b.due));
@@ -471,7 +475,7 @@ function motion(paint) {
     if (!a || a.left !== b.left || a.top !== b.top) c.animate([from, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
   });
 }
-const paintBoard = () => { $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
+const paintBoard = () => { badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
 let shown;
 function draw() {
@@ -485,7 +489,7 @@ function draw() {
     b.classList.toggle('on', b.dataset.page === page);
     if (b.dataset.page === page) b.parentElement.style.setProperty('--i', i);
   });
-  const u = unread(); $('nbadge').hidden = !u; $('nbadge').textContent = u > 99 ? '99+' : u;
+  badge();
   $('meav').innerHTML = avatar(S.me.email); $('mename').textContent = S.me.name;
   $('view').className = fresh ? 'enter' : '';
   const swiped = fresh ? 0 : $('view').querySelector('.frow')?.scrollLeft || 0;
