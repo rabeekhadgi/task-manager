@@ -350,7 +350,6 @@ main:has(#view:empty) .top{visibility:hidden}
 .fbar .frow>.sel.drange>.selbtn{width:auto;min-width:145px}
 .fbar .frow>.sel>.selbtn{width:100%;min-width:0;gap:6px}
 .fbar .frow>.chip{box-sizing:border-box;white-space:nowrap}
-.fbar .actions{order:3;flex:0 0 100%;justify-content:flex-end}
 .selpop[popover]{position:fixed;inset:auto;margin:0;min-width:0;color:var(--ink)}
 }
 /* team rows: five visible, then scroll; trash buttons line up with the client list */
