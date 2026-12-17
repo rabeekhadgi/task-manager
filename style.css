@@ -364,3 +364,7 @@ main:has(#view:empty) .top{visibility:hidden}
 /* numbers in badges: centred by line height, with equal-width digits */
 .badge,.cnt{display:inline-block;line-height:20px;text-align:center;text-box:normal;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.badge{line-height:16px}}
+/* list rows move like cards: a gentle lift, no squeeze when pressed */
+.notif:active,.arow:active{transform:none}
+.notif:hover,.arow:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+.dot{transition:opacity .2s}
