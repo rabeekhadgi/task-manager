@@ -36,8 +36,8 @@ html.sliding main{overflow-x:clip}
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
 <aside id="nav" class="rail" hidden>
   <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo"><span><b>Becorp</b><small>Task Manager</small></span></div>
-  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v14H4z"/><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v4H4zM6 9v10h12V9z"/><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></svg>Archive</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4z"/><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4"/></svg>Settings</button></nav>
-  <div class="me"><span id="meav"></span><span id="mename"></span><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
+  <nav aria-label="Main"><i></i><button data-page="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v14H4z"/><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg>My Tasks</button><button data-page="team"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/><path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/></svg>Team Board</button><button data-page="archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 5h16v4H4zM6 9v10h12V9z"/><path d="M4 5h16v4H4zM6 9v10h12V9M10 13h4"/></svg>Archive</button><button data-page="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4z"/><path d="M4 18h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 21h4"/></svg><span class="long">Notifications</span><span class="short">Alerts</span><b class="badge" id="nbadge" hidden></b></button><button data-page="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="navfill" d="M4 4h16v16H4z"/><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width:3"/></svg>More</button></nav>
+  <div class="me"><button type="button" id="meav" aria-label="Profile" aria-haspopup="true"></button><div id="pmenu" class="selpop pmenu" hidden><b id="mename"></b><button type="button" class="opt" data-go="settings">Settings</button><button type="button" class="opt" data-go="help">Help</button></div><button class="icon" data-out aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg></button></div>
 </aside>
 <main>
   <div id="welcome">
@@ -93,7 +93,13 @@ html.sliding main{overflow-x:clip}
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
-let token = localStorage.getItem('token'), S = null, page = 'mine', jobs = [], sending = false, edits = 0, owner;
+// each page has its own address
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help' }[location.hash] || 'mine'; }
+function syncHash() {
+  const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
+  if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](null, '', hash);
+}
+let token = localStorage.getItem('token'), S = null, page = pageFromHash(), jobs = [], sending = false, edits = 0, owner;
 const F = { who: '', priority: '', client: '', late: false };
 try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
@@ -484,7 +490,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = pages(), w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'help'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
@@ -513,6 +519,7 @@ function draw() {
   if (page !== 'settings') AVED.open = false;
   const tabs = { mine: 'My Tasks', team: 'Team Board' };
   const fresh = shown !== page; shown = page;
+  syncHash();
   if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), (inbox()[0] || {}).at || '');
   document.body.classList.remove('out');
   $('nav').hidden = false;
@@ -527,6 +534,7 @@ function draw() {
   if (page === 'archive') $('view').innerHTML = archive();
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
+  else if (page === 'more' || page === 'help') $('view').innerHTML = heading(page === 'more' ? 'More' : 'Help', false);
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -962,6 +970,13 @@ $('lb').onclick = e => {
   }
 };
 
+// back and forward buttons
+addEventListener('hashchange', () => {
+  page = pageFromHash(); N.tab = 'activity'; $('pmenu').hidden = true;
+  if (S && token) { $('dlg').close(); $('lb').close(); render(); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') $('pmenu').hidden = true; });
+
 // ---------- The task form ----------
 const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client', 'type', 'reviewer', 'publisher', 'postOn', 'scheduled'];
 const blank = () => ({ assignee: '', due: '', status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
@@ -1395,6 +1410,10 @@ function quick(el) {
   if (inp) { inp.focus(); if (k === 'title') inp.select(); }
 }
 document.addEventListener('click', e => {
+  const menu = $('pmenu'), wasShut = menu.hidden;
+  if (e.target.closest('#pmenu b')) return;
+  menu.hidden = true;
+  if (e.target.closest('#meav')) { closePops(); menu.hidden = !wasShut; return; }
   closePops();
   if (!e.target.closest('.gs')) $('gres').hidden = true;
   const x = e.target.closest('[data-cdel]');
@@ -1402,6 +1421,7 @@ document.addEventListener('click', e => {
   const q = e.target.closest('[data-qa]'); if (q && S) return quick(q);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
+  else if (b.dataset.go) { page = b.dataset.go; render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
@@ -1518,7 +1538,7 @@ document.addEventListener('touchend', e => {
   if (!s || drag || e.touches.length || Date.now() - s.at > 600) return;
   const dx = p.clientX - s.x, dy = p.clientY - s.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-  const next = pages()[pages().indexOf(page) + (dx < 0 ? 1 : -1)];
+  const at = pages().indexOf(page), next = at < 0 ? '' : pages()[at + (dx < 0 ? 1 : -1)];
   if (next) document.querySelector(`[data-page="${next}"]`).click();
 }, { passive: true });
 document.addEventListener('touchcancel', () => { sw = null; });
