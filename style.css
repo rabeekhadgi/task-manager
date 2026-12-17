@@ -378,7 +378,9 @@ main:has(#view:empty) .top{visibility:hidden}
 @media(max-width:760px){.me [data-out]{margin-left:0}.me .pmenu{top:calc(100% + 8px);bottom:auto;left:auto;right:0}}
 /* More keeps the search row's space; Settings and Help are their own pages with Back */
 .pmenu .opt svg{width:15px;height:15px}
-body[data-view=more] .top{visibility:hidden}
+.ms{display:none}
+body[data-view=more] .gs:not(.ms){display:none}
+body[data-view=more] .ms{display:flex}
 body[data-view=settings] .top,body[data-view=help] .top{display:none}
 .backrow{display:flex;margin-bottom:22px}.backrow button{display:inline-flex;align-items:center;gap:6px;height:var(--h);padding:0 14px 0 9px;border-radius:var(--d)}.backrow svg{width:16px;height:16px}
 @media(max-width:760px){.backrow{margin-bottom:16px}body:not(.out):is([data-view=settings],[data-view=help]) .rail{display:none}body:not(.out):is([data-view=settings],[data-view=help]) main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
