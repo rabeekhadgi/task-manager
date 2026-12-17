@@ -962,6 +962,17 @@ $('lb').onclick = e => {
   }
 };
 
+// one file per scroll: a trackpad swipe sends many wheel events, so wait for them to stop
+let wheelAt = 0;
+$('lb').addEventListener('wheel', e => {
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (!d || e.ctrlKey) return; // Ctrl + scroll stays as zoom
+  e.preventDefault();
+  const fresh = e.timeStamp - wheelAt > 200;
+  wheelAt = e.timeStamp;
+  if (fresh) $('lb').querySelector(d > 0 ? '[data-next]' : '[data-prev]')?.click();
+}, { passive: false });
+
 // ---------- The task form ----------
 const FIELDS = ['title', 'description', 'assignee', 'status', 'priority', 'due', 'repeat', 'client', 'type', 'reviewer', 'publisher', 'postOn', 'scheduled'];
 const blank = () => ({ assignee: '', due: '', status: S.statuses[0], priority: 'Medium', creator: '', client: F.client });
