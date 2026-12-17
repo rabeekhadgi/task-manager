@@ -978,7 +978,7 @@ function openTask(t) {
   $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
   ${full ? '' : '<p class="hint">You can change the title, assignee, status and description. The creator controls everything else.</p>'}
-  ${fld('Title', 'title', `<input id="title" autofocus value="${esc(t.title)}">`)}
+  ${fld('Title', 'title', `<input id="title" ${isNew ? 'autofocus' : ''} value="${esc(t.title)}">`)}
   <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
@@ -1000,7 +1000,8 @@ function openTask(t) {
   <div class="df"><div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
   <button class="main" id="save">Save task</button>${!isNew && t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>`;
   $('dlg').showModal();
-  if (!$('title').disabled) $('title').focus();
+  if (isNew) $('title').focus();
+  else { $('dlg').tabIndex = -1; $('dlg').style.outline = 'none'; $('dlg').focus(); } // open with nothing highlighted
   editor($('description'), t.description || '');
   enhance($('dlg'));
   // posting-only fields, and Approved is offered only to posting tasks
@@ -1576,4 +1577,3 @@ document.addEventListener('visibilitychange', sync);
 </script>
 </body>
 </html>
-
