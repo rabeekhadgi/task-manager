@@ -404,14 +404,18 @@ function inbox() {
   return comments.concat(assigned, moved).sort((a, b) => b.at.localeCompare(a.at));
 }
 const N = { who: '', client: '', tab: 'activity' };
-const unread = () => inbox().filter(c => c.at > seenAt()).length;
-function markRead() { const top = inbox()[0]; if (top && top.at > seenAt()) localStorage.setItem(seenKey(), top.at); }
+const unread = () => { const read = readSet(); return inbox().filter(c => isUnread(c, read)).length; };
+// A notification stays unread until you open that one. seenAt is only the starting point: it no longer moves.
+const readKey = () => 'read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
+const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(readKey())) || []); } catch (e) { return new Set(); } };
+const isUnread = (c, read) => c.at > seenAt() && !read.has(itemKey(c));
+function markOne(key) { const read = readSet().add(key); localStorage.setItem(readKey(), JSON.stringify([...read].slice(-500))); }
 // Your unfinished tasks that are past their due date
 const overdue = () => { const t0 = today(); return S.tasks.filter(t => t.assignee === S.me.email && t.status !== 'Done' && t.due && t.due < t0); };
 // The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
 function badge() { const n = unread() + overdue().length; $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
 function notes() {
-  const seen = seenAt(), all = inbox(), n = all.filter(c => c.at > seen).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
+  const read = readSet(), all = inbox(), n = all.filter(c => isUnread(c, read)).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
   const t0 = today(), mineLate = overdue();
   const view = N.tab === 'overdue' ? 'overdue' : 'activity';
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
@@ -430,11 +434,11 @@ function notes() {
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client));
   return heading('Notifications', false) + tabs
     + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<button class="clear" data-nclear ${N.who || N.client ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
-    + `<div class="actions" style="margin-left:auto">${n ? `<span class="sub">${n} unread</span>` : ''}<button data-readall ${n ? '' : 'disabled'}>Mark all as read</button></div></div>`
+    + `</div>`
     + (list.map(c => {
-      const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = c.at > seen;
+      const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
       const extra = assign ? esc([t.priority, t.due ? 'Due ' + day(t.due) : ''].filter(Boolean).join(' · ')) : c.deleted ? '<i class="gone">Comment deleted</i>' : mentionHtml(c.text);
-      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? 'completed' : assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
+      return `<button class="notif${fresh ? ' new' : ''}" data-id="${esc(t.id)}" data-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt"><b>${esc(name(c.by))}</b> ${c.kind === 'review' ? 'asked you to review' : c.kind === 'done' ? 'completed' : assign ? 'assigned you' : tagged ? 'mentioned you in' : 'commented on'} <b>${esc(t.title)}</b></span><small>${esc(fmtAt(c.at))}${t.client ? ' · ' + esc(t.client) : ''}</small>${extra ? `<span class="nx">${extra}</span>` : ''}</span>${fresh ? '<i class="dot"></i>' : ''}</button>`;
     }).join('') || `<p class="empty">${all.length ? 'No notifications match these filters.' : 'No notifications yet. They will show up here.'}</p>`);
 }
 
@@ -696,9 +700,8 @@ function filterRowWidth() {
   const wide = html => { probe.innerHTML = html; return probe.firstElementChild.getBoundingClientRect().width; };
   const label = wide(`<span class="fl">${icon(PATH.filter)}Filters</span>`);
   const late = wide(`<label class="chip">${icon(PATH.clock)}Overdue only</label>`);
-  const actions = wide('<div class="actions" style="display:inline-flex"><span class="sub" style="font-size:13px">99 unread</span><button style="height:30px">Mark all as read</button></div>');
   probe.remove();
-  return label + Math.max(3 * 170 + late + 4 * 8, 3 * 170 + 2 * 8 + 8, 2 * 170 + actions + 3 * 8) + 38;
+  return label + Math.max(3 * 170 + late + 4 * 8, 3 * 170 + 2 * 8 + 8) + 38;
 }
 function fitLayout() {
   if (innerWidth <= 760) return setPhoneMax(760);
@@ -711,7 +714,7 @@ function fitLayout() {
   document.querySelectorAll('.fbar').forEach(bar => {
     bar.classList.remove('tight');
     if (phone()) return;
-    const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear, :scope > .actions')]
+    const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear')]
       .map(el => el.getBoundingClientRect()).filter(r => r.width);
     const firstLine = Math.min(...boxes.map(r => r.bottom));
     bar.classList.toggle('tight', boxes.some(r => r.top >= firstLine));
@@ -1346,13 +1349,12 @@ document.addEventListener('click', e => {
   if (x && S) { const id = x.closest('.card').dataset.id; ask('Delete this task?', 'Its comments and attachments will be deleted too. This can’t be undone here.', 'Delete').then(ok => { if (!ok) return; S.tasks = S.tasks.filter(t => t.id !== id); S.comments = S.comments.filter(c => c.taskId !== id); change('remove', { id }); }); return; }
   const q = e.target.closest('[data-qa]'); if (q && S) return quick(q);
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.page) { if (page === 'notes' && b.dataset.page !== 'notes' && N.tab === 'activity') markRead(); if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
+  if (b.dataset.page) { if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
-  else if (b.dataset.ntab) { if (N.tab === 'activity') markRead(); N.tab = b.dataset.ntab; render(); }
+  else if (b.dataset.ntab) { N.tab = b.dataset.ntab; render(); }
   else if ('nclear' in b.dataset) { N.who = N.client = ''; render(); }
-  else if ('readall' in b.dataset) { markRead(); render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
   else if ('avtoggle' in b.dataset) { AVED.open = !AVED.open; render(); }
   else if (b.dataset.avtab) { AVED.tab = b.dataset.avtab; render(); }
@@ -1364,7 +1366,7 @@ document.addEventListener('click', e => {
     window.google?.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn();
   }
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
-  else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); openTask(S.tasks.find(t => t.id === b.dataset.id)); }
+  else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); const id = b.dataset.id; if (b.dataset.key) { markOne(b.dataset.key); render(); } openTask(S.tasks.find(t => t.id === id)); }
 });
 // Drag a card: to another column to change its status, or up and down to change its place
 let drag = null;
