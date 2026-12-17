@@ -368,3 +368,4 @@ main:has(#view:empty) .top{visibility:hidden}
 .notif:active,.arow:active{transform:none}
 .notif:hover,.arow:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
 .dot{transition:opacity .2s}
+.gs input{padding-bottom:2px}
