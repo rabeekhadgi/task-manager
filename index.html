@@ -483,9 +483,9 @@ const hChips = p => [
 ].filter(c => c[0]).map(c => `<span class="htag ${c[1]}">${c[2](c[0])}</span>`).join('');
 function holidaysPage() {
   const admin = S.me.role === 'Admin', list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = list.filter(h => h.status === 'Estimated').length;
-  const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add holiday</button></div>` : ''}</div>`;
+  const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add Holiday</button></div>` : ''}</div>`;
   const card = next
-    ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 4px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
+    ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 3px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
     : list.length ? '<div class="hnext"><span class="hico">' + icon(HOL_ICON) + '</span><div class="hbody"><small>Next holiday</small><b>No more holidays this year</b></div></div>' : '';
   const confirm = admin && est ? `<div class="confirm hconf"><p>${est} holiday${est > 1 ? 's are' : ' is'} still marked Estimated.</p><button type="button" class="main" data-hconfirm>${icon('M5 12l4 4 10-10')}Confirm all</button></div>` : '';
   const actions = h => admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Remove" aria-label="Remove ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '';
@@ -544,7 +544,7 @@ function openAdd(mode = 'one') {
   const one = mode === 'one', last = hAll().slice(-1)[0] || {};
   const h = { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone', status: 'Confirmed' };
   const seg = `<div class="seg hseg" role="group" aria-label="How to add">${[['one', 'One holiday', PATH.plus], ['list', 'From a list', PATH.file]].map(([k, l, d]) => `<button type="button" data-hmode="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${icon(d)}${l}</button>`).join('')}</div>`;
-  $('hdlg').innerHTML = `<div class="dh"><h2>Add holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
+  $('hdlg').innerHTML = `<div class="dh"><h2>Add Holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
   <div class="df"><button type="button" data-hx>Cancel</button>${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>${icon(EYE)}Preview</button>`}</div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
   if (!one) previewBulk();
@@ -716,7 +716,7 @@ const drawBoard = () => motion(paintBoard);
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'History, requests', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
+      ['Leave', 'History, request', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
       ['Holidays', 'Holiday calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
