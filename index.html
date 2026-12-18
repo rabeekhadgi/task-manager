@@ -429,7 +429,7 @@ const fullDate = d => hDate(d).toLocaleDateString('en-GB', { day: 'numeric', mon
 const adLong = d => hDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const bsLong = h => `${dayName(h.ad_date)}, ${h.bs_month} ${h.bs_date}, ${h.bs_year}`;
 const daysTo = d => Math.round((hDate(d) - hDate(today())) / 864e5);
-const inDays = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 0 ? `in ${n} days` : `${-n} days ago`;
+const inDays = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 0 ? `In ${n} days` : `${-n} days ago`;
 const hid = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const hTags = h => (h.group ? `<span class="htag">${esc(h.group)}</span>` : '') + (h.applies_to === 'Celebrants' ? '<span class="htag">Celebrants only</span>' : '') + (h.status === 'Estimated' ? '<span class="htag est">Estimated</span>' : '');
 // One icon for every holiday: a sunset over the sea
@@ -485,7 +485,7 @@ function holidaysPage() {
   const admin = S.me.role === 'Admin', list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = list.filter(h => h.status === 'Estimated').length;
   const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add holiday</button></div>` : ''}</div>`;
   const card = next
-    ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${icon(PATH.cal)}${esc(bsLong(next))} BS</span><span>${icon(PATH.clock)}${inDays(daysTo(next.ad_date))}</span></div></div></div>`
+    ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 4px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
     : list.length ? '<div class="hnext"><span class="hico">' + icon(HOL_ICON) + '</span><div class="hbody"><small>Next holiday</small><b>No more holidays this year</b></div></div>' : '';
   const confirm = admin && est ? `<div class="confirm hconf"><p>${est} holiday${est > 1 ? 's are' : ' is'} still marked Estimated.</p><button type="button" class="main" data-hconfirm>${icon('M5 12l4 4 10-10')}Confirm all</button></div>` : '';
   const actions = h => admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Remove" aria-label="Remove ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '';
