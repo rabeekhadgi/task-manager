@@ -91,6 +91,7 @@ html.sliding main{overflow-x:clip}
 </main>
 <dialog id="dlg" aria-label="Task"></dialog>
 <dialog id="lb" aria-label="File preview"></dialog>
+<dialog id="hdlg" aria-label="Holiday"></dialog>
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
@@ -98,7 +99,7 @@ html.sliding main{overflow-x:clip}
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 // each page has its own address
-function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help' }[location.hash] || 'mine'; }
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays' }[location.hash] || 'mine'; }
 function syncHash() {
   const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
@@ -419,6 +420,120 @@ function settings() {
       + S.clients.map(c => `<div class="bar crow" data-old="${esc(c)}"><span>${esc(c)}</span><button class="icon" data-cop="edit" title="Rename" aria-label="Rename ${esc(c)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-cop="remove" title="Remove" aria-label="Remove ${esc(c)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button></div>`).join('') + '</div></section>' : '');
 }
 
+// ---------- Holidays ----------
+const H_MONTHS = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
+const hAll = () => (S.holidays || []).slice().sort((a, b) => a.ad_date.localeCompare(b.ad_date) || a.name.localeCompare(b.name));
+const hDate = d => new Date(d + 'T00:00Z');
+const dayName = d => hDate(d).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+const fullDate = d => hDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const daysTo = d => Math.round((hDate(d) - hDate(today())) / 864e5);
+const inDays = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 0 ? `in ${n} days` : `${-n} days ago`;
+const hid = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const hTags = h => (h.group ? `<span class="htag">${esc(h.group)}</span>` : '') + (h.applies_to === 'Celebrants' ? '<span class="htag">Celebrants only</span>' : '') + (h.status === 'Estimated' ? '<span class="htag est">Estimated</span>' : '');
+function holidaysPage() {
+  const admin = S.me.role === 'Admin', list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = list.filter(h => h.status === 'Estimated').length;
+  const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" data-hbulk>${icon(PATH.file)}Paste list</button><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add holiday</button></div>` : ''}</div>`;
+  const card = next
+    ? `<div class="hnext"><div><small>Next holiday</small><b>${esc(next.name)}</b><span class="when">${dayName(next.ad_date)}, ${fullDate(next.ad_date)} · ${inDays(daysTo(next.ad_date))}</span></div></div>`
+    : list.length ? '<div class="hnext"><div><small>Next holiday</small><b>No more holidays this year</b></div></div>' : '';
+  const confirm = admin && est ? `<div class="confirm hconf"><p>${est} holiday${est > 1 ? 's are' : ' is'} still marked Estimated.</p><button type="button" class="main" data-hconfirm>${icon('M5 12l4 4 10-10')}Confirm all</button></div>` : '';
+  const months = [];
+  list.forEach(h => { const k = h.bs_month + ' ' + h.bs_year; let m = months[months.length - 1]; if (!m || m.k !== k) months.push(m = { k, items: [] }); m.items.push(h); });
+  const row = h => `<div class="hrow ${h.ad_date < t0 ? 'past' : h.ad_date === t0 ? 'now' : ''}"><div class="hd"><b>${Number(h.ad_date.slice(8))}</b><small>${hDate(h.ad_date).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</small></div><div class="hm"><b>${esc(h.name)}</b><small>${dayName(h.ad_date)} · ${esc(h.bs_month)} ${esc(h.bs_date)}, ${esc(h.bs_year)} BS</small></div><div class="ht">${hTags(h)}</div>`
+    + (admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Remove" aria-label="Remove ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '') + '</div>';
+  return head + card + confirm
+    + (months.length ? months.map(m => `<section class="hmon"><h3 class="mgrp">${esc(m.k)}</h3><div class="hlist">${m.items.map(row).join('')}</div></section>`).join('')
+      : `<p class="empty">No holidays added yet.${admin ? ' Use “Paste list” to add the whole year.' : ''}</p>`);
+}
+// One holiday, checked and tidied. Returns { h } or { error }
+function tidyHoliday(raw) {
+  const h = { id: raw.id || hid(), name: String(raw.name || '').trim(), ad_date: String(raw.ad_date || '').trim(), bs_year: String(raw.bs_year || '').trim(), bs_month: String(raw.bs_month || '').trim(), bs_date: String(raw.bs_date || '').trim(), group: String(raw.group || '').trim(), applies_to: String(raw.applies_to || '').trim() || 'Everyone', status: String(raw.status || '').trim() || 'Confirmed' };
+  const month = H_MONTHS.find(m => m.toLowerCase() === h.bs_month.toLowerCase()), n = Number(h.bs_date), d = hDate(h.ad_date);
+  if (!h.name) return { error: 'Name is required.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(h.ad_date) || isNaN(d) || d.toISOString().slice(0, 10) !== h.ad_date) return { error: 'English date must look like 2026-11-11.' };
+  if (!month) return { error: 'Nepali month is not recognised.' };
+  if (!/^\d{4}$/.test(h.bs_year)) return { error: 'Nepali year must be 4 digits.' };
+  if (!(n >= 1 && n <= 32) || n % 1) return { error: 'Nepali day must be from 1 to 32.' };
+  if (!['Everyone', 'Celebrants'].includes(h.applies_to)) return { error: 'Applies to must be Everyone or Celebrants.' };
+  if (!['Confirmed', 'Estimated'].includes(h.status)) return { error: 'Status must be Confirmed or Estimated.' };
+  h.bs_month = month; h.bs_date = String(n); h.day = dayName(h.ad_date);
+  return { h };
+}
+// Turns rows copied from the Sheet (tab-separated) into holidays. The id column is optional.
+function parseHolidays(text) {
+  const rows = [], errors = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    const c = line.split('\t').map(x => x.trim());
+    if (/^(id|bs_year)$/i.test(c[0])) return; // the header row
+    const o = /^\d{4}$/.test(c[0]) && isNaN(c[1]) ? 0 : 1; // 1 when the id column came along
+    const r = tidyHoliday({ id: hid(), bs_year: c[o], bs_month: c[o + 1], bs_date: c[o + 2], ad_date: c[o + 3], name: c[o + 5], group: c[o + 6], applies_to: c[o + 7], status: c[o + 8] });
+    r.error ? errors.push(`Line ${i + 1}${c[o + 5] ? ' (' + c[o + 5] + ')' : ''}: ${r.error}`) : rows.push(r.h);
+  });
+  return { rows, errors };
+}
+function openHoliday(h) {
+  const isNew = !h, last = hAll().slice(-1)[0] || {};
+  h = h || { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone', status: 'Confirmed' };
+  const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
+  $('hdlg').innerHTML = `<div class="dh"><h2>${isNew ? 'Add holiday' : 'Edit holiday'}</h2><button class="icon" data-hx aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  <div class="db hform"><input type="hidden" id="hf-id" value="${esc(h.id)}">
+  ${fld('Name', 'hf-name', `<input id="hf-name" value="${esc(h.name)}" autocomplete="off" placeholder="e.g. Bhai Tika">`)}
+  ${fld('English date', 'hf-ad', `<input type="date" data-hol id="hf-ad" value="${esc(h.ad_date)}"><small class="small" id="hf-day">${h.ad_date ? dayName(h.ad_date) : ''}</small>`)}
+  <div class="hrow2">${fld('Nepali month', 'hf-month', `<select id="hf-month"><option value="">Select month</option>${options(H_MONTHS, h.bs_month)}</select>`)}${fld('Nepali day', 'hf-bsd', `<input id="hf-bsd" type="number" min="1" max="32" value="${esc(h.bs_date)}">`)}${fld('Nepali year', 'hf-year', `<input id="hf-year" type="number" min="2000" max="2200" value="${esc(h.bs_year)}">`)}</div>
+  ${fld('Group', 'hf-group', `<select id="hf-group">${options(['', 'Dashain', 'Tihar'], h.group, x => x || 'None')}</select>`)}
+  ${fld('Applies to', 'hf-for', `<select id="hf-for">${options(['Everyone', 'Celebrants'], h.applies_to, x => x === 'Celebrants' ? 'Celebrants only (shown to everyone with a tag)' : 'Everyone')}</select>`)}
+  ${fld('Status', 'hf-status', `<select id="hf-status">${options(['Confirmed', 'Estimated'], h.status)}</select>`)}</div>
+  <div class="df"><button type="button" data-hx>Cancel</button><button type="button" class="main" data-hsave>Save</button></div>`;
+  enhance($('hdlg')); $('hdlg').showModal();
+  if (isNew) $('hf-name').focus();
+}
+function openBulk() {
+  $('hdlg').innerHTML = `<div class="dh"><h2>Paste holidays</h2><button class="icon" data-hx aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  <div class="db hform"><p class="small">In your Sheet, select the rows of the Holidays tab (columns A to J), copy them, and paste here. The header row is optional.</p>
+  <div class="fld"><textarea id="hb-text" rows="9" spellcheck="false" aria-label="Pasted holidays"></textarea></div>
+  <label class="hchk"><input type="checkbox" id="hb-replace"> Replace all current holidays</label><div id="hb-pre" class="hpre"></div></div>
+  <div class="df"><button type="button" data-hx>Cancel</button><button type="button" class="main" data-hbsave disabled>Save holidays</button></div>`;
+  $('hdlg').showModal(); $('hb-text').focus();
+}
+function previewBulk() {
+  const { rows, errors } = parseHolidays($('hb-text').value), replace = $('hb-replace').checked, have = (S.holidays || []).length;
+  $('hb-pre').innerHTML = errors.length ? `<b>Fix these first:</b><ul class="herr">${errors.slice(0, 8).map(e => `<li>${esc(e)}</li>`).join('')}</ul>${errors.length > 8 ? `<small>…and ${errors.length - 8} more.</small>` : ''}`
+    : rows.length ? `<b>${rows.length}</b> holiday${rows.length > 1 ? 's' : ''} ready, from ${fullDate(rows.map(h => h.ad_date).sort()[0])} to ${fullDate(rows.map(h => h.ad_date).sort().pop())}.${replace && have ? ` The ${have} current holiday${have > 1 ? 's' : ''} will be removed.` : ''}` : '';
+  document.querySelector('[data-hbsave]').disabled = !rows.length || !!errors.length;
+}
+document.addEventListener('input', e => {
+  if (!S) return;
+  if (e.target.id === 'hb-text' || e.target.id === 'hb-replace') previewBulk();
+  if (e.target.id === 'hf-ad') $('hf-day').textContent = e.target.value ? dayName(e.target.value) : '';
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-hadd],[data-hedit],[data-hdel],[data-hbulk],[data-hconfirm],[data-hx],[data-hsave],[data-hbsave]');
+  if (!b || !S) return;
+  const d = b.dataset, find = id => (S.holidays || []).find(x => x.id === id);
+  if ('hx' in d) return $('hdlg').close();
+  if ('hadd' in d) return openHoliday();
+  if ('hbulk' in d) return openBulk();
+  if (d.hedit) return openHoliday(find(d.hedit));
+  if (d.hdel) { const h = find(d.hdel); return h && ask('Remove this holiday?', h.name + ' will be removed from the list.', 'Remove').then(ok => { if (!ok) return; S.holidays = S.holidays.filter(x => x.id !== h.id); change('holiday', { op: 'remove', id: h.id }); }); }
+  if ('hconfirm' in d) return ask('Confirm all holidays?', 'Every holiday marked Estimated will become Confirmed.', 'Confirm').then(ok => { if (!ok) return; S.holidays.forEach(h => { h.status = 'Confirmed'; }); change('holiday', { op: 'confirm' }); });
+  if ('hsave' in d) {
+    const r = tidyHoliday({ id: $('hf-id').value, name: $('hf-name').value, ad_date: $('hf-ad').value, bs_year: $('hf-year').value, bs_month: $('hf-month').value, bs_date: $('hf-bsd').value, group: $('hf-group').value, applies_to: $('hf-for').value, status: $('hf-status').value });
+    if (r.error) return toast(r.error);
+    S.holidays = (S.holidays || []).filter(x => x.id !== r.h.id).concat(r.h); $('hdlg').close(); return change('holiday', { op: 'save', h: r.h });
+  }
+  if ('hbsave' in d) {
+    const { rows, errors } = parseHolidays($('hb-text').value), replace = $('hb-replace').checked, have = (S.holidays || []).length;
+    if (!rows.length || errors.length) return;
+    const go = () => {
+      const same = h => rows.some(f => f.name === h.name && f.ad_date === h.ad_date);
+      S.holidays = (replace ? [] : (S.holidays || []).filter(h => !same(h))).concat(rows);
+      $('hdlg').close(); change('holiday', { op: 'bulk', rows, replace });
+    };
+    if (replace && have) ask('Replace all holidays?', `The ${have} current holidays will be removed and replaced by ${rows.length} new ones.`, 'Replace').then(ok => { if (ok) go(); }); else go();
+  }
+});
+
 // Notifications: comments by others on tasks I created or hold, plus anyone mentioning me
 const seenKey = () => 'seen:' + S.me.email;
 const seenAt = () => localStorage.getItem(seenKey()) || '';
@@ -500,7 +615,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = [...pages(), 'settings', 'help'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'help', 'holidays'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
@@ -528,7 +643,7 @@ const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
       ['Leave', 'History & requests', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
-      ['Holidays', 'Holiday Calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z']]],
+      ['Holidays', 'Holiday Calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
       ['Team directory', 'Contacts', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
@@ -536,8 +651,8 @@ const moreTiles = () => {
     ['Help', [
       ['Shortcuts', 'Keyboard keys', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
   ];
-  return G.map(([g, t]) => `<h3 class="mgrp">${g}</h3><div class="mgrid">${t.map(([n, s, d]) =>
-    `<button type="button" class="mtile"><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
+  return G.map(([g, t]) => `<h3 class="mgrp">${g}</h3><div class="mgrid">${t.map(([n, s, d, go]) =>
+    `<button type="button" class="mtile"${go ? ` data-go="${go}"` : ''}><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
 };
 let shown;
 let clearSeen = ''; // the Clear button only slides in the first time it shows
@@ -563,6 +678,7 @@ function draw() {
   else if (page === 'notes') $('view').innerHTML = notes();
   else if (page === 'more') $('view').innerHTML = heading('More', false) + moreTiles();
   else if (page === 'help') $('view').innerHTML = heading('Help', false);
+  else if (page === 'holidays') $('view').innerHTML = holidaysPage();
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -571,7 +687,7 @@ function draw() {
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
-  if (page === 'settings' || page === 'help') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
+  if (page === 'settings' || page === 'help' || page === 'holidays') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
@@ -726,13 +842,13 @@ function datepicker(input) {
   const box = document.createElement('div'); box.className = 'sel dpick';
   box.innerHTML = `<button type="button" class="selbtn"><span></span>${icon(PATH.cal)}</button><div class="datepop" popover="manual" hidden><div class="cal"></div><button type="button" class="clear">Clear date</button></div>`;
   input.after(box);
-  const [btn, pop] = box.children, k = input.dataset.a;
+  const [btn, pop] = box.children, k = input.dataset.a, free = 'hol' in input.dataset; // free: any date, past or future
   const paint = () => { btn.firstChild.textContent = input.value ? new Date(input.value + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Select date'; btn.firstChild.classList.toggle('ph', !input.value); btn.disabled = input.disabled; };
   const set = v => { input.value = v; paint(); pop.hidden = true; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
   btn.onclick = e => {
     e.preventDefault(); e.stopPropagation();
     const open = pop.hidden; closePops(); if (!open) return;
-    const min = k ? (k === 'to' ? A.from : '') : today(), max = k ? (k === 'from' && A.to) || today() : '';
+    const min = free ? '' : k ? (k === 'to' ? A.from : '') : today(), max = free ? '' : k ? (k === 'from' && A.to) || today() : '';
     calendar(pop.firstChild, input.value, min, max, set); pop.hidden = false;
     if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
     place();
