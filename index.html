@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -376,7 +376,7 @@ function filtered() {
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
   return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}
-  <label class="chip"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>${icon(PATH.clock)}Overdue only</label><button id="clr" class="clear" data-clear ${anyFilter() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
+  <label class="chip"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Overdue only">Overdue only</span></label><button id="clr" class="clear" data-clear ${anyFilter() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
 }
 // Archive: tasks completed before this week, newest first
 const A = { who: '', client: '', from: '', to: '' };
@@ -457,10 +457,10 @@ function notes() {
   const t0 = today(), mineLate = overdue();
   const view = N.tab === 'overdue' || N.tab === 'requests' ? N.tab : 'activity';
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
-  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock], ['requests', 'Requests', 0, 'M7 3h10v18H7zM10 9l2 2 3-3M10 15h4']].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
+  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock], ['requests', 'Requests', 0, 'M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5']].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   if (view === 'requests') {
     return heading('Notifications', false) + tabs
-      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}Pending</label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}Approved</label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}Rejected</label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
+      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Pending">Pending</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}<span class="ct" data-t="Approved">Approved</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}<span class="ct" data-t="Rejected">Rejected</span></label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
       + '<p class="empty">No requests yet. Leave requests will show up here.</p>';
   }
   if (view === 'overdue') {
@@ -476,7 +476,7 @@ function notes() {
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client) && (!N.unread || isUnread(c, read)));
   return heading('Notifications', false) + tabs
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}Unread only</label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}<span class="ct" data-t="Unread only">Unread only</span></label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
     + `</div>`
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
@@ -540,6 +540,7 @@ const moreTiles = () => {
     `<button type="button" class="mtile"><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
 };
 let shown;
+let clearSeen = ''; // the Clear button only slides in the first time it shows
 function draw() {
   if (page !== 'settings') AVED.open = false;
   const tabs = { mine: 'My Tasks', team: 'Team Board' };
@@ -573,6 +574,7 @@ function draw() {
   if (page === 'settings' || page === 'help') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
+  const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
 }
 const render = () => motion(() => { try { draw(); } catch (e) { console.error(e); $('view').innerHTML = '<p class="empty">Could not open this page: ' + esc(e.message) + '</p>'; } });
 function toast(text, label, run) {
@@ -762,7 +764,7 @@ function filterRowWidth() {
   document.body.append(probe);
   const wide = html => { probe.innerHTML = html; return probe.firstElementChild.getBoundingClientRect().width; };
   const label = wide(`<span class="fl">${icon(PATH.filter)}Filters</span>`);
-  const late = wide(`<label class="chip">${icon(PATH.clock)}Overdue only</label>`);
+  const late = wide(`<label class="chip">${icon(PATH.clock)}<span class="ct" data-t="Overdue only">Overdue only</span></label>`);
   probe.remove();
   return label + Math.max(3 * 170 + late + 4 * 8, 3 * 170 + 2 * 8 + 8) + 38;
 }
