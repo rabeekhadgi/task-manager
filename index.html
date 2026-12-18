@@ -434,7 +434,7 @@ const hid = () => 'h' + Date.now().toString(36) + Math.random().toString(36).sli
 const hTags = h => (h.group ? `<span class="htag">${esc(h.group)}</span>` : '') + (h.applies_to === 'Celebrants' ? '<span class="htag">Celebrants only</span>' : '') + (h.status === 'Estimated' ? '<span class="htag est">Estimated</span>' : '');
 // One icon for every holiday: a sunset over the sea
 const HOL_ICON = 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0';
-const WARN = 'M12 4l9 16H3zM12 10v4M12 17h.01', EYE = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z';
+const WARN = 'M12 4l9 16H3zM12 10v4M12 17h.01';
 const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 let HB = { text: '', replace: false }; // what is pasted in the "From a list" form
@@ -477,7 +477,7 @@ function planHolidays(rows, replace) {
 }
 const hChips = p => [
   [p.out.filter(o => o.kind === 'new').length, 'new', n => n + ' new'],
-  [p.out.filter(o => o.kind === 'same').length, 'same', n => n + ' updating existing'],
+  [p.out.filter(o => o.kind === 'same').length, 'same', n => n + ' already added'],
   [p.out.filter(o => o.notes.length).length, 'warn', n => plural(n, 'warning')],
   [p.skipped.length, 'skip', n => n + ' skipped']
 ].filter(c => c[0]).map(c => `<span class="htag ${c[1]}">${c[2](c[0])}</span>`).join('');
@@ -491,7 +491,7 @@ function holidaysPage() {
   const actions = h => admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Remove" aria-label="Remove ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '';
   return head + card + confirm
     + (list.length ? hGroups(list.map(h => ({ h })), i => hRow(i.h, { t0, actions: actions(i.h) }))
-      : `<p class="empty">No holidays added yet.${admin ? ' Use “Add Holiday” to add the whole year from a list.' : ''}</p>`);
+      : `<p class="empty">No holidays added yet.${admin ? ' Use “Add holiday” to add the whole year from a list.' : ''}</p>`);
 }
 // One holiday, checked and tidied. Returns { h } or { error }
 function tidyHoliday(raw) {
@@ -536,7 +536,7 @@ const bulkForm = () => `<p class="small">In your Sheet, select the rows of the H
   <label class="hchk"><input type="checkbox" id="hb-replace" ${HB.replace ? 'checked' : ''}> Replace all current holidays</label><div id="hb-pre" class="hpre"></div>`;
 // Edit one existing holiday
 function openHoliday(h) {
-  $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" data-hx>Cancel</button><button type="button" class="main" data-hsave>Save</button></div>`;
+  $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" data-hx>Cancel</button><button type="button" class="main" data-hsave>Save holiday</button></div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
 }
 // Add: one holiday, or a whole list pasted from the Sheet
@@ -544,8 +544,8 @@ function openAdd(mode = 'one') {
   const one = mode === 'one', last = hAll().slice(-1)[0] || {};
   const h = { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone', status: 'Confirmed' };
   const seg = `<div class="seg hseg" role="group" aria-label="How to add">${[['one', 'One holiday', PATH.plus], ['list', 'From a list', PATH.file]].map(([k, l, d]) => `<button type="button" data-hmode="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${icon(d)}${l}</button>`).join('')}</div>`;
-  $('hdlg').innerHTML = `<div class="dh"><h2>Add Holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
-  <div class="df"><button type="button" data-hx>Cancel</button>${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>${icon(EYE)}Preview</button>`}</div>`;
+  $('hdlg').innerHTML = `<div class="dh"><h2>Add holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
+  <div class="df"><button type="button" data-hx>Cancel</button>${one ? '<button type="button" class="main" data-hsave>Save holiday</button>' : `<button type="button" class="main" data-hprev disabled>Preview</button>`}</div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
   if (!one) previewBulk();
   ($('hf-name') || $('hb-text')).focus();
@@ -554,14 +554,14 @@ function openAdd(mode = 'one') {
 function openPreview() {
   const { rows, errors } = parseHolidays(HB.text); if (!rows.length || errors.length) return;
   const plan = planHolidays(rows, HB.replace), have = (S.holidays || []).length, t0 = today();
-  const badge = o => (o.kind === 'new' ? '<span class="htag new">New</span>' : '<span class="htag same">Updates existing</span>') + (o.notes.length ? '<span class="htag warn">Warning</span>' : '');
+  const badge = o => (o.kind === 'new' ? '<span class="htag new">New</span>' : '<span class="htag same">Already added</span>') + (o.notes.length ? '<span class="htag warn">Warning</span>' : '');
   const items = plan.kept.map(h => ({ h, kind: 'kept', notes: [] })).concat(plan.out).sort((a, b) => a.h.ad_date.localeCompare(b.h.ad_date) || a.h.name.localeCompare(b.h.name));
   const list = hGroups(items, o => o.kind === 'kept' ? hRow(o.h, { t0 }) : hRow(o.h, { cls: '', badge: badge(o), notes: o.notes }));
   const skipped = plan.skipped.length ? `<section class="hmon"><h3 class="mgrp">Skipped</h3><div class="hlist">${plan.skipped.map(s => hRow(s.h, { cls: 'past', badge: '<span class="htag skip">Skipped</span>', notes: s.notes })).join('')}</div></section>` : '';
   $('hdlg').innerHTML = `<div class="dh"><h2>Preview</h2>${hClose}</div><div class="db hform"><div class="hsum">${hChips(plan)}</div>`
     + (HB.replace && have ? `<div class="hbox">All ${plural(have, 'current holiday')} will be removed and replaced by the list below.</div>` : '')
     + list + skipped
-    + `</div><div class="df"><button type="button" data-hback>${icon(PATH.prev)}Back</button><button type="button" class="main" data-hbsave>${icon('M5 12l4 4 10-10')}Save</button></div>`;
+    + `</div><div class="df"><button type="button" data-hback>Back</button><button type="button" class="main" data-hbsave>Save holidays</button></div>`;
   $('hdlg').querySelector('.db').scrollTop = 0;
 }
 // Under the pasted text: what was found, or every line that cannot be saved
@@ -716,14 +716,14 @@ const drawBoard = () => motion(paintBoard);
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'History, request', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
-      ['Holidays', 'Holiday calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', 'holidays']]],
+      ['Leave', 'History, request', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4'],
+      ['Holidays', 'Holiday calendar', 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0', 'holidays']]],
     ['Company', [
-      ['Policies', 'Company rules', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
-      ['Team Directory', 'Contacts', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
-      ['Client Directory', 'Details, links', 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2']]],
+      ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4'],
+      ['Team Directory', 'Contacts', 'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 5.5M18 14.6c2 .6 3 2.2 3 5.4'],
+      ['Client Directory', 'Details, links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2']]],
     ['Help', [
-      ['Shortcuts', 'Keyboard shortcuts', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
+      ['Shortcuts', 'Keyboard shortcuts', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10']]]
   ];
   return G.map(([g, t]) => `<h3 class="mgrp">${g}</h3><div class="mgrid">${t.map(([n, s, d, go]) =>
     `<button type="button" class="mtile"${go ? ` data-go="${go}"` : ''}><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
