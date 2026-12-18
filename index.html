@@ -1441,6 +1441,7 @@ function quick(el) {
 }
 document.addEventListener('click', e => {
   const menu = $('pmenu'), wasShut = menu.hidden;
+  const rq = e.target.closest('input[data-n="req"]'); if (rq && N.req === rq.value) { N.req = ''; return render(); } // click the picked request filter again to switch it off
   if (e.target.closest('#pmenu b, #pmenu .tg')) { const t = e.target.closest('[data-tmode]'); if (t) { setTheme(theme() === t.dataset.tmode ? 'system' : t.dataset.tmode); syncTheme(); } return; }
   menu.hidden = true;
   if (e.target.closest('#meav')) { closePops(); menu.hidden = !wasShut; syncTheme(); return; }
