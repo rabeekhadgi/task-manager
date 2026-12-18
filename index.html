@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -522,19 +522,19 @@ const drawBoard = () => motion(paintBoard);
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'Balance, requests and history', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
-      ['Holidays', 'Company holiday list', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z']]],
+      ['Leave', 'Balance, requests', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
+      ['Holidays', 'Yearly list', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z']]],
     ['Company', [
-      ['Policies', 'Rules and guidelines', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
-      ['Announcements', 'Notices and updates', 'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6'],
-      ['Team directory', 'Contacts and birthdays', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
-      ['Client directory', 'Details, contacts and links', 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2']]],
+      ['Policies', 'Company rules', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
+      ['Announcements', 'Notices', 'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6'],
+      ['Team directory', 'Contacts', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
+      ['Client directory', 'Details, links', 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2']]],
     ['Help', [
-      ['App guide', 'How to use Becorp Task Manager', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7'],
-      ['Shortcuts', 'Keyboard shortcuts', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
+      ['App guide', 'How to use', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7'],
+      ['Shortcuts', 'Keyboard keys', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
   ];
   return G.map(([g, t]) => `<h3 class="mgrp">${g}</h3><div class="mgrid">${t.map(([n, s, d]) =>
-    `<button type="button" class="mtile"><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span><span class="mgo">${icon(PATH.next)}</span></button>`).join('')}</div>`).join('');
+    `<button type="button" class="mtile"><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
 };
 let shown;
 function draw() {
