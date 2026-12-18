@@ -396,16 +396,19 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 }
 
 /* More page cards (design only) */
-.mgrp{font:700 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
+.mgrp{font:700 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
 .head+.mgrp{margin-top:0}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.mtile{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;min-height:128px;padding:16px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d;overflow:hidden}
 .mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
 .mtile:active{transform:none}
-.mti{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--text)}
-.mti svg{width:19px;height:19px}
-.mtx{flex:1;min-width:0;display:grid;gap:1px}
+.mti{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:var(--bend);background:var(--tint);color:var(--text);transition:background .2s,color .2s}
+.mti svg{width:20px;height:20px}
+.mtile:hover .mti{background:var(--brand);color:#fff}
+.mtx{display:grid;gap:3px;min-width:0;margin-top:auto}
 .mtx b{font-weight:600;font-size:14px}
-.mtx small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mtile>svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s var(--ease),color .2s}
-.mtile:hover>svg{transform:translateX(2px);color:var(--text)}
+.mtx small{color:var(--mute);font-size:12px;line-height:1.4}
+.mgo{position:absolute;top:16px;right:14px;display:grid;place-items:center;color:var(--mute);opacity:.55;transition:transform .2s var(--ease),opacity .2s,color .2s}
+.mgo svg{width:16px;height:16px}
+.mtile:hover .mgo{transform:translateX(2px);opacity:1;color:var(--text)}
+@media(max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mtile{padding:14px;min-height:122px}.mgo{top:14px;right:12px}}
