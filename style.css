@@ -381,9 +381,9 @@ main:has(#view:empty) .top{visibility:hidden}
 .ms{display:none}
 body[data-view=more] .gs:not(.ms){display:none}
 body[data-view=more] .ms{display:flex}
-body[data-view=settings] .top,body[data-view=help] .top,body[data-view=holidays] .top{display:none}
+body[data-view=settings] .top,body[data-view=help] .top,body[data-view=holidays] .top,body[data-view=policies] .top{display:none}
 .backrow{display:flex;margin-bottom:22px}.backrow button{display:inline-flex;align-items:center;gap:6px;height:var(--h);padding:0 14px 0 9px;border-radius:var(--d)}.backrow svg{width:16px;height:16px}
-@media(max-width:760px){.backrow{margin-bottom:16px}body:not(.out):is([data-view=settings],[data-view=help],[data-view=holidays]) .rail{display:none}body:not(.out):is([data-view=settings],[data-view=help],[data-view=holidays]) main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){.backrow{margin-bottom:16px}body:not(.out):is([data-view=settings],[data-view=help],[data-view=holidays],[data-view=policies]) .rail{display:none}body:not(.out):is([data-view=settings],[data-view=help],[data-view=holidays],[data-view=policies]) main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
 #signin{color-scheme:light}
 @media(max-width:760px){
 body:not(.out):has(main .board){display:flex;flex-direction:column;min-height:100dvh}
@@ -469,3 +469,30 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .askl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
 .askl li{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-left:3px solid #c27c0e;border-radius:4px 10px 10px 4px;background:color-mix(in srgb,#c27c0e 10%,transparent);color:var(--ink);font-size:13.5px;line-height:1.4}.askl li svg{color:#c27c0e}
 @media(max-width:600px){.hrow2{grid-template-columns:1fr 1fr}.hrow2 .fld:first-child{grid-column:1/-1}.hnext{padding:14px}}
+
+/* Policies */
+.pq{max-width:none;margin-bottom:14px}
+.ptiles{margin-bottom:6px}
+.mtile.on{border-color:var(--brand);background:var(--tint)}.mtile.on .mti{background:var(--brand);color:#fff}
+.pcrumb{margin:10px 0 2px}.pcrumb .clear{display:inline-flex;align-items:center;gap:4px}.pcrumb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.prow{padding:0;align-items:stretch;overflow:hidden}.prow.draft{border-style:dashed}
+.pmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:0;background:none;text-align:left;font-weight:400}
+.pmain:hover{background:var(--tint)}
+.pmain .hm>small{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.prow .icon{align-self:center;margin-right:6px}.prow .icon:first-of-type{margin-left:2px}.prow .icon:disabled{opacity:.3;pointer-events:none}
+.prow .pmain+.icon{margin-left:0}
+.pread{font-size:14px;line-height:1.6}
+.pread .ptag{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--mute);font-size:12.5px;font-weight:600}
+.pread .psum{margin:0 0 16px;padding:12px 14px;background:var(--tint);border-left:3px solid var(--brand);border-radius:4px 12px 12px 4px}
+.pread p{margin:0 0 10px}.pread ul,.pread ol{margin:0 0 12px;padding-left:22px}.pread li+li{margin-top:4px}
+.pread .ph{margin:20px 0 8px;font-family:Sora,inherit;font-size:15px}
+.pread .pmeta{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+.pform textarea{display:block;width:100%;box-sizing:border-box;resize:vertical}
+.pform .edbox textarea{border:0;border-radius:0 0 8px 8px;min-height:260px;line-height:1.55}
+.pform .edbox textarea:focus-visible{outline:0;box-shadow:none}
+.pform .edbox #pf-prev{min-height:260px;padding:10px 12px}
+.pform .edbox .edtools{border-top:0;border-bottom:1px solid var(--line)}
+.ptools .pgrow{margin-left:auto}.ptools .ptxt{width:auto;padding:0 10px;font-size:12px}
+.pform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pform .two .fld{min-width:0}
+.df .grow{flex:1}.df .pdel{color:var(--brand)}.df .pdel:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.df>button:not(.main):not(.pdel) svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;margin-right:6px;vertical-align:-2px}
