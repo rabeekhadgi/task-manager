@@ -398,17 +398,14 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 /* More page cards (design only) */
 .mgrp{font:700 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:26px 0 10px}
 .head+.mgrp{margin-top:0}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;min-height:128px;padding:16px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d;overflow:hidden}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.mtile{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d}
 .mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
 .mtile:active{transform:none}
-.mti{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:var(--bend);background:var(--tint);color:var(--text);transition:background .2s,color .2s}
-.mti svg{width:20px;height:20px}
+.mti{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:var(--bend);background:var(--tint);color:var(--text);transition:background .2s,color .2s}
+.mti svg{width:19px;height:19px}
 .mtile:hover .mti{background:var(--brand);color:#fff}
-.mtx{display:grid;gap:3px;min-width:0;margin-top:auto}
-.mtx b{font-weight:600;font-size:14px}
-.mtx small{color:var(--mute);font-size:12px;line-height:1.4}
-.mgo{position:absolute;top:16px;right:14px;display:grid;place-items:center;color:var(--mute);opacity:.55;transition:transform .2s var(--ease),opacity .2s,color .2s}
-.mgo svg{width:16px;height:16px}
-.mtile:hover .mgo{transform:translateX(2px);opacity:1;color:var(--text)}
-@media(max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mtile{padding:14px;min-height:122px}.mgo{top:14px;right:12px}}
+.mtx{display:grid;gap:1px;min-width:0}
+.mtx b{font-weight:600;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtx small{color:var(--mute);font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mtile{gap:9px;padding:11px 10px}.mti{width:34px;height:34px}.mti svg{width:17px;height:17px}}
