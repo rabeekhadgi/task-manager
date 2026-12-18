@@ -394,3 +394,18 @@ main:has(.board) .board{display:flex;flex-direction:column;flex:1 0 auto}
 body:not(.out) main:has(.board){padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 }
+
+/* More page cards (design only) */
+.mgrp{font:700 11px Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
+.head+.mgrp{margin-top:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mtile{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:var(--bend);text-align:left;font-weight:400;box-shadow:0 1px 2px #0000000d}
+.mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+.mtile:active{transform:none}
+.mti{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--text)}
+.mti svg{width:19px;height:19px}
+.mtx{flex:1;min-width:0;display:grid;gap:1px}
+.mtx b{font-weight:600;font-size:14px}
+.mtx small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtile>svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s var(--ease),color .2s}
+.mtile:hover>svg{transform:translateX(2px);color:var(--text)}
