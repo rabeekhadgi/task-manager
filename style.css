@@ -455,5 +455,17 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .hform textarea{display:block;width:100%;min-height:190px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre}
 .hrow2{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.hrow2 .fld{min-width:0}
 .hchk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
-.hpre{margin-top:14px;font-size:13.5px}.herr{margin:8px 0 0;padding-left:18px;color:var(--text)}
+.hpre{margin-top:14px;font-size:13.5px}.hpre .hsum{margin-bottom:8px}
+.htag.new{background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}
+.htag.same{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.htag.warn{background:color-mix(in srgb,#c27c0e 16%,transparent);color:#c27c0e}
+.htag.skip{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mute)}
+.hsum{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.hsum:empty{display:none}
+.hnote{display:flex;gap:6px;align-items:flex-start;margin-top:2px;color:#c27c0e;font-size:12.5px;line-height:1.4}
+.hnote svg,.askl svg{flex:none;width:14px;height:14px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hbox{margin:0 0 14px;padding:12px 14px;background:var(--tint);border:1px solid color-mix(in srgb,var(--brand) 25%,var(--line));border-radius:var(--bend);font-size:13.5px;line-height:1.4}
+.hpre .hbox{margin:0}.hbox ul{margin:8px 0 0;padding-left:18px;max-height:200px;overflow:auto}.hbox li+li{margin-top:3px}
+.hform>.hsum{margin-bottom:4px}.hform>.hsum+.hmon .mgrp,.hform>.hbox+.hmon .mgrp{margin-top:14px}
+.askl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
+.askl li{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-left:3px solid #c27c0e;border-radius:4px 10px 10px 4px;background:color-mix(in srgb,#c27c0e 10%,transparent);color:var(--ink);font-size:13.5px;line-height:1.4}.askl li svg{color:#c27c0e}
 @media(max-width:600px){.hrow2{grid-template-columns:1fr 1fr}.hrow2 .fld:first-child{grid-column:1/-1}.hnext{padding:14px}}
