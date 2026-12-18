@@ -491,7 +491,7 @@ function holidaysPage() {
   const actions = h => admin ? `<button type="button" class="icon" data-hedit="${esc(h.id)}" title="Edit" aria-label="Edit ${esc(h.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button type="button" class="icon" data-hdel="${esc(h.id)}" title="Remove" aria-label="Remove ${esc(h.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : '';
   return head + card + confirm
     + (list.length ? hGroups(list.map(h => ({ h })), i => hRow(i.h, { t0, actions: actions(i.h) }))
-      : `<p class="empty">No holidays added yet.${admin ? ' Use “Add holiday” to add the whole year from a list.' : ''}</p>`);
+      : `<p class="empty">No holidays added yet.${admin ? ' Use “Add Holiday” to add the whole year from a list.' : ''}</p>`);
 }
 // One holiday, checked and tidied. Returns { h } or { error }
 function tidyHoliday(raw) {
@@ -561,7 +561,7 @@ function openPreview() {
   $('hdlg').innerHTML = `<div class="dh"><h2>Preview</h2>${hClose}</div><div class="db hform"><div class="hsum">${hChips(plan)}</div>`
     + (HB.replace && have ? `<div class="hbox">All ${plural(have, 'current holiday')} will be removed and replaced by the list below.</div>` : '')
     + list + skipped
-    + `</div><div class="df"><button type="button" data-hback>${icon(PATH.prev)}Back</button><button type="button" class="main" data-hbsave>${icon('M5 12l4 4 10-10')}Save holidays</button></div>`;
+    + `</div><div class="df"><button type="button" data-hback>${icon(PATH.prev)}Back</button><button type="button" class="main" data-hbsave>${icon('M5 12l4 4 10-10')}Save</button></div>`;
   $('hdlg').querySelector('.db').scrollTop = 0;
 }
 // Under the pasted text: what was found, or every line that cannot be saved
@@ -716,14 +716,14 @@ const drawBoard = () => motion(paintBoard);
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'History & requests', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
-      ['Holidays', 'Holiday Calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', 'holidays']]],
+      ['Leave', 'History, requests', 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'],
+      ['Holidays', 'Holiday calendar', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'],
-      ['Team directory', 'Contacts', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
-      ['Client directory', 'Details & links', 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2']]],
+      ['Team Directory', 'Contacts', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5'],
+      ['Client Directory', 'Details, links', 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2']]],
     ['Help', [
-      ['Shortcuts', 'Keyboard keys', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
+      ['Shortcuts', 'Keyboard shortcuts', 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10']]]
   ];
   return G.map(([g, t]) => `<h3 class="mgrp">${g}</h3><div class="mgrid">${t.map(([n, s, d, go]) =>
     `<button type="button" class="mtile"${go ? ` data-go="${go}"` : ''}><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
