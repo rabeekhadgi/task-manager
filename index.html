@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -99,7 +99,7 @@ html.sliding main{overflow-x:clip}
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 // each page has its own address
-function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays' }[location.hash] || 'mine'; }
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies' }[location.hash] || 'mine'; }
 function syncHash() {
   const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
@@ -689,7 +689,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = [...pages(), 'settings', 'help', 'holidays'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'help', 'holidays', 'policies'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
@@ -713,13 +713,191 @@ function motion(paint) {
 }
 const paintBoard = () => { badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
+// ---------- Policies ----------
+// Loaded by their own call (not the 30 second list), because the texts are long.
+const P = { list: null, admin: false, cat: '', q: '', busy: false, failed: '' };
+const P_ICON = {
+  'Welcome': 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  'Work and attendance': PATH.clock,
+  'Leave': 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4',
+  'Conduct': 'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 5.5M18 14.6c2 .6 3 2.2 3 5.4',
+  'Confidentiality and work ownership': 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  'Tools, software and AI': 'M4 5h16v11H4zM9 20h6M12 16v4',
+  'Pay and benefits': 'M12 4v16M16 8c0-1.5-1.8-2.5-4-2.5S8 6.5 8 8s1.8 2.3 4 2.8 4 1.3 4 2.7-1.8 2.5-4 2.5-4-1-4-2.5',
+  'Safety and health': 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4',
+  'Employment': 'M4 8h16v11H4zM9 8V5h6v3M4 13h16'
+};
+const pIcon = c => icon(P_ICON[c] || PATH.file);
+const pAdmin = () => S.me.role === 'Admin';
+async function loadPolicies() {
+  if (P.busy) return;
+  P.busy = true;
+  try {
+    const r = await api('policies', { op: 'list' });
+    P.list = r.list; P.admin = r.admin; P.failed = '';
+  } catch (e) {
+    if (e.message === 'SIGN_IN') { P.busy = false; return signIn(); }
+    P.failed = /Unknown action/.test(e.message) ? 'The backend is out of date. Deploy the new Code.gs as a new version.' : e.message;
+  }
+  P.busy = false;
+  if (page === 'policies' && S && !$('dlg').open) render();
+}
+// Saves one change, then shows what the server now holds
+async function policyCall(data, said) {
+  try {
+    const r = await api('policies', data);
+    P.list = r.list; P.admin = r.admin;
+    if (said) toast(said);
+  } catch (e) { toast('Not saved: ' + e.message); }
+  if (page === 'policies') render();
+}
+const pCats = () => { // categories in the order of their first policy
+  const cats = [];
+  (P.list || []).forEach(p => { let c = cats.find(x => x.name === p.category); if (!c) cats.push(c = { name: p.category, items: [] }); c.items.push(p); });
+  return cats;
+};
+const pMatch = p => { const q = P.q.trim().toLowerCase(); return !q || (p.title + ' ' + p.summary + ' ' + p.category + ' ' + unmark(p.body)).toLowerCase().includes(q); };
+function pRow(p, o = {}) {
+  const admin = pAdmin();
+  const acts = admin ? `<button type="button" class="icon" data-pup="${esc(p.id)}" title="Move up" aria-label="Move ${esc(p.title)} up"${o.first ? ' disabled' : ''}>${icon('M6 14l6-6 6 6')}</button><button type="button" class="icon" data-pdown="${esc(p.id)}" title="Move down" aria-label="Move ${esc(p.title)} down"${o.last ? ' disabled' : ''}>${icon('M6 10l6 6 6-6')}</button><button type="button" class="icon" data-pedit="${esc(p.id)}" title="Edit" aria-label="Edit ${esc(p.title)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button>` : '';
+  return `<div class="hrow prow${p.status === 'Draft' ? ' draft' : ''}"><button type="button" class="pmain" data-popen="${esc(p.id)}"><span class="mti">${pIcon(p.category)}</span><span class="hm"><span class="hline"><b>${esc(p.title)}</b>${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</span><small>${esc(p.summary || p.category)}</small></span></button>${acts}</div>`;
+}
+function pResults() {
+  const searching = P.q.trim(), items = (P.list || []).filter(p => (!P.cat || p.category === P.cat) && pMatch(p));
+  if (!items.length) return `<p class="empty">${searching ? 'No policy matches “' + esc(P.q.trim()) + '”.' : 'No policies here yet.'}</p>`;
+  const inCat = c => items.filter(p => p.category === c);
+  return pCats().filter(c => inCat(c.name).length).map(c => {
+    const list = inCat(c.name);
+    return `<section class="hmon">${P.cat ? '' : `<h3 class="mgrp">${esc(c.name)}</h3>`}<div class="hlist">${list.map((p, i) => pRow(p, { first: i === 0 || !!searching, last: i === list.length - 1 || !!searching })).join('')}</div></section>`;
+  }).join('');
+}
+function policiesPage() {
+  if (P.list === null) {
+    if (!P.busy) loadPolicies();
+    return heading('Policies', false) + (P.failed ? `<p class="empty">${esc(P.failed)}</p>` : '<p class="empty">Loading policies…</p>');
+  }
+  const admin = pAdmin(), drafts = P.list.filter(p => p.status === 'Draft').length;
+  const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New policy</button></div>` : ''}</div>`;
+  const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} still a Draft. Staff cannot see drafts.</p></div>` : '';
+  const search = `<div class="gs pq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="pq" type="text" value="${esc(P.q)}" placeholder="Search policies" autocomplete="off" aria-label="Search policies"></div>`;
+  const tiles = pCats().map(c => `<button type="button" class="mtile${P.cat === c.name ? ' on' : ''}" data-pcat="${esc(c.name)}"><span class="mti">${pIcon(c.name)}</span><span class="mtx"><b>${esc(c.name)}</b><small>${plural(c.items.length, 'policy').replace('policys', 'policies')}</small></span></button>`).join('');
+  return head + note + search + (P.list.length ? `<div class="mgrid ptiles">${tiles}</div>` : '') + (P.cat ? `<div class="pcrumb"><button type="button" class="clear" data-pcat="">${icon(PATH.prev)}All policies</button></div>` : '') + `<div id="presults">${pResults()}</div>`;
+}
+// What a policy text looks like when read: ## headings, bullets, numbers, **bold**, *italic*, ++underline++
+function pBody(text) {
+  const inl = s => esc(s).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
+  let out = '', open = '';
+  const shut = () => { if (open) out += '</' + open + '>'; open = ''; };
+  String(text || '').split('\n').forEach(raw => {
+    const l = raw.trim(); let m;
+    if (!l) return shut();
+    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="ph">${inl(m[1])}</h4>`; }
+    else if ((m = l.match(/^[•\-]\s+(.*)$/))) { if (open !== 'ul') { shut(); out += '<ul>'; open = 'ul'; } out += `<li>${inl(m[1])}</li>`; }
+    else if ((m = l.match(/^\d+\.\s+(.*)$/))) { if (open !== 'ol') { shut(); out += '<ol>'; open = 'ol'; } out += `<li>${inl(m[1])}</li>`; }
+    else { shut(); out += `<p>${inl(l)}</p>`; }
+  });
+  shut();
+  return out;
+}
+function openPolicy(p) {
+  const meta = [p.effective ? 'Effective ' + fullDate(p.effective) : '', p.version ? 'Version ' + p.version : '', p.updatedAt ? 'Updated ' + p.updatedAt.slice(0, 10) : ''].filter(Boolean).join(' · ');
+  $('dlg').dataset.id = ''; $('dlg').setAttribute('aria-label', 'Policy');
+  $('dlg').innerHTML = `<div class="dh"><h2>${esc(p.title)}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  <div class="db pread"><div class="ptag"><span class="mti">${pIcon(p.category)}</span>${esc(p.category)}${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</div>
+  ${p.summary ? `<div class="psum">${esc(p.summary)}</div>` : ''}${pBody(p.body)}${meta ? `<p class="pmeta">${esc(meta)}</p>` : ''}</div>
+  ${pAdmin() ? `<div class="df"><button type="button" data-pedit="${esc(p.id)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}Edit</button></div>` : ''}`;
+  $('close').onclick = () => $('dlg').close();
+  if (!$('dlg').open) $('dlg').showModal();
+  $('dlg').tabIndex = -1; $('dlg').style.outline = 'none';
+}
+const P_BLANK = () => ({ id: '', category: P.cat || '', title: '', summary: '', body: '', status: 'Draft', effective: '', version: '1.0' });
+function openPolicyEditor(p) {
+  const isNew = !p.id, cats = [...new Set([...Object.keys(P_ICON), ...pCats().map(c => c.name)])];
+  const tool = (k, t, label) => `<button type="button" data-ptool="${k}" title="${t}" aria-label="${t}">${label}</button>`;
+  $('dlg').dataset.id = ''; $('dlg').setAttribute('aria-label', 'Policy');
+  $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New policy' : 'Edit policy'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
+  <div class="db pform"><input type="hidden" id="pf-id" value="${esc(p.id)}">
+    <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120" placeholder="e.g. Annual leave"></div>
+    <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One or two lines shown in the list">${esc(p.summary)}</textarea></div>
+    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div><small class="small">Start a line with ## for a heading, • for a bullet or 1. for a numbered step.</small></div>
+    <div class="two"><div class="fld"><label for="pf-eff">Effective from</label><input type="date" id="pf-eff" value="${esc(p.effective)}"></div><div class="fld"><label for="pf-ver">Version</label><input id="pf-ver" value="${esc(p.version)}" maxlength="10"></div></div>
+    <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x === 'Draft' ? 'Draft (only admins can see it)' : 'Published (everyone can read it)')}</select></div>
+  </div>
+  <div class="df">${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}<span class="grow"></span><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button></div>`;
+  enhance($('dlg'));
+  $('close').onclick = $('pf-cancel').onclick = () => $('dlg').close();
+  if (!$('dlg').open) $('dlg').showModal();
+  $('pf-title').focus();
+}
+function pTool(k) {
+  const ta = $('pf-body');
+  if (k === 'preview') {
+    const on = $('pf-prev').hidden;
+    $('pf-prev').innerHTML = pBody(ta.value) || '<p class="small">Nothing to preview yet.</p>';
+    $('pf-prev').hidden = !on; ta.hidden = on;
+    document.querySelector('[data-ptool=preview]').classList.toggle('on', on);
+    return;
+  }
+  if (ta.hidden) return;
+  let a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+  const wrap = m => { const s = v.slice(a, b) || 'text'; ta.setRangeText(m + s + m, a, b, 'select'); ta.setSelectionRange(a + m.length, a + m.length + s.length); };
+  if (k === 'b') wrap('**'); else if (k === 'i') wrap('*'); else if (k === 'u') wrap('++');
+  else { // line tools: work on every line touched by the selection
+    const from = v.lastIndexOf('\n', a - 1) + 1, e = v.indexOf('\n', b), to = e < 0 ? v.length : e;
+    const lines = v.slice(from, to).split('\n').map(l => l.replace(/^(##\s+|[•\-]\s+|\d+\.\s+)/, ''));
+    const pre = k === 'h' ? i => '## ' : k === 'ul' ? i => '• ' : i => (i + 1) + '. ';
+    const same = v.slice(from, to).split('\n').every(l => (k === 'h' ? /^##\s/ : k === 'ul' ? /^[•\-]\s/ : /^\d+\.\s/).test(l));
+    ta.setRangeText(lines.map((l, i) => (same ? '' : pre(i)) + l).join('\n'), from, to, 'end');
+  }
+  ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function savePolicy() {
+  const p = { id: $('pf-id').value, title: $('pf-title').value.trim(), category: $('pf-cat').value.trim(), summary: $('pf-sum').value.trim(), body: $('pf-body').value, effective: $('pf-eff').value, version: $('pf-ver').value.trim(), status: $('pf-status').value };
+  if (!p.title) { toast('Add a title.'); return $('pf-title').focus(); }
+  if (!p.category) { toast('Pick or type a category.'); return $('pf-cat').focus(); }
+  $('dlg').close();
+  policyCall({ op: 'save', p }, p.status === 'Published' ? 'Policy saved and published' : 'Policy saved as a draft');
+}
+function pMove(id, dir) {
+  const p = P.list.find(x => x.id === id); if (!p) return;
+  const same = P.list.filter(x => x.category === p.category), i = same.indexOf(p), j = i + dir;
+  if (j < 0 || j >= same.length) return;
+  const ids = P.list.map(x => x.id), a = ids.indexOf(p.id), b = ids.indexOf(same[j].id);
+  [ids[a], ids[b]] = [ids[b], ids[a]];
+  policyCall({ op: 'reorder', ids });
+}
+document.addEventListener('input', e => {
+  if (!S || e.target.id !== 'pq') return;
+  P.q = e.target.value; $('presults').innerHTML = pResults();
+});
+document.addEventListener('click', e => {
+  if (!S) return;
+  const b = e.target.closest('[data-popen],[data-pedit],[data-pnew],[data-pcat],[data-pup],[data-pdown],[data-ptool],[data-pdel]');
+  if (!b) return;
+  const d = b.dataset, find = id => (P.list || []).find(x => x.id === id);
+  if ('pnew' in d) return openPolicyEditor(P_BLANK());
+  if (d.popen) { const p = find(d.popen); return p && openPolicy(p); }
+  if (d.pedit) { const p = find(d.pedit); return p && openPolicyEditor(p); }
+  if ('pcat' in d) { P.cat = P.cat === d.pcat ? '' : d.pcat; return render(); }
+  if (d.pup) return pMove(d.pup, -1);
+  if (d.pdown) return pMove(d.pdown, 1);
+  if (d.ptool) return pTool(d.ptool);
+  if ('pdel' in d) {
+    const p = find($('pf-id').value); if (!p) return;
+    ask('Delete this policy?', '“' + p.title + '” will be removed for everyone. This can’t be undone here.', 'Delete').then(ok => { if (!ok) return; $('dlg').close(); policyCall({ op: 'remove', id: p.id }, 'Policy deleted'); });
+  }
+});
+document.addEventListener('click', e => { if (S && e.target.closest('#pf-save')) savePolicy(); });
+
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
       ['Leave', 'History, request', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4'],
       ['Holidays', 'Holiday calendar', 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0', 'holidays']]],
     ['Company', [
-      ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4'],
+      ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4', 'policies'],
       ['Team Directory', 'Contacts', 'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 5.5M18 14.6c2 .6 3 2.2 3 5.4'],
       ['Client Directory', 'Details, links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2']]],
     ['Help', [
@@ -753,6 +931,7 @@ function draw() {
   else if (page === 'more') $('view').innerHTML = heading('More', false) + moreTiles();
   else if (page === 'help') $('view').innerHTML = heading('Help', false);
   else if (page === 'holidays') $('view').innerHTML = holidaysPage();
+  else if (page === 'policies') $('view').innerHTML = policiesPage();
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -761,7 +940,7 @@ function draw() {
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
-  if (page === 'settings' || page === 'help' || page === 'holidays') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
+  if (page === 'settings' || page === 'help' || page === 'holidays' || page === 'policies') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
@@ -1644,7 +1823,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('back' in b.dataset) { if (history.state?.app) history.back(); else { page = 'mine'; render(); } }
-  else if (b.dataset.go) { page = b.dataset.go; render(); }
+  else if (b.dataset.go) { page = b.dataset.go; if (page === 'policies') { P.q = ''; P.cat = ''; loadPolicies(); } render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
@@ -1798,7 +1977,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') $('lb').querySelector('[data-next]')?.click();
     return;
   }
-  if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('save').click(); return; }
+  if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
   if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
   if (e.key === 'n') { e.preventDefault(); openTask(blank()); }
   if (e.key === '/') { e.preventDefault(); $(page === 'more' ? 'mq' : 'gq').focus(); }
