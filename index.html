@@ -786,19 +786,18 @@ function pBody(text) {
   shut();
   return out;
 }
-function pCard(p, o = {}) {
+function pCard(p) {
   const admin = pAdmin();
-  const acts = admin ? `<div class="pact"><button type="button" class="icon" data-pup="${esc(p.id)}" title="Move up" aria-label="Move ${esc(p.title)} up"${o.first ? ' disabled' : ''}>${icon('M6 14l6-6 6 6')}</button><button type="button" class="icon" data-pdown="${esc(p.id)}" title="Move down" aria-label="Move ${esc(p.title)} down"${o.last ? ' disabled' : ''}>${icon('M6 10l6 6 6-6')}</button><button type="button" class="icon" data-pedit="${esc(p.id)}" title="Edit" aria-label="Edit ${esc(p.title)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button></div>` : '';
-  const meta = [p.effective ? 'Effective ' + fullDate(p.effective) : '', p.version ? 'Version ' + p.version : '', p.updatedAt ? 'Updated ' + p.updatedAt.slice(0, 10) : ''].filter(Boolean).join(' · ');
-  return `<article class="pcard${p.status === 'Draft' ? ' draft' : ''}"><header><div><h4>${esc(p.title)}${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</h4>${p.summary ? `<p class="plede">${esc(p.summary)}</p>` : ''}</div>${acts}</header><div class="pbody">${pBody(p.body)}</div>${meta ? `<footer>${esc(meta)}</footer>` : ''}</article>`;
+  const acts = admin ? `<div class="pact"><button type="button" class="icon" data-pedit="${esc(p.id)}" title="Edit" aria-label="Edit ${esc(p.title)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button></div>` : '';
+  return `<article class="pcard${p.status === 'Draft' ? ' draft' : ''}"><header><div><h4>${esc(p.title)}${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</h4>${p.summary ? `<p class="plede">${esc(p.summary)}</p>` : ''}</div>${acts}</header><div class="pbody">${pBody(p.body)}</div></article>`;
 }
 function pSections() {
-  const items = P.list.filter(pMatch), searching = !!P.q.trim();
+  const items = P.list.filter(pMatch);
   if (!items.length) return `<p class="empty">No policy matches “${esc(P.q.trim())}”.</p>`;
   return pCats().map((c, i) => {
     const list = items.filter(p => p.category === c.name);
     if (!list.length) return '';
-    return `<section class="psec" id="ps-${i}"><div class="psh"><span class="mti">${pIcon(c.name)}</span><div><h3>${esc(c.name)}</h3><small>${plural(list.length, 'policy').replace('policys', 'policies')}</small></div></div>${list.map((p, j) => pCard(p, { first: searching || j === 0, last: searching || j === list.length - 1 })).join('')}</section>`;
+    return `<section class="psec" id="ps-${i}"><div class="psh"><span class="mti">${pIcon(c.name)}</span><div><h3>${esc(c.name)}</h3><small>${plural(list.length, 'policy').replace('policys', 'policies')}</small></div></div>${list.map(pCard).join('')}</section>`;
   }).join('');
 }
 function policiesPage() {
@@ -808,11 +807,11 @@ function policiesPage() {
   }
   const admin = pAdmin(), drafts = P.list.filter(p => p.status === 'Draft').length;
   const latest = P.list.map(p => p.updatedAt).sort().pop() || '';
-  const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New policy</button></div>` : ''}</div>`;
+  const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New Policy</button></div>` : ''}</div>`;
   const hero = `<div class="hnext phero"><span class="hico">${icon(P_SHIELD)}</span><div class="hbody"><small>Becorp Workspace</small><b>How we work at Becorp</b><div class="when"><span>${plural(P.list.length, 'policy').replace('policys', 'policies')} in ${pCats().length} sections${latest ? ' • Updated ' + esc(latest.slice(0, 10)) : ''}</span></div></div></div>`;
   const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} a Draft. Staff cannot see drafts.</p></div>` : '';
   const nav = `<nav class="pnav" aria-label="Sections">${pCats().map((c, i) => `<button type="button" data-pjump="${i}">${pIcon(c.name)}${esc(c.name)}</button>`).join('')}</nav>`;
-  const search = `<div class="gs pq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="pq" type="text" value="${esc(P.q)}" placeholder="Search policies" autocomplete="off" aria-label="Search policies"></div>`;
+  const search = `<div class="gs pq${P.q ? ' has' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="pq" type="text" value="${esc(P.q)}" placeholder="Search policies" autocomplete="off" aria-label="Search policies"><button type="button" class="gclr" data-pclr aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><kbd>/</kbd></div>`;
   return head + hero + note + search + nav + `<div id="presults">${pSections()}</div>`;
 }
 const P_BLANK = () => ({ id: '', category: '', title: '', summary: '', body: '', status: 'Published', effective: '', version: '1.0' });
@@ -826,7 +825,6 @@ function openPolicyEditor(p) {
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One line shown under the title">${esc(p.summary)}</textarea></div>
     <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<i class="sep"></i>${tool('call', 'Highlighted note', icon(P_INFO))}${tool('stat', 'Number tile: 24 | what it means', '24')}${tool('flow', 'Step in a flow', '→')}<span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div><small class="small">## heading · • bullet · 1. step · &gt; note · :: 24 | label (number tile) · -&gt; step (flow) · @week · @bar Casual:12, Sick:12</small></div>
-    <div class="two"><div class="fld"><label for="pf-eff">Effective from</label><input type="date" id="pf-eff" value="${esc(p.effective)}"></div><div class="fld"><label for="pf-ver">Version</label><input id="pf-ver" value="${esc(p.version)}" maxlength="10"></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x === 'Draft' ? 'Draft (only admins can see it)' : 'Published (everyone can read it)')}</select></div>
   </div>
   <div class="df">${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}<span class="grow"></span><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button></div>`;
@@ -860,34 +858,25 @@ function pTool(k) {
   ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function savePolicy() {
-  const p = { id: $('pf-id').value, title: $('pf-title').value.trim(), category: $('pf-cat').value.trim(), summary: $('pf-sum').value.trim(), body: $('pf-body').value, effective: $('pf-eff').value, version: $('pf-ver').value.trim(), status: $('pf-status').value };
+  const p = { id: $('pf-id').value, title: $('pf-title').value.trim(), category: $('pf-cat').value.trim(), summary: $('pf-sum').value.trim(), body: $('pf-body').value, status: $('pf-status').value };
   if (!p.title) { toast('Add a title.'); return $('pf-title').focus(); }
   if (!p.category) { toast('Pick or type a category.'); return $('pf-cat').focus(); }
   $('dlg').close();
   policyCall({ op: 'save', p }, p.status === 'Published' ? 'Policy saved and published' : 'Policy saved as a draft');
 }
-function pMove(id, dir) {
-  const p = P.list.find(x => x.id === id); if (!p) return;
-  const same = P.list.filter(x => x.category === p.category), i = same.indexOf(p), j = i + dir;
-  if (j < 0 || j >= same.length) return;
-  const ids = P.list.map(x => x.id), a = ids.indexOf(p.id), b = ids.indexOf(same[j].id);
-  [ids[a], ids[b]] = [ids[b], ids[a]];
-  policyCall({ op: 'reorder', ids });
-}
 document.addEventListener('input', e => {
   if (!S || e.target.id !== 'pq') return;
-  P.q = e.target.value; $('presults').innerHTML = pSections();
+  P.q = e.target.value; e.target.parentElement.classList.toggle('has', !!P.q); $('presults').innerHTML = pSections();
 });
 document.addEventListener('click', e => {
   if (!S) return;
-  const b = e.target.closest('[data-pedit],[data-pnew],[data-pjump],[data-pup],[data-pdown],[data-ptool],[data-pdel]');
+  const b = e.target.closest('[data-pedit],[data-pnew],[data-pjump],[data-ptool],[data-pdel],[data-pclr]');
   if (!b) return;
   const d = b.dataset, find = id => (P.list || []).find(x => x.id === id);
   if ('pnew' in d) return openPolicyEditor(P_BLANK());
+  if ('pclr' in d) { P.q = ''; const q = $('pq'); q.value = ''; q.parentElement.classList.remove('has'); $('presults').innerHTML = pSections(); return q.focus(); }
   if (d.pedit) { const p = find(d.pedit); return p && openPolicyEditor(p); }
-  if (d.pjump) { P.q = ''; const q = $('pq'); if (q && q.value) { q.value = ''; $('presults').innerHTML = pSections(); } return $('ps-' + d.pjump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  if (d.pup) return pMove(d.pup, -1);
-  if (d.pdown) return pMove(d.pdown, 1);
+  if (d.pjump) { P.q = ''; const q = $('pq'); if (q && q.value) { q.value = ''; q.parentElement.classList.remove('has'); $('presults').innerHTML = pSections(); } return $('ps-' + d.pjump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   if (d.ptool) return pTool(d.ptool);
   if ('pdel' in d) {
     const p = find($('pf-id').value); if (!p) return;
@@ -1985,7 +1974,7 @@ document.addEventListener('keydown', e => {
   if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
   if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
   if (e.key === 'n') { e.preventDefault(); openTask(blank()); }
-  if (e.key === '/') { e.preventDefault(); $(page === 'more' ? 'mq' : 'gq').focus(); }
+  if (e.key === '/') { e.preventDefault(); $(page === 'more' ? 'mq' : page === 'policies' && $('pq') ? 'pq' : 'gq').focus(); }
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
 const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
