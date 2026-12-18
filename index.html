@@ -714,8 +714,8 @@ function motion(paint) {
 const paintBoard = () => { badge(); $('boardbox').innerHTML = board(filtered()); enhance($('boardbox')); };
 const drawBoard = () => motion(paintBoard);
 // ---------- Policies ----------
-// Loaded by their own call (not the 30 second list), because the texts are long.
-const P = { list: null, admin: false, cat: '', q: '', busy: false, failed: '' };
+// One long page: every policy is open and readable. Loaded by its own call (not the 30 second list).
+const P = { list: null, admin: false, q: '', busy: false, failed: '' };
 const P_ICON = {
   'Welcome': 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
   'Work and attendance': PATH.clock,
@@ -727,6 +727,7 @@ const P_ICON = {
   'Safety and health': 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4',
   'Employment': 'M4 8h16v11H4zM9 8V5h6v3M4 13h16'
 };
+const P_SHIELD = P_ICON['Safety and health'], P_INFO = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01';
 const pIcon = c => icon(P_ICON[c] || PATH.file);
 const pAdmin = () => S.me.role === 'Admin';
 async function loadPolicies() {
@@ -740,7 +741,7 @@ async function loadPolicies() {
     P.failed = /Unknown action/.test(e.message) ? 'The backend is out of date. Deploy the new Code.gs as a new version.' : e.message;
   }
   P.busy = false;
-  if (page === 'policies' && S && !$('dlg').open) render();
+  if (page === 'policies' && S && !$('dlg').open && !document.activeElement?.matches?.('#pq')) render();
 }
 // Saves one change, then shows what the server now holds
 async function policyCall(data, said) {
@@ -757,18 +758,47 @@ const pCats = () => { // categories in the order of their first policy
   return cats;
 };
 const pMatch = p => { const q = P.q.trim().toLowerCase(); return !q || (p.title + ' ' + p.summary + ' ' + p.category + ' ' + unmark(p.body)).toLowerCase().includes(q); };
-function pRow(p, o = {}) {
-  const admin = pAdmin();
-  const acts = admin ? `<button type="button" class="icon" data-pup="${esc(p.id)}" title="Move up" aria-label="Move ${esc(p.title)} up"${o.first ? ' disabled' : ''}>${icon('M6 14l6-6 6 6')}</button><button type="button" class="icon" data-pdown="${esc(p.id)}" title="Move down" aria-label="Move ${esc(p.title)} down"${o.last ? ' disabled' : ''}>${icon('M6 10l6 6 6-6')}</button><button type="button" class="icon" data-pedit="${esc(p.id)}" title="Edit" aria-label="Edit ${esc(p.title)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button>` : '';
-  return `<div class="hrow prow${p.status === 'Draft' ? ' draft' : ''}"><button type="button" class="pmain" data-popen="${esc(p.id)}"><span class="mti">${pIcon(p.category)}</span><span class="hm"><span class="hline"><b>${esc(p.title)}</b>${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</span><small>${esc(p.summary || p.category)}</small></span></button>${acts}</div>`;
+// What a policy text looks like when read.
+// ## heading, • bullet, 1. step, > callout, ":: 24 | label" number tile, "-> step" flow, @week, @bar A:1, B:2, plus **bold** *italic* ++underline++
+function pBody(text) {
+  const inl = s => esc(s).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
+  let out = '', open = '';
+  const shut = () => { if (open) out += { ul: '</ul>', ol: '</ol>', stats: '</div>', flowol: '</ol>' }[open]; open = ''; };
+  const stat = html => { if (open !== 'stats') { shut(); out += '<div class="pstats">'; open = 'stats'; } out += html; };
+  String(text || '').split('\n').forEach(raw => {
+    const l = raw.trim(); let m;
+    if (!l) return shut();
+    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="ph">${inl(m[1])}</h4>`; }
+    else if ((m = l.match(/^::\s*(.*)$/))) { const [a, ...b] = m[1].split('|'); stat(`<div class="pstat"><b>${inl(a.trim())}</b>${b.length ? `<span>${inl(b.join('|').trim())}</span>` : ''}</div>`); }
+    else if ((m = l.match(/^->\s*(.*)$/))) { if (open !== 'flowol') { shut(); out += '<ol class="pflow">'; open = 'flowol'; } out += `<li>${inl(m[1])}</li>`; }
+    else if ((m = l.match(/^>\s*(.*)$/))) { shut(); out += `<div class="pcall">${icon(P_INFO)}<p>${inl(m[1])}</p></div>`; }
+    else if (/^@week\b/i.test(l)) { shut(); out += '<div class="pweek">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="${d === 'Sat' ? 'off' : 'on'}"><b>${d}</b><small>${d === 'Sat' ? 'Off' : 'Work'}</small></div>`).join('') + '</div>'; }
+    else if ((m = l.match(/^@bar\s+(.*)$/i))) {
+      shut();
+      const parts = m[1].split(',').map(x => x.split(':')).filter(x => Number(x[1]) > 0);
+      out += '<div class="pbar">' + parts.map((x, i) => `<div class="s${i % 4}" style="flex:${Number(x[1])}"><b>${esc(x[1].trim())}</b><small>${esc(x[0].trim())}</small></div>`).join('') + '</div>';
+    }
+    else if ((m = l.match(/^[•\-]\s+(.*)$/))) { if (open !== 'ul') { shut(); out += '<ul>'; open = 'ul'; } out += `<li>${inl(m[1])}</li>`; }
+    else if ((m = l.match(/^\d+\.\s+(.*)$/))) { if (open !== 'ol') { shut(); out += '<ol>'; open = 'ol'; } out += `<li>${inl(m[1])}</li>`; }
+    else { shut(); out += `<p>${inl(l)}</p>`; }
+  });
+  shut();
+  return out;
 }
-function pResults() {
-  const searching = P.q.trim(), items = (P.list || []).filter(p => (!P.cat || p.category === P.cat) && pMatch(p));
-  if (!items.length) return `<p class="empty">${searching ? 'No policy matches “' + esc(P.q.trim()) + '”.' : 'No policies here yet.'}</p>`;
-  const inCat = c => items.filter(p => p.category === c);
-  return pCats().filter(c => inCat(c.name).length).map(c => {
-    const list = inCat(c.name);
-    return `<section class="hmon">${P.cat ? '' : `<h3 class="mgrp">${esc(c.name)}</h3>`}<div class="hlist">${list.map((p, i) => pRow(p, { first: i === 0 || !!searching, last: i === list.length - 1 || !!searching })).join('')}</div></section>`;
+function pCard(p, o = {}) {
+  const admin = pAdmin();
+  const acts = admin ? `<div class="pact"><button type="button" class="icon" data-pup="${esc(p.id)}" title="Move up" aria-label="Move ${esc(p.title)} up"${o.first ? ' disabled' : ''}>${icon('M6 14l6-6 6 6')}</button><button type="button" class="icon" data-pdown="${esc(p.id)}" title="Move down" aria-label="Move ${esc(p.title)} down"${o.last ? ' disabled' : ''}>${icon('M6 10l6 6 6-6')}</button><button type="button" class="icon" data-pedit="${esc(p.id)}" title="Edit" aria-label="Edit ${esc(p.title)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button></div>` : '';
+  const meta = [p.effective ? 'Effective ' + fullDate(p.effective) : '', p.version ? 'Version ' + p.version : '', p.updatedAt ? 'Updated ' + p.updatedAt.slice(0, 10) : ''].filter(Boolean).join(' · ');
+  return `<article class="pcard${p.status === 'Draft' ? ' draft' : ''}"><header><div><h4>${esc(p.title)}${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</h4>${p.summary ? `<p class="plede">${esc(p.summary)}</p>` : ''}</div>${acts}</header><div class="pbody">${pBody(p.body)}</div>${meta ? `<footer>${esc(meta)}</footer>` : ''}</article>`;
+}
+function pSections() {
+  const items = P.list.filter(pMatch), searching = !!P.q.trim();
+  if (!items.length) return `<p class="empty">No policy matches “${esc(P.q.trim())}”.</p>`;
+  return pCats().map((c, i) => {
+    const list = items.filter(p => p.category === c.name);
+    if (!list.length) return '';
+    return `<section class="psec" id="ps-${i}"><div class="psh"><span class="mti">${pIcon(c.name)}</span><div><h3>${esc(c.name)}</h3><small>${plural(list.length, 'policy').replace('policys', 'policies')}</small></div></div>${list.map((p, j) => pCard(p, { first: searching || j === 0, last: searching || j === list.length - 1 })).join('')}</section>`;
   }).join('');
 }
 function policiesPage() {
@@ -777,41 +807,15 @@ function policiesPage() {
     return heading('Policies', false) + (P.failed ? `<p class="empty">${esc(P.failed)}</p>` : '<p class="empty">Loading policies…</p>');
   }
   const admin = pAdmin(), drafts = P.list.filter(p => p.status === 'Draft').length;
+  const latest = P.list.map(p => p.updatedAt).sort().pop() || '';
   const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New policy</button></div>` : ''}</div>`;
-  const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} still a Draft. Staff cannot see drafts.</p></div>` : '';
+  const hero = `<div class="hnext phero"><span class="hico">${icon(P_SHIELD)}</span><div class="hbody"><small>Becorp Workspace</small><b>How we work at Becorp</b><div class="when"><span>${plural(P.list.length, 'policy').replace('policys', 'policies')} in ${pCats().length} sections${latest ? ' • Updated ' + esc(latest.slice(0, 10)) : ''}</span></div></div></div>`;
+  const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} a Draft. Staff cannot see drafts.</p></div>` : '';
+  const nav = `<nav class="pnav" aria-label="Sections">${pCats().map((c, i) => `<button type="button" data-pjump="${i}">${pIcon(c.name)}${esc(c.name)}</button>`).join('')}</nav>`;
   const search = `<div class="gs pq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="pq" type="text" value="${esc(P.q)}" placeholder="Search policies" autocomplete="off" aria-label="Search policies"></div>`;
-  const tiles = pCats().map(c => `<button type="button" class="mtile${P.cat === c.name ? ' on' : ''}" data-pcat="${esc(c.name)}"><span class="mti">${pIcon(c.name)}</span><span class="mtx"><b>${esc(c.name)}</b><small>${plural(c.items.length, 'policy').replace('policys', 'policies')}</small></span></button>`).join('');
-  return head + note + search + (P.list.length ? `<div class="mgrid ptiles">${tiles}</div>` : '') + (P.cat ? `<div class="pcrumb"><button type="button" class="clear" data-pcat="">${icon(PATH.prev)}All policies</button></div>` : '') + `<div id="presults">${pResults()}</div>`;
+  return head + hero + note + search + nav + `<div id="presults">${pSections()}</div>`;
 }
-// What a policy text looks like when read: ## headings, bullets, numbers, **bold**, *italic*, ++underline++
-function pBody(text) {
-  const inl = s => esc(s).replace(/\*\*\*([^\s*](?:[^*]*[^\s*])?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g, '<u>$1</u>').replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?![*\w])/g, '$1<i>$2</i>');
-  let out = '', open = '';
-  const shut = () => { if (open) out += '</' + open + '>'; open = ''; };
-  String(text || '').split('\n').forEach(raw => {
-    const l = raw.trim(); let m;
-    if (!l) return shut();
-    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="ph">${inl(m[1])}</h4>`; }
-    else if ((m = l.match(/^[•\-]\s+(.*)$/))) { if (open !== 'ul') { shut(); out += '<ul>'; open = 'ul'; } out += `<li>${inl(m[1])}</li>`; }
-    else if ((m = l.match(/^\d+\.\s+(.*)$/))) { if (open !== 'ol') { shut(); out += '<ol>'; open = 'ol'; } out += `<li>${inl(m[1])}</li>`; }
-    else { shut(); out += `<p>${inl(l)}</p>`; }
-  });
-  shut();
-  return out;
-}
-function openPolicy(p) {
-  const meta = [p.effective ? 'Effective ' + fullDate(p.effective) : '', p.version ? 'Version ' + p.version : '', p.updatedAt ? 'Updated ' + p.updatedAt.slice(0, 10) : ''].filter(Boolean).join(' · ');
-  $('dlg').dataset.id = ''; $('dlg').setAttribute('aria-label', 'Policy');
-  $('dlg').innerHTML = `<div class="dh"><h2>${esc(p.title)}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
-  <div class="db pread"><div class="ptag"><span class="mti">${pIcon(p.category)}</span>${esc(p.category)}${p.status === 'Draft' ? '<span class="htag est">Draft</span>' : ''}</div>
-  ${p.summary ? `<div class="psum">${esc(p.summary)}</div>` : ''}${pBody(p.body)}${meta ? `<p class="pmeta">${esc(meta)}</p>` : ''}</div>
-  ${pAdmin() ? `<div class="df"><button type="button" data-pedit="${esc(p.id)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}Edit</button></div>` : ''}`;
-  $('close').onclick = () => $('dlg').close();
-  if (!$('dlg').open) $('dlg').showModal();
-  $('dlg').tabIndex = -1; $('dlg').style.outline = 'none';
-}
-const P_BLANK = () => ({ id: '', category: P.cat || '', title: '', summary: '', body: '', status: 'Draft', effective: '', version: '1.0' });
+const P_BLANK = () => ({ id: '', category: '', title: '', summary: '', body: '', status: 'Published', effective: '', version: '1.0' });
 function openPolicyEditor(p) {
   const isNew = !p.id, cats = [...new Set([...Object.keys(P_ICON), ...pCats().map(c => c.name)])];
   const tool = (k, t, label) => `<button type="button" data-ptool="${k}" title="${t}" aria-label="${t}">${label}</button>`;
@@ -820,8 +824,8 @@ function openPolicyEditor(p) {
   <div class="db pform"><input type="hidden" id="pf-id" value="${esc(p.id)}">
     <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120" placeholder="e.g. Annual leave"></div>
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
-    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One or two lines shown in the list">${esc(p.summary)}</textarea></div>
-    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div><small class="small">Start a line with ## for a heading, • for a bullet or 1. for a numbered step.</small></div>
+    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One line shown under the title">${esc(p.summary)}</textarea></div>
+    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<i class="sep"></i>${tool('call', 'Highlighted note', icon(P_INFO))}${tool('stat', 'Number tile: 24 | what it means', '24')}${tool('flow', 'Step in a flow', '→')}<span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div><small class="small">## heading · • bullet · 1. step · &gt; note · :: 24 | label (number tile) · -&gt; step (flow) · @week · @bar Casual:12, Sick:12</small></div>
     <div class="two"><div class="fld"><label for="pf-eff">Effective from</label><input type="date" id="pf-eff" value="${esc(p.effective)}"></div><div class="fld"><label for="pf-ver">Version</label><input id="pf-ver" value="${esc(p.version)}" maxlength="10"></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x === 'Draft' ? 'Draft (only admins can see it)' : 'Published (everyone can read it)')}</select></div>
   </div>
@@ -846,9 +850,11 @@ function pTool(k) {
   if (k === 'b') wrap('**'); else if (k === 'i') wrap('*'); else if (k === 'u') wrap('++');
   else { // line tools: work on every line touched by the selection
     const from = v.lastIndexOf('\n', a - 1) + 1, e = v.indexOf('\n', b), to = e < 0 ? v.length : e;
-    const lines = v.slice(from, to).split('\n').map(l => l.replace(/^(##\s+|[•\-]\s+|\d+\.\s+)/, ''));
-    const pre = k === 'h' ? i => '## ' : k === 'ul' ? i => '• ' : i => (i + 1) + '. ';
-    const same = v.slice(from, to).split('\n').every(l => (k === 'h' ? /^##\s/ : k === 'ul' ? /^[•\-]\s/ : /^\d+\.\s/).test(l));
+    const strip = /^(##\s+|[•\-]\s+|\d+\.\s+|>\s*|::\s*|->\s*)/;
+    const test = { h: /^##\s/, ul: /^[•\-]\s/, ol: /^\d+\.\s/, call: /^>\s/, stat: /^::\s/, flow: /^->\s/ }[k];
+    const lines = v.slice(from, to).split('\n').map(l => l.replace(strip, ''));
+    const pre = { h: () => '## ', ul: () => '• ', ol: i => (i + 1) + '. ', call: () => '> ', stat: () => ':: ', flow: () => '-> ' }[k];
+    const same = v.slice(from, to).split('\n').every(l => test.test(l));
     ta.setRangeText(lines.map((l, i) => (same ? '' : pre(i)) + l).join('\n'), from, to, 'end');
   }
   ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -870,17 +876,16 @@ function pMove(id, dir) {
 }
 document.addEventListener('input', e => {
   if (!S || e.target.id !== 'pq') return;
-  P.q = e.target.value; $('presults').innerHTML = pResults();
+  P.q = e.target.value; $('presults').innerHTML = pSections();
 });
 document.addEventListener('click', e => {
   if (!S) return;
-  const b = e.target.closest('[data-popen],[data-pedit],[data-pnew],[data-pcat],[data-pup],[data-pdown],[data-ptool],[data-pdel]');
+  const b = e.target.closest('[data-pedit],[data-pnew],[data-pjump],[data-pup],[data-pdown],[data-ptool],[data-pdel]');
   if (!b) return;
   const d = b.dataset, find = id => (P.list || []).find(x => x.id === id);
   if ('pnew' in d) return openPolicyEditor(P_BLANK());
-  if (d.popen) { const p = find(d.popen); return p && openPolicy(p); }
   if (d.pedit) { const p = find(d.pedit); return p && openPolicyEditor(p); }
-  if ('pcat' in d) { P.cat = P.cat === d.pcat ? '' : d.pcat; return render(); }
+  if (d.pjump) { P.q = ''; const q = $('pq'); if (q && q.value) { q.value = ''; $('presults').innerHTML = pSections(); } return $('ps-' + d.pjump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   if (d.pup) return pMove(d.pup, -1);
   if (d.pdown) return pMove(d.pdown, 1);
   if (d.ptool) return pTool(d.ptool);
@@ -1823,7 +1828,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.page) { if (b.dataset.page === 'notes') N.tab = 'activity'; page = b.dataset.page; render(); }
   else if ('back' in b.dataset) { if (history.state?.app) history.back(); else { page = 'mine'; render(); } }
-  else if (b.dataset.go) { page = b.dataset.go; if (page === 'policies') { P.q = ''; P.cat = ''; loadPolicies(); } render(); }
+  else if (b.dataset.go) { page = b.dataset.go; if (page === 'policies') { P.q = ''; loadPolicies(); } render(); }
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
