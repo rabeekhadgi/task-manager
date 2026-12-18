@@ -490,13 +490,12 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .plede{margin:4px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .pact{display:flex;gap:4px;flex:none}
 .pact .icon{display:grid;place-items:center;width:30px;height:30px;padding:0}.pact .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
-.pact .icon:disabled{opacity:.3;pointer-events:none}.pact [data-pedit]:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+.pact [data-pedit]:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
 .pbody{margin-top:14px}
-.pcard>footer{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-size:11.5px}
 .pread,.pbody{font-size:14px;line-height:1.65}
 .pbody p,.pread p{margin:0 0 10px}.pbody ul,.pbody ol,.pread ul,.pread ol{margin:0 0 12px;padding-left:22px}.pbody li+li,.pread li+li{margin-top:4px}
 .pbody>:last-child,.pread>:last-child{margin-bottom:0}
-.ph{margin:20px 0 8px;font-family:Sora,inherit;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--brand)}
+.ph{margin:20px 0 8px;font-family:Sora,inherit;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--brand)}
 .pbody>.ph:first-child,.pread>.ph:first-child{margin-top:0}
 .pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
 .pstat{display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:var(--tint);border-radius:8px 18px 18px 8px;border:1px solid color-mix(in srgb,var(--brand) 18%,var(--line))}
@@ -525,6 +524,5 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .pform .edbox #pf-prev{min-height:260px;padding:10px 12px;max-height:50vh;overflow:auto}
 .pform .edbox .edtools{border-top:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ptools .pgrow{margin-left:auto}.ptools .ptxt{width:auto;padding:0 10px;font-size:12px}.ptools button{font-weight:600}
-.pform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pform .two .fld{min-width:0}
 .df .grow{flex:1}.df .pdel{color:var(--brand)}.df .pdel:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(max-width:760px){.pcard{padding:16px 14px 14px}.pweek{gap:4px}.pweek>div{padding:8px 2px}.psec{margin-bottom:26px}.pbar{flex-direction:column}.pbar>div,.pbar>div:first-child,.pbar>div:last-child{border-radius:8px}.pbar{gap:6px}.pbar>div{flex:none!important}}
