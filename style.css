@@ -415,3 +415,11 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .pmenu .tg{display:flex;box-sizing:border-box;width:100%;margin:2px 0 4px}.pmenu .tg button{flex:1;justify-content:center;padding:5px 0}
 .pmenu .pdiv{display:block;height:1px;margin:4px 0;background:var(--line)}
 .pmenu .opt.out{color:var(--brand)}
+
+/* PC profile row */
+#meav{display:flex;width:100%;gap:10px;align-items:center;padding:8px;border-radius:var(--bend);text-align:left;font-weight:400}
+#meav:hover{background:var(--tint)}
+#meav .mn{display:grid;flex:1;min-width:0}#meav .mn b{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meav .mn small{font-size:12px;color:var(--mute);line-height:1.25}
+#meav>svg{flex:none;width:15px;height:15px;color:var(--mute);transform:rotate(180deg)}
+@media(max-width:760px){#meav{display:grid;width:auto;padding:0;border-radius:50%}#meav:hover{background:none}#meav .mn,#meav>svg{display:none}}
