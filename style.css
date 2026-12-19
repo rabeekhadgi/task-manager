@@ -12,7 +12,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .main{display:inline-flex;gap:6px;align-items:center;justify-content:center;background:var(--fold);border:0;color:#fff;border-radius:var(--d);padding:6px 13px 6px 10px}
 .main:hover{box-shadow:0 6px 18px -6px #b8250780;transform:translateY(-1px)}
 .rail{position:fixed;inset:0 auto 0 0;width:224px;display:flex;flex-direction:column;gap:28px;padding:20px 14px;background:var(--card);border-right:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:6px}.brand img{width:56px;height:56px}.brand b{font:700 18px Sora,sans-serif}.brand small{display:block;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:6px}.brand img{width:56px;height:56px}.brand b{font:700 18px Sora,sans-serif}.brand small{display:block;color:var(--mute);font-size:.89em}
 .rail nav{position:relative;display:grid;grid-auto-rows:44px;gap:4px}
 .rail nav button{position:relative;display:flex;gap:11px;align-items:center;border:0;background:none;color:var(--mute);text-align:left}
 .rail nav button:hover{color:var(--ink)}.rail nav button.on{color:var(--text)}
