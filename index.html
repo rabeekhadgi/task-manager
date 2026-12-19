@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -769,7 +769,7 @@ function pBody(text) {
   String(text || '').split('\n').forEach(raw => {
     const l = raw.trim(); let m;
     if (!l) return shut();
-    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="ph">${inl(m[1])}</h4>`; }
+    if ((m = l.match(/^##\s+(.*)$/))) { shut(); out += `<h4 class="pheading">${inl(m[1])}</h4>`; }
     else if ((m = l.match(/^::\s*(.*)$/))) { const [a, ...b] = m[1].split('|'); stat(`<div class="pstat"><b>${inl(a.trim())}</b>${b.length ? `<span>${inl(b.join('|').trim())}</span>` : ''}</div>`); }
     else if ((m = l.match(/^->\s*(.*)$/))) { if (open !== 'flowol') { shut(); out += '<ol class="pflow">'; open = 'flowol'; } out += `<li>${inl(m[1])}</li>`; }
     else if ((m = l.match(/^>\s*(.*)$/))) { shut(); out += `<div class="pcall">${icon(P_INFO)}<p>${inl(m[1])}</p></div>`; }
