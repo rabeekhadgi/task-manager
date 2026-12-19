@@ -15,6 +15,7 @@
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="clients.css?v=1"><!-- [CLIENT-DIR] Client Directory styles -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -95,11 +96,12 @@ html.sliding main{overflow-x:clip}
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p><ul id="askl" class="askl" hidden></ul></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
+<script defer src="clients.js?v=1"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 // each page has its own address
-function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies' }[location.hash] || 'mine'; }
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies', '#clients': 'clients' /* [CLIENT-DIR] */ }[location.hash] || 'mine'; }
 function syncHash() {
   const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
@@ -415,9 +417,7 @@ function settings() {
     + picker()
     + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div><div class="clist">'
       + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
-      + '</div></section>' : '')
-    + (admin ? '<section class="panel"><h3>Clients</h3><div class="bar crow"><div class="cf"><input id="cnew" placeholder="New client name" aria-label="New client name" autocomplete="off"><small class="uhint"></small></div><button class="main" data-cop="add">Add client</button></div><div class="clist">'
-      + S.clients.map(c => `<div class="bar crow" data-old="${esc(c)}"><span>${esc(c)}</span><button class="icon" data-cop="edit" title="Rename" aria-label="Rename ${esc(c)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-cop="remove" title="Remove" aria-label="Remove ${esc(c)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button></div>`).join('') + '</div></section>' : '');
+      + '</div></section>' : '');  // [CLIENT-DIR] old Clients panel removed, clients are managed in the Client Directory page
 }
 
 // ---------- Holidays ----------
@@ -689,7 +689,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = [...pages(), 'settings', 'help', 'holidays', 'policies'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'help', 'holidays', 'policies', 'clients'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
@@ -892,7 +892,7 @@ const moreTiles = () => {
       ['Holidays', 'Holiday calendar', 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4', 'policies'],
-      ['Client Directory', 'Details, links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2']]],
+      ['Client Directory', 'Details, links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2', 'clients']]],
     ['Help', [
       ['Shortcuts', 'Keyboard shortcuts', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10']]]
   ];
@@ -925,6 +925,7 @@ function draw() {
   else if (page === 'help') $('view').innerHTML = heading('Help', false);
   else if (page === 'holidays') $('view').innerHTML = holidaysPage();
   else if (page === 'policies') $('view').innerHTML = policiesPage();
+  else if (page === 'clients') $('view').innerHTML = clientsPage(); // [CLIENT-DIR]
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -933,7 +934,7 @@ function draw() {
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
-  if (page === 'settings' || page === 'help' || page === 'holidays' || page === 'policies') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
+  if (page === 'settings' || page === 'help' || page === 'holidays' || page === 'policies' || page === 'clients') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
@@ -962,40 +963,7 @@ function saveMember(m) {
   change('member', m);
 }
 
-const clientTaken = (v, old) => S.clients.some(c => c !== old && c.trim().toLowerCase() === v.toLowerCase());
-function clientHint(input, old) {
-  const v = input.value.trim().replace(/\s+/g, ' '), hint = input.nextElementSibling, bad = !!v && clientTaken(v, old);
-  hint.textContent = !v || v === old ? '' : bad ? 'Already added' : 'Available';
-  hint.className = 'uhint ' + (bad ? 'bad' : 'ok'); input.setAttribute('aria-invalid', bad);
-}
-function saveClient(op, old, to) {
-  to = to.trim().replace(/\s+/g, ' ');
-  if (op !== 'remove') {
-    if (!to || to === old) return render();
-    if (clientTaken(to, old)) { toast('That client already exists.'); return render(); }
-  }
-  if (op === 'add') S.clients.push(to);
-  else if (op === 'remove') S.clients = S.clients.filter(c => c !== old);
-  else { S.clients = S.clients.map(c => c === old ? to : c); S.tasks.forEach(t => { if (t.client === old) t.client = to; }); }
-  change('client', { op, name: old, to });
-}
-document.addEventListener('input', e => { if (S && e.target.id === 'cnew') { e.target.classList.toggle('tedit', !!e.target.value); clientHint(e.target, ''); } });
-document.addEventListener('keydown', e => { if (S && e.target.id === 'cnew' && e.key === 'Enter') saveClient('add', '', e.target.value); });
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-cop]'); if (!b || !S) return;
-  const row = b.closest('.crow'), old = row.dataset.old || '', op = b.dataset.cop;
-  if (op === 'add') return saveClient('add', '', $('cnew').value);
-  if (op === 'remove') return ask('Remove this client?', 'Existing tasks keep the name ' + old + '.', 'Remove').then(ok => { if (ok) saveClient('remove', old, ''); });
-  const box = document.createElement('div'); box.className = 'cf';
-  box.innerHTML = `<input class="tedit" value="${esc(old)}" aria-label="Client name"><small class="uhint"></small>`;
-  row.querySelector('span').replaceWith(box); b.hidden = true;
-  const input = box.firstChild; let done = false;
-  const end = save => { if (done) return; done = true; input.classList.remove('tedit'); save ? saveClient('rename', old, input.value) : render(); };
-  input.oninput = () => clientHint(input, old);
-  input.onkeydown = ev => { if (ev.key === 'Enter') end(true); else if (ev.key === 'Escape') end(false); };
-  input.onblur = () => end(true);
-  input.focus(); input.select();
-});
+// [CLIENT-DIR] Old Settings "Clients" code removed. Clients are now managed in the Client Directory (clients.js).
 
 // ---------- Custom dropdowns: every <select> gets a themed menu ----------
 function closePops(except) {
