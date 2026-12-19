@@ -487,7 +487,7 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .pcard{margin-bottom:12px;padding:18px 20px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px 26px 26px 12px;box-shadow:0 1px 2px #0000000d}
 .pcard.draft{border-style:dashed}
 .pcard>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.pcard h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-family:Sora,inherit;font-size:17px;line-height:1.3}
+.pcard h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0;font-family:Sora,inherit;font-size:17px;line-height:1.3;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}.pcard h4 .htag{text-transform:none;letter-spacing:0}
 .plede{margin:4px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .pact{display:flex;gap:4px;flex:none}
 .pact .icon{display:grid;place-items:center;width:30px;height:30px;padding:0}.pact .icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -496,7 +496,7 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .pread,.pbody{font-size:14px;line-height:1.65}
 .pbody p,.pread p{margin:0 0 10px}.pbody ul,.pbody ol,.pread ul,.pread ol{margin:0 0 12px;padding-left:22px}.pbody li+li,.pread li+li{margin-top:4px}
 .pbody>:last-child,.pread>:last-child{margin-bottom:0}
-.pheading{margin:20px 0 8px;font-family:Sora,inherit;font-size:9.2px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.pheading{margin:20px 0 8px;font-family:Sora,inherit;font-size:17px;line-height:1.3;color:var(--ink)}
 .pbody>.pheading:first-child,.pread>.pheading:first-child{margin-top:0}
 .pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
 .pstat{display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:var(--ntint);border-radius:8px 18px 18px 8px;border:1px solid var(--line)}
