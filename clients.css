@@ -1,0 +1,124 @@
+/* =====================================================================
+   CLIENT DIRECTORY MODULE  (styles)  ·  module version 1
+   Loaded by index.html right after style.css. Every class here starts
+   with "cd" so nothing can clash. It only uses the app's own tokens
+   (--card --line --ink --mute --brand --text --tint --bend --d --h --ease)
+   and re-uses existing classes (.head .bar .fbar .seg .fld .hnext .hline
+   .htag .mgrp .ft .df .dh .db), so dark mode and phones follow the app.
+   ===================================================================== */
+
+/* the page, like Holidays: no global search bar, no bottom bar on phones */
+body[data-view=clients] .top{display:none}
+@media(max-width:760px){body:not(.out)[data-view=clients] .rail{display:none}body:not(.out)[data-view=clients] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
+
+/* list */
+.cdlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+@media(max-width:760px){.cdlist{grid-template-columns:minmax(0,1fr)}}
+.cdempty{grid-column:1/-1}
+.cdhl{cursor:pointer}
+.cdq{position:relative;display:block;flex:0 0 230px}
+.cdq svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mute);pointer-events:none}
+.cdq input{width:100%;padding-left:32px}
+@media(max-width:760px){.cdq{flex-basis:200px}}
+
+/* client card */
+.cdc{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.cdc:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
+.cdc.past{opacity:.6}
+.cdav{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:var(--bend);background:var(--tint);color:var(--text);font:700 14px/1 Sora,sans-serif;letter-spacing:.02em}
+.cdav.sm{width:34px;height:34px;font-size:12px}
+.cdav.lg{width:56px;height:56px;font-size:18px}
+.cdm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cdm .hline>b{font-size:15px}
+.cdm>small,.cdtopb>small,.cdpb>small,.cddl>small{color:var(--mute);font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.cdct{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:13px}
+.cdct svg{width:14px;height:14px}
+.cdct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdqa{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.cdqa:empty{display:none}
+.cdside{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.cdtk{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:600;color:var(--mute)}
+.cdtk svg{width:14px;height:14px}
+.cdtk.cdlate{color:var(--text)}
+.cdt.ret{background:color-mix(in srgb,#5968b0 16%,transparent);color:#5968b0}
+.cdt.prj{background:color-mix(in srgb,#2b805a 16%,transparent);color:#2b805a}
+:root[data-theme=dark] .cdt.ret{color:#8d9be0}
+:root[data-theme=dark] .cdt.prj{color:#5fbf93}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .cdt.ret{color:#8d9be0}:root:not([data-theme]) .cdt.prj{color:#5fbf93}}
+
+/* small icon buttons: call, email, copy, edit, remove */
+.cdb{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);text-decoration:none;cursor:pointer}
+.cdb svg{width:15px;height:15px}
+.cdb:hover{color:var(--text);background:var(--tint);border-color:var(--brand)}
+
+/* detail view */
+.cdtop{display:flex;gap:14px;align-items:center}
+.cdtopb{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cdkvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 0}
+.cdkv{display:grid;gap:1px;min-width:0}
+.cdkv span{color:var(--mute);font-size:12px}
+.cdkv b{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.cdview>.mgrp:first-child{margin-top:0}
+.cdp{display:flex;gap:12px;padding:12px 14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
+.cdpb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cdrw{display:flex;align-items:center;gap:8px;font-size:13.5px;min-width:0}
+.cdrw>svg{width:15px;height:15px;color:var(--mute)}
+.cdrw a{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--ink);text-decoration:none}
+.cdrw a:hover{color:var(--text);text-decoration:underline}
+.cdlinks,.cddls{display:grid;gap:8px}
+.cdlk{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.cdlk small{flex:1;min-width:0;color:var(--mute);font-weight:400;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.cdlk svg{width:15px;height:15px;color:var(--mute)}
+.cdlk:hover{border-color:var(--brand);background:var(--tint)}
+.cddl{display:grid;gap:4px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend)}
+.cdtasks{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);font-size:14px}
+.cdtasks em{font-style:normal;color:var(--text);font-weight:600}
+.cdtasks button{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 12px 0 9px;border-radius:var(--d)}
+.cdtasks button svg{width:15px;height:15px}
+.cdsws{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cdsw{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:var(--d);font-weight:400;text-align:left}
+.cdsw i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px #00000026}
+.cdsw span{display:grid;line-height:1.2}
+.cdsw b{font-size:13px;font-weight:600}
+.cdsw small{font-size:11.5px;color:var(--mute)}
+.cdfonts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cdtone{margin-bottom:12px}
+.cdtone span{color:var(--mute);font-size:12px}
+.cdtone p{margin:3px 0 0;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere}
+.cddds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:420px){.cddds,.cdfonts{grid-template-columns:minmax(0,1fr)}}
+.cddd h4{margin:0 0 6px;font:700 13px Sora,sans-serif}
+.cddd ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.cddd li{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.cddd li svg{width:14px;height:14px;margin-top:2px}
+.cddd.yes li svg{color:#2b805a}
+.cddd.no li svg{color:var(--brand)}
+.cdfiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cdlk+.cdfiles,.cdlinks+.cdfiles{margin-top:12px}
+
+/* add / edit form */
+.cdform .fld{margin-bottom:12px}
+.cdg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.cdg2.cdtight{margin-top:14px}
+.cdform .mgrp{margin-top:24px}
+.cdform .mgrp:first-child{margin-top:0}
+.cdopt{text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;margin-left:6px}
+.cdhint{margin:-6px 0 12px}
+.cdlab{display:block;margin:0 0 6px;font-size:12px;color:var(--mute)}
+.cdform textarea{display:block;width:100%;min-height:64px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:vertical}
+.cdr{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+.cdr input:not([type=color]){display:block;width:100%;min-width:0;height:var(--h)}
+.cdlr{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto}
+.cdcr{grid-template-columns:38px 96px minmax(0,1fr) auto}
+.cdcr input[type=color]{width:38px;height:var(--h);padding:2px;cursor:pointer}
+.cddr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding:10px;border:1px solid var(--line);border-radius:var(--bend)}
+.cddr>div{min-width:0}
+.cddr .cdn{grid-column:1/3;grid-row:1}
+.cddr>.cdb{grid-column:3;grid-row:1}
+.cddr .cdfq{grid-column:1;grid-row:2}
+.cddr .cdd{grid-column:2;grid-row:2}
+.cddr .cdnt{grid-column:1/4;grid-row:3}
+.cdadd,.cdfilebar button{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);border-style:dashed;color:var(--text)}
+.cdadd svg,.cdfilebar button svg{width:15px;height:15px}
+.cdadd:hover,.cdfilebar button:hover{background:var(--tint);border-color:var(--brand)}
+.cdfilebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.cdfilebar .small{margin:0}
