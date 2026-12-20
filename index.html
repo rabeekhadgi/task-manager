@@ -16,6 +16,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=42">
 <link rel="stylesheet" href="clients.css?v=1"><!-- [CLIENT-DIR] Client Directory styles -->
+<link rel="stylesheet" href="leave.css?v=1"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -97,11 +98,12 @@ html.sliding main{overflow-x:clip}
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
 <script defer src="clients.js?v=1"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
+<script defer src="leave.js?v=1"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 // each page has its own address
-function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies', '#clients': 'clients' /* [CLIENT-DIR] */ }[location.hash] || 'mine'; }
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies', '#clients': 'clients' /* [CLIENT-DIR] */, '#leave': 'leave' /* [LEAVE] */ }[location.hash] || 'mine'; }
 function syncHash() {
   const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
@@ -640,17 +642,17 @@ function markOne(key) { const read = readSet().add(key); localStorage.setItem(re
 // Your unfinished tasks that are past their due date
 const overdue = () => S.tasks.filter(lateOn);
 // The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
-function badge() { const n = unread() + overdue().length; $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
+function badge() { const n = unread() + overdue().length + (typeof lvUnread === 'function' ? lvUnread() : 0); /* [LEAVE] */ $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
 function notes() {
   const read = readSet(), all = inbox(), n = all.filter(c => isUnread(c, read)).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
   const t0 = today(), mineLate = overdue();
   const view = N.tab === 'overdue' || N.tab === 'requests' ? N.tab : 'activity';
   const pick = (key, label, opts, fn) => `<select data-n="${key}" class="${N[key] ? 'act' : ''}" aria-label="${label}"><option value="">${label}</option>${options(opts, N[key], fn)}</select>`;
-  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock], ['requests', 'Requests', 0, 'M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5']].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
+  const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock], ['requests', 'Requests', typeof lvUnread === 'function' ? lvUnread() : 0 /* [LEAVE] */, 'M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5']].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   if (view === 'requests') {
     return heading('Notifications', false) + tabs
       + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Pending">Pending</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}<span class="ct" data-t="Approved">Approved</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}<span class="ct" data-t="Rejected">Rejected</span></label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
-      + '<p class="empty">No requests yet. Leave requests will show up here.</p>';
+      + (typeof lvNotesHtml === 'function' ? lvNotesHtml() : '<p class="empty">No requests yet. Leave requests will show up here.</p>'); // [LEAVE]
   }
   if (view === 'overdue') {
     const clients = [...new Set(mineLate.map(t => t.client).filter(Boolean))];
@@ -689,7 +691,7 @@ function slide(paint, from) {
   paint();
   view.classList.remove('enter');
   document.documentElement.classList.add('sliding');
-  const list = [...pages(), 'settings', 'help', 'holidays', 'policies', 'clients'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
+  const list = [...pages(), 'settings', 'help', 'holidays', 'policies', 'clients', 'leave'], w = (list.indexOf(page) < list.indexOf(from) ? -1 : 1) * innerWidth;
   const how = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' };
   view.getAnimations().forEach(a => a.cancel());
   view.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], how);
@@ -888,7 +890,7 @@ document.addEventListener('click', e => { if (S && e.target.closest('#pf-save'))
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'History, request', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4'],
+      ['Leave', 'History, request', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4', 'leave'],
       ['Holidays', 'Holiday calendar', 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4', 'policies'],
@@ -926,6 +928,7 @@ function draw() {
   else if (page === 'holidays') $('view').innerHTML = holidaysPage();
   else if (page === 'policies') $('view').innerHTML = policiesPage();
   else if (page === 'clients') $('view').innerHTML = clientsPage(); // [CLIENT-DIR]
+  else if (page === 'leave') $('view').innerHTML = leavePage(); // [LEAVE]
   else {
     const mine = S.tasks.filter(t => (page !== 'mine' || myTask(t)) && (t.status !== 'Done' || t.completedAt.slice(0, 10) >= S.week));
     const done = mine.filter(t => t.status === 'Done').length;
@@ -934,7 +937,7 @@ function draw() {
       + filters() + '<div id="boardbox"></div>';
     paintBoard();
   }
-  if (page === 'settings' || page === 'help' || page === 'holidays' || page === 'policies' || page === 'clients') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
+  if (page === 'settings' || page === 'help' || page === 'holidays' || page === 'policies' || page === 'clients' || page === 'leave') $('view').insertAdjacentHTML('afterbegin', `<div class="backrow"><button type="button" data-back>${icon(PATH.prev)}Back</button></div>`);
   enhance($('view'));
   const row = $('view').querySelector('.frow'); if (row) row.scrollLeft = swiped;
   const cl = $('view').querySelector('.clear:not([hidden])'); if (cl && clearSeen === page) cl.style.animation = 'none'; clearSeen = cl ? page : '';
