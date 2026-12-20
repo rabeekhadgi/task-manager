@@ -27,8 +27,8 @@
    ===================================================================== */
 
 const LVT = {
-  Casual:    { limit: 12, d: PATH.cal, hint: '12 days every fiscal year.' },
-  Sick:      { limit: 12, d: PATH.plus, hint: '12 days every fiscal year.' },
+  Casual:    { limit: 12, d: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', hint: '12 days every fiscal year.' },
+  Sick:      { limit: 12, d: 'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0zM12 9v7', hint: '12 days every fiscal year.' },
   Maternity: { cap: 98, d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z', hint: 'Up to 98 days, 60 of them paid.' },
   Paternity: { cap: 15, d: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5', hint: 'Up to 15 paid days.' },
   Mourning:  { cap: 13, d: 'M12 21V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 13c0-3-2-5-5-5 0 3 2 5 5 5z', hint: 'Up to 13 days.' }
@@ -83,9 +83,9 @@ function lvBalanceCard(t, b) {
   return `<div class="lvc"><small>${esc(lvLabel(t))}</small><b class="lvbig">${left}<span> left</span></b><div class="track"><i style="width:${pct}%"></i></div>`
     + `<small>${u} of ${lim} used${p ? ' · ' + p + ' pending' : ''}${b[t].unpaid ? ` · <em>${b[t].unpaid} unpaid</em>` : ''}</small></div>`;
 }
-function lvOtherCard(t, b) {
+function lvOtherRow(t, b) {
   const x = LVT[t];
-  return `<div class="lvo"><span class="lvti">${icon(x.d)}</span><div><b>${esc(t)}</b><small>${esc(x.hint)}</small>${b[t].used ? `<small class="lvuse">${plural(b[t].used, 'day')} taken this year</small>` : ''}</div></div>`;
+  return `<div class="lvo"><div><b>${esc(t)}</b><small>${esc(x.hint)}</small></div>${b[t].used ? `<span class="lvuse">${plural(b[t].used, 'day')} taken</span>` : ''}</div>`;
 }
 function lvRow(r) {
   const x = LVT[r.type] || { d: PATH.cal };
@@ -102,10 +102,6 @@ function lvQueueCard(r) {
     + (also.length ? `<span class="htag skip">Also off: ${esc(also.slice(0, 2).map(x => name(x.requester).split(' ')[0]).join(', '))}${also.length > 2 ? ' +' + (also.length - 2) : ''}</span>` : '') + `</div></div>`
     + `<div class="lvqa"><button type="button" data-lv-reject="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-approve="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button></div></article>`;
 }
-function lvAway() {
-  const t0 = today(), end = addDays(t0, 6);
-  return lvReqs().filter(r => r.status === 'Approved' && r.from <= end && r.to >= t0).sort((a, b) => a.from.localeCompare(b.from));
-}
 function lvTeamHtml(fy) {
   const rows = S.members.map(m => {
     const b = lvBal(m.email, fy.label), un = Object.keys(LVT).reduce((s, t) => s + b[t].unpaid, 0);
@@ -115,7 +111,7 @@ function lvTeamHtml(fy) {
 }
 function leavePage() {
   const L = lvD();
-  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)} · ${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new>${icon(PATH.plus)}Request leave</button></div>` : ''}</div>`;
+  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)} · ${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new>${icon(PATH.plus)}Request Leave</button></div>` : ''}</div>`;
   if (!L) return title(null) + '<p class="empty">Leave is not ready yet. Deploy the new Code.gs and LeaveModule.gs as a new version.</p>';
   const fy = L.fy;
   if (!fy) return title(null) + `<p class="empty">The leave year is not set up yet.${S.me.role === 'Admin' || L.approver ? ' Add this fiscal year in the LeaveSettings tab of your sheet.' : ' Ask the admin to set it up.'}</p>`;
@@ -123,7 +119,6 @@ function leavePage() {
   const queue = approver ? lvReqs().filter(r => r.status === 'Pending' && r.requester !== me).sort((a, c) => a.requestedAt.localeCompare(c.requestedAt)) : [];
   const unpaid = lvReqs().filter(r => r.requester === me && r.fy === fy.label && r.status === 'Approved' && r.unpaid);
   const unpaidDays = unpaid.reduce((s, r) => s + r.unpaid, 0);
-  const away = approver ? lvAway() : [];
   const yr = LVF.year || fy.label, q = LVF;
   const mine = lvReqs().filter(r => r.requester === me && (yr === 'all' || r.fy === yr) && (!q.type || r.type === q.type) && (!q.status || r.status === q.status));
   const filtering = !!(q.type || q.status || (q.year && q.year !== fy.label));
@@ -136,9 +131,9 @@ function leavePage() {
     + (queue.length ? `<h3 class="mgrp">Waiting for your decision <span class="htag warn">${queue.length}</span></h3><div class="lvqs">${queue.map(lvQueueCard).join('')}</div>` : '')
     + (unpaidDays ? `<div class="hbox lvdeduct">${icon(WARN)}<div><b>${plural(unpaidDays, 'day')} beyond your balance this year.</b> These unpaid days are deducted from your salary: ${esc(unpaid.map(r => lvShortDay(r.from) + (r.unpaid > 1 ? ' (' + r.unpaid + ')' : '')).join(', '))}.</div></div>` : '')
     + `<h3 class="mgrp">Your balance</h3><div class="lvbal">${lvBalanceCard('Casual', b)}${lvBalanceCard('Sick', b)}</div>`
-    + `<h3 class="mgrp">Other leave</h3><div class="lvoth">${['Maternity', 'Paternity', 'Mourning'].map(t => lvOtherCard(t, b)).join('')}</div>`
-    + (approver ? `<h3 class="mgrp">Off this week</h3>${away.length ? '<div class="lvaway">' + away.map(r => `<div class="lvar">${avatar(r.requester)}<div><b>${esc(name(r.requester))}</b><small>${esc(lvLabel(r.type))} · ${esc(lvSpan(r))}</small></div></div>`).join('') + '</div>' : '<p class="empty small">No one is off in the next 7 days.</p>'}` + lvTeamHtml(fy) : '')
-    + `<h3 class="mgrp">Your requests</h3>${bar}<div class="hlist" id="lvlist">${mine.map(lvRow).join('') || `<p class="empty">${filtering ? 'No requests match these filters.' : 'No leave requests yet. Use “Request leave” when you need time off.'}</p>`}</div>`
+    + (approver ? lvTeamHtml(fy) : '')
+    + `<h3 class="mgrp">Your requests</h3>${bar}<div class="hlist" id="lvlist">${mine.map(lvRow).join('') || `<p class="empty">${filtering ? 'No requests match these filters.' : 'No leave requests yet. Use “Request Leave” when you need time off.'}</p>`}</div>`
+    + `<h3 class="mgrp">Other leave</h3><div class="lvoth">${['Maternity', 'Paternity', 'Mourning'].map(t => lvOtherRow(t, b)).join('')}</div>`
     + `<p class="lvrules"><button type="button" data-go="policies">${icon(LV_PATH.out)}Read the leave rules in Policies</button></p>`;
 }
 
@@ -147,6 +142,9 @@ const lvdlg = document.createElement('dialog');
 lvdlg.id = 'lvdlg'; lvdlg.setAttribute('aria-label', 'Leave'); lvdlg.className = 'lvdlg';
 document.body.append(lvdlg);
 addEventListener('hashchange', () => lvdlg.close());
+let lvDown = false; // tapping the dim area outside the dialog closes it, like the task form
+lvdlg.addEventListener('pointerdown', e => { lvDown = e.target === lvdlg; });
+lvdlg.addEventListener('click', e => { if (lvDown && e.target === lvdlg) lvdlg.close(); lvDown = false; });
 const lvX = `<button class="icon" type="button" data-lv-x aria-label="Close" title="Close">${icon(PATH.x)}</button>`;
 
 function lvDetailHtml(r) {
@@ -157,7 +155,7 @@ function lvDetailHtml(r) {
   return `<div class="dh"><h2>${esc(lvLabel(r.type))}</h2>${lvX}</div>
   <div class="db lvview">
     <div class="lvtop">${avatar(r.requester)}<div><b>${esc(mine ? 'You' : name(r.requester))}</b><small>Requested ${esc(fmtAt(r.requestedAt))}</small></div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></div>
-    <div class="lvkvs">${kv('Dates', esc(lvSpan(r)))}${kv('Working days', String(r.days))}${r.unpaid ? kv('Unpaid days', r.unpaid + ' · deducted from salary', 'lvbad') : ''}</div>
+    <div class="lvkvs">${kv('Dates', esc(lvSpan(r)))}${kv('Days of leave', String(r.days))}${r.unpaid ? kv('Unpaid days', r.unpaid + ' · deducted from salary', 'lvbad') : ''}</div>
     ${kv('Reason', esc(r.reason), 'lvwide')}
     ${decide && b && LVT[r.type].limit ? kv(esc(name(r.requester)) + '’s ' + r.type.toLowerCase() + ' leave', `${lvLeft(b, r.type)} left of ${LVT[r.type].limit} this year`, 'lvwide') : ''}
     ${also.length ? kv('Also off at the same time', also.map(x => esc(name(x.requester)) + ', ' + esc(lvSpan(x))).join('<br>'), 'lvwide') : ''}
@@ -174,16 +172,19 @@ function lvShow(id) {
   lvdlg.dataset.mode = 'view'; lvdlg.dataset.id = id;
   lvdlg.innerHTML = lvDetailHtml(r);
   if (!lvdlg.open) lvdlg.showModal();
+  lvdlg.tabIndex = -1; lvdlg.style.outline = 'none'; lvdlg.focus(); // open with nothing highlighted
 }
 
 // ---------- the request form ----------
+const LV_RARE = ['Maternity', 'Paternity', 'Mourning'];
 function lvFormHtml() {
-  const types = Object.keys(LVT).map(t => `<button type="button" data-lv-type="${t}" class="${LF.type === t ? 'on' : ''}" aria-pressed="${LF.type === t}">${icon(LVT[t].d)}${t}</button>`).join('');
-  return `<div class="dh"><h2>Request leave</h2>${lvX}</div>
+  const main = ['Casual', 'Sick'].map(t => `<button type="button" data-lv-type="${t}" class="${LF.type === t ? 'on' : ''}" aria-pressed="${LF.type === t}">${icon(LVT[t].d)}${t}</button>`).join('');
+  const more = `<button type="button" class="lvmore" data-lv-more aria-haspopup="listbox"><span>Other</span>${icon(PATH.chev)}</button>`;
+  return `<div class="dh"><h2>Request Leave</h2>${lvX}</div>
   <div class="db lvform">
-    <div class="fld"><label>Type of leave</label><div class="seg lvseg" id="lv-types" role="group" aria-label="Type of leave">${types}</div><p class="small lvhint" id="lv-thint"></p></div>
-    <div class="fld"><label>Dates</label><div class="sel lvrange" data-x="1"><button type="button" class="selbtn" id="lv-dbtn" aria-label="Choose leave dates">${icon(PATH.cal)}<span class="ph">Select a day or a range</span></button><div class="datepop" popover="manual" hidden></div></div>
-      <p class="small lvhint">Tap a day, then tap the same day again for one day. Or tap a start day and then an end day.</p></div>
+    <div class="fld"><label>Type of leave</label><div class="seg lvseg" id="lv-types" role="group" aria-label="Type of leave">${main}${more}</div><p class="small lvhint" id="lv-thint"></p>
+      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><b>${t}</b><small>${esc(LVT[t].hint)}</small></button>`).join('')}</div></div>
+    <div class="fld"><label>Dates</label><div class="sel lvrange" data-x="1"><button type="button" class="selbtn" id="lv-dbtn" aria-label="Choose leave dates">${icon(PATH.cal)}<span class="ph">Select a day or a range</span></button><div class="datepop" popover="manual" hidden></div></div></div>
     <div id="lv-sum"></div>
     <div class="fld"><label for="lv-reason">Reason</label><textarea id="lv-reason" rows="3" maxlength="300" placeholder="A short reason"></textarea></div>
   </div>
@@ -200,7 +201,7 @@ function lvOpenForm() {
 function lvTypeHint() {
   const el = lvdlg.querySelector('#lv-thint'); if (!el) return;
   const t = LF.type, fy = lvD() && lvD().fy;
-  if (!t) { el.textContent = 'Choose the kind of leave you need.'; return; }
+  if (!t) { el.textContent = ''; return; }
   if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = `${LVT[t].hint} You have ${lvLeft(b, t)} left.`; } else el.textContent = LVT[t].hint;
 }
 const lvShortWd = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -239,9 +240,8 @@ function lvSummary() {
   if (!c.ready && !c.error) { box.innerHTML = `<div class="hbox lvsum"><small>Pick a type and dates to see how many days will be counted.</small></div>`; return; }
   let h = '';
   if (c.ready && c.days && !c.error) {
-    h += line('Working days', String(c.days));
-    if (c.notes.length) h += `<small class="lvskip">${esc(c.notes.join(' · '))}</small>`;
-    if (LVT[t].limit) h += line(esc(lvLabel(t)) + ' after this', c.after + ' left') + line('Unpaid days', c.unpaid ? c.unpaid + ' · deducted from salary' : 'None', c.unpaid ? 'lvbad' : 'lvgood');
+    h += `<div class="lvhd"><b class="lvn">${c.days}</b><div><span>${c.days === 1 ? 'day' : 'days'} of ${esc(t.toLowerCase())} leave</span>${c.notes.length ? `<small>${esc(c.notes.join(' · '))}</small>` : ''}</div></div>`;
+    if (LVT[t].limit) h += line('Left after this', plural(c.after, 'day')) + line('Unpaid', c.unpaid ? plural(c.unpaid, 'day') : 'None', c.unpaid ? 'lvbad' : 'lvgood') + (c.unpaid ? '<small class="lvcap">Unpaid days are deducted from your salary.</small>' : '');
   } else if (c.notes.length) h += `<small class="lvskip">${esc(c.notes.join(' · '))}</small>`;
   box.innerHTML = (h ? `<div class="hbox lvsum">${h}</div>` : '') + (c.error ? `<div class="hbox lvwarn lverr">${icon(WARN)}<span>${esc(c.error)}</span></div>` : '')
     + c.warns.map(w => `<div class="hbox lvwarn">${icon(LV_PATH.info)}<span>${esc(w)}</span></div>`).join('');
@@ -249,18 +249,25 @@ function lvSummary() {
 function lvSetType(t) {
   LF.type = t;
   lvdlg.querySelectorAll('[data-lv-type]').forEach(b => { const on = b.dataset.lvType === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const more = lvdlg.querySelector('[data-lv-more]'), pop = lvdlg.querySelector('#lvpop');
+  if (more) { more.classList.toggle('on', LV_RARE.includes(t)); more.querySelector('span').textContent = LV_RARE.includes(t) ? t : 'Other'; }
+  if (pop) pop.hidden = true;
   lvTypeHint(); lvSummary();
 }
+function lvMoreOpen(btn) {
+  const pop = lvdlg.querySelector('#lvpop'); if (!pop) return;
+  if (!pop.hidden) { pop.hidden = true; return; }
+  closePops();
+  pop.hidden = false;
+  if (pop.showPopover && !pop.matches(':popover-open')) pop.showPopover();
+  floatPop(btn, pop);
+}
 
-// One button: pick a shortcut, or tap a start day and then an end day (the same way the Archive date filter works)
+// One button: tap a start day and then an end day (the same way the Archive date filter works)
 function lvRangePicker(box) {
   const btn = box.querySelector('.selbtn'), pop = box.querySelector('.datepop');
   let start = '', pressed = false;
   const bounds = () => { const fy = (lvD() || {}).fy, floor = addDays(today(), -7); return { min: fy && fy.start > floor ? fy.start : floor, max: fy ? fy.end : '' }; };
-  const quick = () => {
-    const t0 = today(), dow = new Date(t0 + 'T00:00Z').getUTCDay(), sun = addDays(t0, 7 - dow), { max } = bounds();
-    return [['Today', t0, t0], ['Tomorrow', addDays(t0, 1), addDays(t0, 1)], ['Next week', sun, addDays(sun, 5)]].filter(q => !max || q[2] <= max);
-  };
   const decorate = () => { // Saturdays and holidays look different, so people see what is not counted
     const hol = lvHolSet();
     pop.querySelectorAll('[data-d]').forEach(b => { const why = lvOffWhy(b.dataset.d, hol); b.classList.toggle('lvoff', !!why); if (why) b.title = why + ' · not counted'; else b.removeAttribute('title'); });
@@ -270,14 +277,14 @@ function lvRangePicker(box) {
   const preview = end => {
     const lo = end < start ? end : start, hi = end < start ? start : end;
     pop.querySelectorAll('[data-d]').forEach(b => { const d = b.dataset.d; b.classList.toggle('on', d === lo || d === hi); b.classList.toggle('mid', d > lo && d < hi); });
-    pop.querySelector('.rh').textContent = 'Now pick the end day, or tap the same day again';
+    pop.querySelector('.rh').textContent = '';
   };
   pop.onpointermove = e => { const d = start && dayAt(e); if (d) preview(d); };
   pop.onpointerdown = e => { const d = !start && dayAt(e); if (!d) return; start = d; pressed = true; preview(d); };
   pop.onpointerup = e => { const d = dayAt(e), first = pressed; pressed = false; if (start && d && (!first || d !== start)) apply(d < start ? d : start, d < start ? start : d); };
   pop.onpointercancel = () => { pressed = false; };
   const paint = () => {
-    pop.innerHTML = `<div class="rq">${quick().map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}</div><div class="cal"></div><small class="rh">${start ? 'Now pick the end day, or tap the same day again' : 'Pick the start day'}</small><small class="rh lvkey"><i></i>Not counted: Saturdays and holidays</small>`;
+    pop.innerHTML = `<div class="cal"></div><small class="rh">${start ? '' : 'Pick the start day'}</small>`;
     const { min, max } = bounds(), from = start || LF.from, to = start || LF.to;
     calendar(pop.querySelector('.cal'), to || from, min, max, d => {
       if (!start) { start = d; paint(); return; }
@@ -297,7 +304,6 @@ function lvRangePicker(box) {
   };
   pop.onclick = e => {
     e.stopPropagation(); e.preventDefault();
-    const q = e.target.closest('[data-q]'); if (q) { const [, a, b] = quick()[q.dataset.q]; apply(a, b); }
   };
   box.onkeydown = e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopPropagation(); pop.hidden = true; } };
 }
@@ -401,8 +407,10 @@ document.addEventListener('change', e => {
   LVF[s.dataset.lvf] = s.value; render();
 });
 lvdlg.addEventListener('click', e => {
+  if (e.target.closest('.lvpop')) e.stopPropagation(); // clicks inside the list must not close it
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
+  if ('lvMore' in d) { e.stopPropagation(); return lvMoreOpen(b); }
   if ('lvX' in d) return lvdlg.close();
   if (d.lvType) return lvSetType(d.lvType);
   if ('lvSend' in d) return lvSend();
