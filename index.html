@@ -15,8 +15,8 @@
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=42">
-<link rel="stylesheet" href="clients.css?v=3"><!-- [CLIENT-DIR] Client Directory styles -->
-<link rel="stylesheet" href="leave.css?v=1"><!-- [LEAVE] -->
+<link rel="stylesheet" href="clients.css?v=4"><!-- [CLIENT-DIR] Client Directory styles -->
+<link rel="stylesheet" href="leave.css?v=2"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -97,8 +97,8 @@ html.sliding main{overflow-x:clip}
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p><ul id="askl" class="askl" hidden></ul></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
-<script defer src="clients.js?v=3"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=1"></script><!-- [LEAVE] -->
+<script defer src="clients.js?v=4"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
+<script defer src="leave.js?v=2"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -1545,6 +1545,10 @@ let downOutside = false;
 $('dlg').addEventListener('pointerdown', e => { downOutside = e.target === $('dlg'); });
 $('dlg').addEventListener('click', e => { if (downOutside && e.target === $('dlg')) $('dlg').close(); downOutside = false; });
 $('dlg').addEventListener('cancel', e => { if (document.querySelector('.selpop:not([hidden])')) { e.preventDefault(); closePops(); } });
+// the holiday form (add, edit, from a list, preview) closes the same way
+let hDown = false;
+$('hdlg').addEventListener('pointerdown', e => { hDown = e.target === $('hdlg'); });
+$('hdlg').addEventListener('click', e => { if (hDown && e.target === $('hdlg')) $('hdlg').close(); hDown = false; });
 
 // Simple description editor: checklist, bullets, numbers, bold and links.
 // Saved as plain text: "☐ ", "☑ ", "• ", "1. ", **bold**, *italic* and ++underline++
