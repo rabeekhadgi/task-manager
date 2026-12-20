@@ -14,6 +14,9 @@ body[data-view=clients] .top{display:none}
 /* list: one client per row */
 .cdlist{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .cdempty{grid-column:1/-1}
+/* the filters keep their size, and the page keeps its width, so nothing shifts when a filter changes */
+html:has(body[data-view=clients]){scrollbar-gutter:stable}
+@media(min-width:761px){body[data-view=clients] .fbar .sel{flex:none;width:150px}}
 
 /* client card */
 .cdc{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;cursor:pointer;transition:box-shadow .2s,border-color .2s}
@@ -31,8 +34,8 @@ body[data-view=clients] .top{display:none}
 .cdside{display:flex;gap:10px;align-items:center;flex:none;margin-left:auto}
 @media(max-width:760px){
   .cdc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start}
-  .cdm{grid-column:1;grid-row:1}
-  .cdside{grid-column:2;grid-row:1;margin:0}
+  .cdm{grid-column:1;grid-row:1;align-self:center}
+  .cdside{grid-column:2;grid-row:1;margin:0;align-self:center}
   .cdqa,.cdlks{grid-column:1/3}
 }
 .cdt.ret{background:color-mix(in srgb,#5968b0 16%,transparent);color:#5968b0}
@@ -82,12 +85,16 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdpl{display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);padding:0;color:var(--text)}
 .cdpl svg{width:16px;height:16px}
 .cdpl:hover{border-color:var(--brand);background:var(--tint)}
-/* a contact: a plain group of labelled fields, numbered */
-#cd-contacts{counter-reset:ct}
-.cdctr{counter-increment:ct;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.cdctr:last-child{border-bottom:0}
-.cdctt{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cdsub::before{content:"Contact " counter(ct);font-size:13px;font-weight:600}
+/* a contact: labelled fields; more contacts are separated by a line */
+.cdtop{margin-bottom:-14px}
+.cdctr .fld{margin-bottom:10px}
+#cd-contacts{margin-bottom:-2px}
+.cdctr+.cdctr{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.cdctt{display:flex;justify-content:flex-end;margin-bottom:8px}
+.cdctr:first-child .cdctt{display:none}
+.cdrmt{display:inline-flex;gap:5px;align-items:center;height:26px;padding:0 10px 0 8px;border-color:transparent;background:none;color:var(--mute);font-size:12.5px;font-weight:400}
+.cdrmt svg{width:13px;height:13px}
+.cdrmt:hover{color:var(--text);background:var(--tint)}
 .cdadd{display:inline-flex;gap:6px;align-items:center;height:var(--h);padding:0 13px 0 9px;border-radius:var(--d);border-style:dashed;color:var(--text)}
 .cdadd svg{width:15px;height:15px}
 .cdadd:hover{background:var(--tint);border-color:var(--brand)}
