@@ -22,17 +22,18 @@ body[data-view=leave] .top{display:none}
 
 /* balance cards */
 .lvbal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lvc,.lvo,.lvq,.lvteam,.lvaway{background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d}
+.lvc,.lvoth,.lvq,.lvteam{background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d}
 .lvc{display:grid;gap:4px;padding:14px}
 .lvc small,.lvo small,.lvq small,.lvrb small{color:var(--mute);font-size:12.5px;line-height:1.3}
 .lvbig{font:700 26px/1.1 Sora,sans-serif}
 .lvbig span{font:400 13px Figtree,sans-serif;color:var(--mute);margin-left:4px}
 .lvc .track{flex:none;margin:6px 0 2px}
-.lvoth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media(max-width:560px){.lvoth{grid-template-columns:minmax(0,1fr)}}
-.lvo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px}
+.lvoth{display:grid;padding:2px 14px}
+.lvo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}
+.lvo+.lvo{border-top:1px solid var(--line)}
 .lvo>div{display:grid;gap:2px;min-width:0}
-.lvuse{color:var(--text)!important;font-weight:600}
+.lvo b{font-weight:600;font-size:14px}
+.lvuse{flex:none;color:var(--text);font-size:12.5px;font-weight:600}
 .lvti{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--text)}
 .lvti svg{width:16px;height:16px}
 
@@ -52,14 +53,13 @@ body[data-view=leave] .top{display:none}
 .lvqa button{display:inline-flex;gap:6px;align-items:center;justify-content:center;height:var(--h);padding:0 12px 0 9px;border-radius:var(--d)}
 .lvqa button svg{width:15px;height:15px}
 @media(max-width:560px){.lvq{flex-wrap:wrap}.lvqa{flex-direction:row;width:100%;justify-content:flex-end}}
-.lvaway,.lvteam{display:grid;padding:4px 14px}
-.lvar,.lvtr{display:flex;gap:10px;align-items:center;padding:9px 0}
-.lvar+.lvar,.lvtr+.lvtr{border-top:1px solid var(--line)}
-.lvar>div{display:grid;min-width:0}.lvar small{color:var(--mute);font-size:12.5px}
+.lvteam{display:grid;padding:4px 14px}
+.lvtr{display:flex;gap:10px;align-items:center;padding:9px 0}
+.lvtr+.lvtr{border-top:1px solid var(--line)}
 .lvtr b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvtr span{display:grid;justify-items:center;min-width:54px;font-weight:600;font-size:14px}
-.lvtr span small{color:var(--mute);font-weight:400;font-size:11px}
-@media(max-width:420px){.lvtr span{min-width:42px}.lvtr span small{font-size:10px}}
+.lvtr span:not(.av){display:grid;justify-items:center;min-width:54px;font-weight:600;font-size:14px}
+.lvtr span:not(.av) small{color:var(--mute);font-weight:400;font-size:11px}
+@media(max-width:420px){.lvtr span:not(.av){min-width:42px}.lvtr span:not(.av) small{font-size:10px}}
 
 /* request list */
 .lvrow{cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s}
@@ -89,18 +89,30 @@ body[data-view=leave] .top{display:none}
 /* request form */
 .lvseg{display:flex;flex-wrap:wrap;border-radius:18px}
 .lvseg button{padding:5px 12px 5px 9px}
-.lvhint{margin:6px 0 0}
+.lvhint{margin:6px 0 0}.lvhint:empty{display:none}
+.lvmore{gap:4px}
+.lvmore svg:last-child{width:13px;height:13px}
+.lvpop{width:250px;padding:6px}
+.lvpo{display:grid;gap:1px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-weight:400;text-align:left;cursor:pointer}
+.lvpo b{font-size:13.5px;font-weight:600}
+.lvpo small{color:var(--mute);font-size:12px;line-height:1.3}
+.lvpo:hover,.lvpo.on{background:var(--tint)}
 .lvrange{display:block;width:100%!important}
 .lvrange .selbtn{width:100%;min-width:0;justify-content:flex-start}
 .lvrange .selbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvrange .rh:empty,.datepop .rh:empty{display:none}
 .lvrange .calg{touch-action:none;-webkit-user-select:none;user-select:none}
 .lvoff:not(.on):not(.mid){color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.lvkey{display:flex!important;gap:6px;align-items:center;justify-content:center}
-.lvkey i{width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.lvsum{display:grid;gap:4px}
-.lvl{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.hbox.lvsum{display:grid;gap:0;padding:14px}
+.lvhd{display:flex;align-items:center;gap:14px;padding-bottom:12px}
+.lvn{flex:none;min-width:34px;font:700 30px/1 Sora,sans-serif;color:var(--text)}
+.lvhd>div{display:grid;gap:2px;min-width:0}
+.lvhd span{font-weight:600;font-size:14px}
+.lvhd small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.lvl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--brand) 18%,var(--line))}
 .lvl span{color:var(--mute);font-size:13px}
 .lvl b{font-weight:600;text-align:right}
+.lvcap{padding-top:2px;color:var(--mute);font-size:12.5px}
 .lvskip{color:var(--mute);font-size:12.5px}
 .lvsum>small:only-child{color:var(--mute)}
 .lvwarn{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
