@@ -44,14 +44,14 @@ const CD_PATH = {
   user: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5',
   edit: 'M5 19h4L19 9l-4-4L5 15zM13 7l4 4',
   repeat: 'M17 2l3 3-3 3M20 5H8a4 4 0 0 0-4 4v1M7 22l-3-3 3-3M4 19h12a4 4 0 0 0 4-4v-1',
-  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  flag: 'M4 21V3M4 4h16l-3.5 4.5L20 13H4',
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   undo: 'M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3'
 };
 // Link platforms. Each has a one-colour icon (filled when f is set) and the web addresses it is recognised by.
 const CD_PLAT = [
-  { k: 'web', n: 'Website', h: [], f: 1, d: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM3.6 10.6h3.8v2.8H3.6zM16.6 10.6h3.8v2.8h-3.8zM12 4a4.6 8 0 1 0 0 16 4.6 8 0 1 0 0-16zM12 4a2.2 8 0 1 0 0 16 2.2 8 0 1 0 0-16z' },
+  { k: 'web', n: 'Website', h: [], f: 1, d: '' },
   { k: 'facebook', n: 'Facebook', h: ['facebook.com', 'fb.com', 'fb.me'], f: 1, d: 'M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.5V8H7v3.5h2.5V22H14V11.5h2.7L17.5 8z' },
   { k: 'instagram', n: 'Instagram', h: ['instagram.com', 'instagr.am'], f: 1, d: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 9.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM17.4 5.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z' },
   { k: 'linkedin', n: 'LinkedIn', h: ['linkedin.com', 'lnkd.in'], f: 1, d: 'M4.5 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM2.5 9h4v13h-4zM9 9h3.8v1.8c.6-1.1 2-2.1 4-2.1 4 0 4.7 2.6 4.7 6V22h-4v-6.2c0-1.5 0-3.3-2-3.3s-2.5 1.5-2.5 3.2V22H9z' },
@@ -59,7 +59,9 @@ const CD_PLAT = [
   { k: 'drive', n: 'Drive / Files', h: ['drive.google.com', 'docs.google.com', 'dropbox.com', 'figma.com', 'canva.com', 'notion.so', 'notion.site', 'onedrive.live.com', '1drv.ms', 'sharepoint.com'], f: 1, d: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
   { k: 'other', n: 'Other', h: [], d: CD_PATH.link }
 ];
-const cdIco = p => p.f ? `<svg class="fil" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${p.d}"/></svg>` : icon(p.d);
+let cdMask = 0;
+const cdGlobe = () => { const id = 'cdg' + (++cdMask); return `<svg class="fil" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="${id}"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"><path d="M1 12h22"/><ellipse cx="12" cy="12" rx="5" ry="11"/></g></mask></defs><circle cx="12" cy="12" r="10.5" mask="url(#${id})"/></svg>`; };
+const cdIco = p => p.k === 'web' ? cdGlobe() : p.f ? `<svg class="fil" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${p.d}"/></svg>` : icon(p.d);
 
 // ---------- small helpers ----------
 const cdAdmin = () => S.me.role === 'Admin';
@@ -152,6 +154,9 @@ const cdlg = document.createElement('dialog');
 cdlg.id = 'cdlg'; cdlg.setAttribute('aria-label', 'Client'); cdlg.className = 'cdlg';
 document.body.append(cdlg);
 addEventListener('hashchange', () => cdlg.close());
+let cdDown = false; // tapping the dim area outside the dialog closes it, like the task form
+cdlg.addEventListener('pointerdown', e => { cdDown = e.target === cdlg; });
+cdlg.addEventListener('click', e => { if (cdDown && e.target === cdlg) cdlg.close(); cdDown = false; });
 
 const cdX = `<button class="icon" type="button" data-cd-x aria-label="Close" title="Close">${icon(PATH.x)}</button>`;
 
@@ -183,12 +188,13 @@ function cdShow(id) {
   Object.assign(cdlg.dataset, { mode: 'view', id, isNew: '0' });
   cdlg.innerHTML = cdDetailHtml(c);
   if (!cdlg.open) cdlg.showModal();
+  cdlg.tabIndex = -1; cdlg.style.outline = 'none'; cdlg.focus(); // open with nothing highlighted
 }
 
 // ---------- form rows ----------
 const cdRm = t => `<button type="button" class="cdb" data-cd-rm aria-label="Remove ${t}" title="Remove">${icon(PATH.x)}</button>`;
 const cdFld = (label, k, v, ph, type = 'text') => `<div class="fld"><label>${label}</label><input data-cdk="${k}" type="${type}" value="${esc(v || '')}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
-const cdContactRow = p => `<div class="cdctr"><div class="cdctt"><span class="cdsub"></span>${cdRm('contact')}</div>
+const cdContactRow = p => `<div class="cdctr"><div class="cdctt"><button type="button" class="cdrmt" data-cd-rm>${icon(PATH.x)}Remove contact</button></div>
   <div class="cdg2">${cdFld('Name', 'name', p.name, 'Full name')}${cdFld('Role', 'role', p.role, 'e.g. Marketing head')}${cdFld('Phone', 'phone', p.phone, '+977 98…', 'tel')}${cdFld('Email', 'email', p.email, 'name@company.com', 'email')}</div></div>`;
 function cdLinkRow(l) {
   const p = l.url || l.label ? cdPlatOf(l) : cdPlat('web');
@@ -203,7 +209,7 @@ function cdFormHtml(c, isNew) {
   return `<div class="dh"><h2>${isNew ? 'Add client' : 'Edit client'}</h2>${cdX}</div>
   <div class="db cdform">
     ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" placeholder="e.g. Acme Trading" autocomplete="off">`)}
-    <div class="cdg2"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
+    <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
       ${fld('Status', 'cf-status', `<select id="cf-status">${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
 
     <h3 class="mgrp">Contacts</h3>
