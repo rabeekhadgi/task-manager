@@ -34,6 +34,7 @@
    ===================================================================== */
 
 const CD = { type: '', status: 'Active' };             // list filters
+const CDF = { logo: undefined };                       // logo in the open form: undefined = unchanged, null = removed, object = new picture
 const CDP = { btn: null };                             // the button the open platform list belongs to
 const CD_TYPES = ['Retainer', 'Project'], CD_FREQ = ['Monthly', 'Weekly', 'One-off'];
 const CD_PATH = {
@@ -62,6 +63,58 @@ const CD_PLAT = [
 let cdMask = 0;
 const cdGlobe = () => { const id = 'cdg' + (++cdMask); return `<svg class="fil" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="${id}"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"><path d="M1 12h22"/><ellipse cx="12" cy="12" rx="5" ry="11"/></g></mask></defs><circle cx="12" cy="12" r="10.5" mask="url(#${id})"/></svg>`; };
 const cdIco = p => p.k === 'web' ? cdGlobe() : p.f ? `<svg class="fil" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${p.d}"/></svg>` : icon(p.d);
+
+// ---------- logos ----------
+// The list draws from a tiny preview that travels with each client, so it appears at once.
+// The full-quality picture then loads in the background, once, and is kept on this device.
+const CDLU = {}, CDLQ = [], CDLP = {}, CDLX = {}; let CDLB = 0;   // ready urls, waiting, in flight, failed, busy
+const cdIni = n => String(n || '?').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
+function cdAv(c, cls = '') {
+  const l = c.logo;
+  return l ? `<span class="cdav ${cls}"><img data-cd-logo="${esc(l.id)}" data-cd-cid="${esc(c.id)}" src="${esc(CDLU[l.id] || l.thumb)}" alt="" decoding="async"></span>` : `<span class="cdav ${cls}">${esc(cdIni(c.displayName))}</span>`;
+}
+function cdHydrate() {
+  document.querySelectorAll('img[data-cd-logo]').forEach(img => {
+    const id = img.dataset.cdLogo;
+    if (CDLU[id]) { if (img.getAttribute('src') !== CDLU[id]) img.src = CDLU[id]; return; }
+    if (CDLP[id] || CDLX[id] || id.startsWith('tmp-')) return;
+    CDLP[id] = 1; CDLQ.push({ id, cid: img.dataset.cdCid }); cdPump();
+  });
+}
+function cdPump() {
+  while (CDLB < 2 && CDLQ.length) {
+    const j = CDLQ.shift(); CDLB++;
+    (async () => {
+      try {
+        let b = await idbGet('cdl-' + j.id);
+        if (!b) {
+          const f = await api('clientfile', { clientId: j.cid });
+          b = await (await fetch('data:' + (f.type || 'image/png') + ';base64,' + f.data)).blob();
+          idbSet('cdl-' + f.id, b); j.id = f.id;
+        }
+        CDLU[j.id] = URL.createObjectURL(b);
+        document.querySelectorAll('img[data-cd-logo="' + CSS.escape(j.id) + '"]').forEach(i => { i.src = CDLU[j.id]; });
+      } catch (e) { CDLX[j.id] = 1; } finally { delete CDLP[j.id]; CDLB--; cdPump(); }
+    })();
+  }
+}
+// Square, centred, full quality (up to 384 px) for the picture, plus a tiny preview (80 px) for the list
+async function cdMakeLogo(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('That picture could not be read.'); }
+  const sq = Math.min(bmp.width, bmp.height), sx = (bmp.width - sq) / 2, sy = (bmp.height - sq) / 2;
+  const webp = document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp');
+  const draw = (size, bg) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = size; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
+    if (bg) { x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); }
+    x.drawImage(bmp, sx, sy, sq, sq, 0, 0, size, size); return cv;
+  };
+  const type = webp ? 'image/webp' : 'image/png';
+  const blob = await new Promise(r => draw(Math.min(384, sq)).toBlob(r, type, .92));
+  const thumb = webp ? draw(Math.min(80, sq)).toDataURL('image/webp', .78) : draw(Math.min(80, sq), true).toDataURL('image/jpeg', .8);
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+  if (bmp.close) bmp.close();
+  return { thumb, data, type, blob, url: URL.createObjectURL(blob) };
+}
 
 // ---------- small helpers ----------
 const cdAdmin = () => S.me.role === 'Admin';
@@ -94,6 +147,7 @@ function cdChips(c) {
   const status = c.status === 'Paused' ? '<span class="htag warn">Paused</span>' : c.status === 'Past' ? '<span class="htag skip">Past</span>' : '';
   return type + status;
 }
+const cdStatus = c => c.status === 'Paused' ? '<span class="htag warn">Paused</span>' : c.status === 'Past' ? '<span class="htag skip">Past</span>' : '';
 // Call, email and copy buttons for one contact
 function cdQuick(p) {
   if (!p) return '';
@@ -123,8 +177,9 @@ function cdCard(c) {
   const lk = links.slice(0, 6).map(({ l, u }) => { const p = cdPlatOf(l); return `<a class="cdb cdlnk" data-cd-act href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(l.label || p.n)}" aria-label="${esc(l.label || p.n)}">${cdIco(p)}</a>`; }).join('')
     + (links.length > 6 ? `<span class="cdmore">+${links.length - 6}</span>` : '');
   return `<article class="cdc${c.status === 'Past' ? ' past' : ''}" data-cd-open="${esc(c.id)}" role="button" tabindex="0" aria-label="Open ${esc(c.displayName)}">
+    ${cdAv(c)}
     <div class="cdm">
-      <div class="hline"><b>${esc(c.displayName)}</b>${cdChips(c)}</div>
+      <div class="hline"><b>${esc(c.displayName)}</b>${cdStatus(c)}</div>
       ${m ? `<span class="cdct">${icon(CD_PATH.user)}<span>${esc(m.name)}${m.role ? ' · ' + esc(m.role) : ''}${more > 0 ? ' · +' + more + ' more' : ''}</span></span>` : ''}
       ${dels ? `<span class="cdct">${icon(CD_PATH.list)}<span>${esc(dels)}</span></span>` : ''}
     </div>
@@ -146,6 +201,7 @@ function clientsPage() {
     + `<select data-cdf="type" class="${CD.type ? 'act' : ''}" aria-label="Type"><option value="">All types</option>${options(CD_TYPES, CD.type)}</select>`
     + `<select data-cdf="status" class="${CD.status !== 'Active' ? 'act' : ''}" aria-label="Status">${options(['Active', 'Paused', 'Past', 'All'], CD.status, x => x === 'All' ? 'All statuses' : x)}</select>`
     + `<button type="button" class="clear" data-cd-clear ${cdActive() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
+  setTimeout(cdHydrate, 0);
   return head + bar + `<div id="cdlist" class="cdlist">${cdListHtml()}</div>`;
 }
 
@@ -171,7 +227,7 @@ function cdDetailHtml(c) {
   const links = c.links.map(l => { const u = cdSafe(l.url), p = cdPlatOf(l); return u ? `<a class="cdlk" data-cd-act href="${esc(u)}" target="_blank" rel="noopener noreferrer">${cdIco(p)}<span>${esc(l.label || p.n)}</span><small>${esc(cdHost(u))}</small>${icon(CD_PATH.out)}</a>` : ''; }).join('');
   const dels = c.deliverables.map(d => `<div class="cddl"><div class="hline"><b>${esc(d.name)}</b><span class="htag">${esc(d.freq)}</span></div></div>`).join('');
   const sec = (t, body) => `<h3 class="mgrp">${t}</h3>${body}`;
-  return `<div class="dh"><h2>${esc(c.displayName)}</h2>${cdX}</div>
+  return `<div class="dh"><div class="cdhd">${cdAv(c, 'sm')}<h2>${esc(c.displayName)}</h2></div>${cdX}</div>
   <div class="db cdview">
     <div class="hline">${cdChips(c)}</div>
     ${sec('Contacts', contacts || '<p class="small">No contacts added yet.</p>')}
@@ -189,12 +245,13 @@ function cdShow(id) {
   cdlg.innerHTML = cdDetailHtml(c);
   if (!cdlg.open) cdlg.showModal();
   cdlg.tabIndex = -1; cdlg.style.outline = 'none'; cdlg.focus(); // open with nothing highlighted
+  cdHydrate();
 }
 
 // ---------- form rows ----------
 const cdRm = t => `<button type="button" class="cdb" data-cd-rm aria-label="Remove ${t}" title="Remove">${icon(PATH.x)}</button>`;
 const cdFld = (label, k, v, ph, type = 'text') => `<div class="fld"><label>${label}</label><input data-cdk="${k}" type="${type}" value="${esc(v || '')}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
-const cdContactRow = p => `<div class="cdctr"><div class="cdctt"><button type="button" class="cdrmt" data-cd-rm>${icon(PATH.x)}Remove contact</button></div>
+const cdContactRow = p => `<div class="cdctr"><div class="cdctt">${cdRm('contact')}</div>
   <div class="cdg2">${cdFld('Name', 'name', p.name, 'Full name')}${cdFld('Role', 'role', p.role, 'e.g. Marketing head')}${cdFld('Phone', 'phone', p.phone, '+977 98…', 'tel')}${cdFld('Email', 'email', p.email, 'name@company.com', 'email')}</div></div>`;
 function cdLinkRow(l) {
   const p = l.url || l.label ? cdPlatOf(l) : cdPlat('web');
@@ -208,6 +265,7 @@ function cdFormHtml(c, isNew) {
   const seg = `<div class="seg" role="group" aria-label="Client type">${[['Retainer', CD_PATH.repeat], ['Project', CD_PATH.flag]].map(([t, d]) => `<button type="button" data-cd-type="${t}" class="${c.type === t ? 'on' : ''}" aria-pressed="${c.type === t}">${icon(d)}${t}</button>`).join('')}</div>`;
   return `<div class="dh"><h2>${isNew ? 'Add client' : 'Edit client'}</h2>${cdX}</div>
   <div class="db cdform">
+    <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg,image/webp" hidden></div></div>
     ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" placeholder="e.g. Acme Trading" autocomplete="off">`)}
     <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
       ${fld('Status', 'cf-status', `<select id="cf-status">${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
@@ -228,13 +286,26 @@ function cdFormHtml(c, isNew) {
     <textarea id="cf-notes" rows="4" placeholder="Anything the team should know about this client">${esc(c.notes)}</textarea>
     <div id="cdpop" class="datepop cdpop" popover="manual" hidden></div>
   </div>
-  <div class="df"><button type="button" data-cd-cancel>Cancel</button><button type="button" class="main" data-cd-save>Save</button></div>`;
+  <div class="df"><button type="button" data-cd-cancel>Cancel</button><button type="button" class="main" data-cd-save>Save</button>${isNew ? '' : '<button type="button" class="pdel" data-cd-del>Delete client</button>'}</div>`;
+}
+// The picture in the form: the new one if chosen, else the saved one, else the initials
+function cdPaintLogo() {
+  const box = cdlg.querySelector('#cd-lp'); if (!box) return;
+  const c = cdById(cdlg.dataset.id) || {}, name = (cdlg.querySelector('#cf-name') || {}).value || c.displayName || '';
+  const has = CDF.logo ? true : CDF.logo === null ? false : !!c.logo;
+  box.innerHTML = CDF.logo ? `<span class="cdav xl"><img src="${esc(CDF.logo.url)}" alt=""></span>` : CDF.logo === null || !c.logo ? `<span class="cdav xl">${esc(cdIni(name))}</span>` : cdAv(c, 'xl');
+  cdlg.querySelector('#cd-lpl').textContent = has ? 'Change logo' : 'Upload logo';
+  cdlg.querySelector('[data-cd-logo-rm]').hidden = !has;
+  cdHydrate();
 }
 function cdOpenForm(c, isNew) {
+  if (CDF.logo) URL.revokeObjectURL(CDF.logo.url);
+  CDF.logo = undefined;
   if (!c.contacts.length) c.contacts = [{ name: '', role: '', phone: '', email: '' }];
   Object.assign(cdlg.dataset, { mode: 'edit', id: c.id, isNew: isNew ? '1' : '0' });
   cdlg.innerHTML = cdFormHtml(c, isNew);
   enhance(cdlg);
+  cdPaintLogo();
   if (!cdlg.open) cdlg.showModal();
   (cdlg.querySelector('#cf-name') || cdlg).focus();
 }
@@ -298,14 +369,24 @@ function cdCollect() {
 function cdSave() {
   const r = cdCollect(); if (r.error) return toast(r.error);
   const c = r.c, isNew = cdlg.dataset.isNew === '1', old = cdById(c.id), payload = JSON.parse(JSON.stringify(c));
+  const lg = CDF.logo, hadLogo = !!(old && old.logo), tmp = lg ? 'tmp-' + cdNewId() : '';
+  CDF.logo = undefined;
+  if (lg) CDLU[tmp] = lg.url;
   if (old) {
     const was = old.displayName;
     Object.assign(old, c);
+    if (lg) old.logo = { id: tmp, thumb: lg.thumb }; else if (lg === null) old.logo = null;
     if (was !== c.displayName) S.tasks.forEach(t => { if (t.client === was) t.client = c.displayName; });
-  } else cdAll().push(c);
+  } else { c.logo = lg ? { id: tmp, thumb: lg.thumb } : null; cdAll().push(c); }
   cdSyncNames();
   cdlg.close(); toast(isNew ? 'Client added' : 'Client saved');
   change('clientdir', { op: 'save', c: payload });
+  if (lg) queue('clientdir', { op: 'logo', id: c.id, data: lg.data, type: lg.type, thumb: lg.thumb }, r => {
+    const x = cdById(c.id); if (x && r.logo) x.logo = r.logo;
+    if (r.logo) { CDLU[r.logo.id] = lg.url; idbSet('cdl-' + r.logo.id, lg.blob); }
+    keep(); if (!cdlg.open && page === 'clients') render();
+  });
+  else if (lg === null && hadLogo) queue('clientdir', { op: 'unlogo', id: c.id });
 }
 
 // ---------- events ----------
@@ -335,6 +416,13 @@ cdlg.addEventListener('input', e => { // the platform follows the address, until
   const v = url.value.trim(), p = v ? cdByHost(cdWeb(v)) || cdPlat('web') : cdPlat('web');
   cdSetPlat(row.querySelector('[data-cd-plat]'), p.k);
 });
+cdlg.addEventListener('change', e => {
+  if (e.target.id !== 'cd-lfile') return;
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 15e6) return toast('That picture is too large.');
+  cdMakeLogo(f).then(l => { if (CDF.logo) URL.revokeObjectURL(CDF.logo.url); CDF.logo = l; cdPaintLogo(); }).catch(err => toast(err.message));
+});
+cdlg.addEventListener('input', e => { if (e.target.id === 'cf-name' && !(CDF.logo || (cdById(cdlg.dataset.id) || {}).logo)) cdPaintLogo(); });
 cdlg.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-cd-copy]') || t.closest('[data-cd-act]')) return; // handled by the page-level listener or the browser
@@ -348,6 +436,11 @@ cdlg.addEventListener('click', e => {
   if ('cdSave' in d) return cdSave();
   if ('cdEdit' in d) return cdEdit(d.cdEdit);
   if (d.cdType) return cdSetType(d.cdType);
+  if ('cdLogoPick' in d) return cdlg.querySelector('#cd-lfile').click();
+  if ('cdLogoRm' in d) { if (CDF.logo) URL.revokeObjectURL(CDF.logo.url); CDF.logo = null; return cdPaintLogo(); }
+  if ('cdDel' in d && c) return ask('Delete this client?', `${c.displayName} is removed from the directory for good. Tasks that mention it keep the name. To keep the history, use Mark as Past instead.`, 'Delete').then(ok => {
+    if (!ok) return; S.clientDir = cdAll().filter(x => x.id !== c.id); cdSyncNames(); cdlg.close(); toast('Client deleted'); change('clientdir', { op: 'delete', id: c.id });
+  });
   if ('cdRm' in d) { if (pop) pop.hidden = true; return b.closest('.cdr,.cdctr').remove(); }
   if ('cdAddcontact' in d) return cdAddRow('cd-contacts', cdContactRow({}));
   if ('cdAddlink' in d) return cdAddRow('cd-links', cdLinkRow({}));
