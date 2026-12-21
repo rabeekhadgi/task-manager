@@ -6,6 +6,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,h3{font-family:Sora,Figtree,sans-serif;line-height:1.2;margin:0;letter-spacing:-.02em}
 button,input,select,textarea{font:inherit;font-size:13px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px;transition:border-color .2s,background-color .2s,box-shadow .2s,transform .2s var(--ease)}
+textarea{resize:none}
 button{cursor:pointer;font-weight:600}button:hover{border-color:var(--mute)}button:active{transform:scale(.97)}
 :focus-visible{outline:1px solid var(--brand);outline-offset:-1px;box-shadow:0 0 0 3px var(--tint)}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -452,7 +453,7 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .hconf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.hconf p{margin:0}
 .hseg{margin-bottom:18px}
 .hform .fld>input:not([type=checkbox]){line-height:1.2}
-.hform textarea{display:block;width:100%;min-height:190px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical;white-space:pre}
+.hform textarea{display:block;width:100%;min-height:190px;padding:10px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:none;white-space:pre}
 .hrow2{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.hrow2 .fld{min-width:0}
 .hchk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}.hchk input{margin:0}
 .hpre{margin-top:14px;font-size:13.5px}.hpre .hsum{margin-bottom:8px}
@@ -519,7 +520,7 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .pflow li::before{content:counter(f);position:absolute;top:8px;left:10px;display:grid;place-items:center;width:20px;height:20px;border-radius:99px;background:var(--ntint);border:1px solid var(--line);color:var(--ink);font-size:11px}
 .pflow li:last-child{border-color:var(--nline)}
 .pread .psum{margin:0 0 16px}
-.pform textarea{display:block;width:100%;box-sizing:border-box;resize:vertical}
+.pform textarea{display:block;width:100%;box-sizing:border-box;resize:none}
 .pform .edbox textarea{border:0;border-radius:0 0 8px 8px;min-height:260px;line-height:1.55}
 .pform .edbox textarea:focus-visible{outline:0;box-shadow:none}
 .pform .edbox #pf-prev{min-height:260px;padding:10px 12px;max-height:50vh;overflow:auto}
