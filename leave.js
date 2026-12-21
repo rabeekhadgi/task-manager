@@ -30,10 +30,10 @@ const LVT = {
   Casual:    { limit: 12, d: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', hint: '12 days every fiscal year.' },
   Sick:      { limit: 12, d: 'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0zM12 9v7', hint: '12 days every fiscal year.' },
   Maternity: { cap: 98, d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z', hint: 'Up to 98 days, 60 of them paid.' },
-  Paternity: { cap: 15, d: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5', hint: 'Up to 15 paid days.' },
-  Mourning:  { cap: 13, d: 'M12 21V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 13c0-3-2-5-5-5 0 3 2 5 5 5z', hint: 'Up to 13 days.' }
+  Paternity: { cap: 15, d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 13.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01', hint: 'Up to 15 paid days.' },
+  Mourning:  { cap: 13, d: 'M12 2c1.8 2 2.8 3.4 2.8 4.8a2.8 2.8 0 0 1-5.6 0C9.2 5.4 10.200 4 12 2zM8 12h8v9H8z', hint: 'Up to 13 days.' }
 };
-const LV_PATH = { out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', ok: 'M5 12l4 4 10-10', info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 4.5a3.5 3.5 0 0 1 0 6.5M18 14.8c2.2.6 4 2.3 4 5.2' };
+const LV_PATH = { dots: 'M5 12h.01M12 12h.01M19 12h.01', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', ok: 'M5 12l4 4 10-10', info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 4.5a3.5 3.5 0 0 1 0 6.5M18 14.8c2.2.6 4 2.3 4 5.2' };
 const LVF = { type: '', status: '', year: '' };   // history filters; year '' means the current fiscal year
 const LF = { type: '', from: '', to: '' };         // the request form
 
@@ -85,7 +85,7 @@ function lvBalanceCard(t, b) {
 }
 function lvOtherRow(t, b) {
   const x = LVT[t];
-  return `<div class="lvo"><div><b>${esc(t)}</b><small>${esc(x.hint)}</small></div>${b[t].used ? `<span class="lvuse">${plural(b[t].used, 'day')} taken</span>` : ''}</div>`;
+  return `<div class="lvo"><span class="lvti">${icon(x.d)}</span><div><b>${esc(t)}</b><small>${esc(x.hint)}</small></div>${b[t].used ? `<span class="lvuse">${plural(b[t].used, 'day')} taken</span>` : ''}</div>`;
 }
 function lvRow(r) {
   const x = LVT[r.type] || { d: PATH.cal };
@@ -134,7 +134,7 @@ function leavePage() {
     + (approver ? lvTeamHtml(fy) : '')
     + `<h3 class="mgrp">Your requests</h3>${bar}<div class="hlist" id="lvlist">${mine.map(lvRow).join('') || `<p class="empty">${filtering ? 'No requests match these filters.' : 'No leave requests yet. Use “Request Leave” when you need time off.'}</p>`}</div>`
     + `<h3 class="mgrp">Other leave</h3><div class="lvoth">${['Maternity', 'Paternity', 'Mourning'].map(t => lvOtherRow(t, b)).join('')}</div>`
-    + `<p class="lvrules"><button type="button" data-go="policies">${icon(LV_PATH.out)}Read the leave rules in Policies</button></p>`;
+    + `<p class="lvrules"><button type="button" data-lv-policy>${icon(LV_PATH.out)}Read the leave rules in Policies</button></p>`;
 }
 
 // ---------- the dialog (detail view and form share it) ----------
@@ -179,11 +179,11 @@ function lvShow(id) {
 const LV_RARE = ['Maternity', 'Paternity', 'Mourning'];
 function lvFormHtml() {
   const main = ['Casual', 'Sick'].map(t => `<button type="button" data-lv-type="${t}" class="${LF.type === t ? 'on' : ''}" aria-pressed="${LF.type === t}">${icon(LVT[t].d)}${t}</button>`).join('');
-  const more = `<button type="button" class="lvmore" data-lv-more aria-haspopup="listbox"><span>Other</span>${icon(PATH.chev)}</button>`;
+  const more = `<button type="button" class="lvmore" data-lv-more aria-haspopup="listbox">${icon(LV_PATH.dots)}<span>Other</span>${icon(PATH.chev)}</button>`;
   return `<div class="dh"><h2>Request Leave</h2>${lvX}</div>
   <div class="db lvform">
     <div class="fld"><label>Type of leave</label><div class="seg lvseg" id="lv-types" role="group" aria-label="Type of leave">${main}${more}</div><p class="small lvhint" id="lv-thint"></p>
-      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><b>${t}</b><small>${esc(LVT[t].hint)}</small></button>`).join('')}</div></div>
+      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><span class="lvti">${icon(LVT[t].d)}</span><span><b>${t}</b><small>${esc(LVT[t].hint)}</small></span></button>`).join('')}</div></div>
     <div class="fld"><label>Dates</label><div class="sel lvrange" data-x="1"><button type="button" class="selbtn" id="lv-dbtn" aria-label="Choose leave dates">${icon(PATH.cal)}<span class="ph">Select a day or a range</span></button><div class="datepop" popover="manual" hidden></div></div></div>
     <div id="lv-sum"></div>
     <div class="fld"><label for="lv-reason">Reason</label><textarea id="lv-reason" rows="3" maxlength="300" placeholder="A short reason"></textarea></div>
@@ -197,6 +197,7 @@ function lvOpenForm() {
   lvRangePicker(lvdlg.querySelector('.lvrange'));
   lvTypeHint(); lvSummary();
   if (!lvdlg.open) lvdlg.showModal();
+  lvdlg.tabIndex = -1; lvdlg.style.outline = 'none'; lvdlg.focus(); // open with nothing highlighted
 }
 function lvTypeHint() {
   const el = lvdlg.querySelector('#lv-thint'); if (!el) return;
@@ -241,7 +242,7 @@ function lvSummary() {
   let h = '';
   if (c.ready && c.days && !c.error) {
     h += `<div class="lvhd"><b class="lvn">${c.days}</b><div><span>${c.days === 1 ? 'day' : 'days'} of ${esc(t.toLowerCase())} leave</span>${c.notes.length ? `<small>${esc(c.notes.join(' · '))}</small>` : ''}</div></div>`;
-    if (LVT[t].limit) h += line('Left after this', plural(c.after, 'day')) + line('Unpaid', c.unpaid ? plural(c.unpaid, 'day') : 'None', c.unpaid ? 'lvbad' : 'lvgood') + (c.unpaid ? '<small class="lvcap">Unpaid days are deducted from your salary.</small>' : '');
+    if (LVT[t].limit) h += line('Left after this', plural(c.after, 'day')) + line('Unpaid', c.unpaid ? plural(c.unpaid, 'day') : 'None', c.unpaid ? 'lvbad' : 'lvgood');
   } else if (c.notes.length) h += `<small class="lvskip">${esc(c.notes.join(' · '))}</small>`;
   box.innerHTML = (h ? `<div class="hbox lvsum">${h}</div>` : '') + (c.error ? `<div class="hbox lvwarn lverr">${icon(WARN)}<span>${esc(c.error)}</span></div>` : '')
     + c.warns.map(w => `<div class="hbox lvwarn">${icon(LV_PATH.info)}<span>${esc(w)}</span></div>`).join('');
@@ -250,7 +251,7 @@ function lvSetType(t) {
   LF.type = t;
   lvdlg.querySelectorAll('[data-lv-type]').forEach(b => { const on = b.dataset.lvType === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const more = lvdlg.querySelector('[data-lv-more]'), pop = lvdlg.querySelector('#lvpop');
-  if (more) { more.classList.toggle('on', LV_RARE.includes(t)); more.querySelector('span').textContent = LV_RARE.includes(t) ? t : 'Other'; }
+  if (more) { const rare = LV_RARE.includes(t); more.classList.toggle('on', rare); more.querySelector('span').textContent = rare ? t : 'Other'; more.firstElementChild.outerHTML = icon(rare ? LVT[t].d : LV_PATH.dots); }
   if (pop) pop.hidden = true;
   lvTypeHint(); lvSummary();
 }
@@ -309,6 +310,17 @@ function lvRangePicker(box) {
 }
 
 // ---------- the actions ----------
+// Opens Policies and scrolls straight to the Leave section (waits for the list if it is still loading)
+function lvPolicy() {
+  page = 'policies'; P.q = ''; loadPolicies(); render();
+  let tries = 0;
+  const go = () => {
+    const i = P.list ? pCats().findIndex(c => c.name === 'Leave') : -1, el = i >= 0 && document.getElementById('ps-' + i);
+    if (el) return el.scrollIntoView({ block: 'start' });
+    if (++tries < 40 && page === 'policies') setTimeout(go, 100);
+  };
+  go();
+}
 function lvSend() {
   const L = lvD(), reason = (lvdlg.querySelector('#lv-reason').value || '').replace(/\s+/g, ' ').trim();
   if (!LF.type) return toast('Choose a type of leave.');
@@ -395,6 +407,7 @@ document.addEventListener('click', e => {
   const rj = t.closest('[data-lv-reject]'); if (rj) { e.stopPropagation(); lvShow(rj.dataset.lvReject); const n = lvdlg.querySelector('#lv-note'); if (n) n.focus(); return; }
   const op = t.closest('[data-lv-open]'); if (op) return lvShow(op.dataset.lvOpen);
   if (t.closest('[data-lv-new]')) return lvOpenForm();
+  if (t.closest('[data-lv-policy]')) return lvPolicy();
   if (t.closest('[data-lv-clear]')) { Object.assign(LVF, { type: '', status: '', year: '' }); render(); }
 });
 document.addEventListener('keydown', e => {
