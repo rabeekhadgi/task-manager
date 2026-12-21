@@ -92,7 +92,7 @@ function lvRow(r) {
   return `<article class="hrow lvrow" data-lv-open="${esc(r.id)}" role="button" tabindex="0" aria-label="Open leave request">`
     + `<span class="lvti">${icon(x.d)}</span><div class="lvrb"><div class="hline"><b>${esc(lvSpan(r))}</b></div>`
     + `<small>${esc(lvLabel(r.type))} · ${plural(r.days, 'day')}${r.unpaid ? ` · <em>${r.unpaid} unpaid</em>` : ''}</small>`
-    + (r.status === 'Rejected' && r.note ? `<small class="lvnote">“${esc(r.note)}”</small>` : '') + `</div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></article>`;
+    + `</div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></article>`;
 }
 function lvQueueCard(r) {
   const also = lvAlso(r), b = lvD().fy ? lvBal(r.requester, r.fy) : null;
@@ -157,8 +157,7 @@ function lvDetailHtml(r) {
     ${kv('Reason', esc(r.reason), 'lvwide')}
     ${decide && b && LVT[r.type].limit ? kv(esc(name(r.requester)) + '’s ' + r.type.toLowerCase() + ' leave', `${lvLeft(b, r.type)} left of ${LVT[r.type].limit} this year`, 'lvwide') : ''}
     ${also.length ? kv('Also off at the same time', also.map(x => esc(name(x.requester)) + ', ' + esc(lvSpan(x))).join('<br>'), 'lvwide') : ''}
-    ${!pending ? kv(r.status === 'Cancelled' ? 'Cancelled' : r.status, decided, 'lvwide') : ''}${r.note ? kv('Note', esc(r.note), 'lvwide') : ''}
-    ${decide ? `<div class="fld lvnotef"><label for="lv-note">Note for ${esc(name(r.requester).split(' ')[0])} <span class="lvopt">optional</span></label><textarea id="lv-note" rows="2" maxlength="300" placeholder="Shown to them with your decision"></textarea></div>` : ''}
+    ${!pending ? kv(r.status === 'Cancelled' ? 'Cancelled' : r.status, decided, 'lvwide') : ''}
   </div>
   <div class="df"><button type="button" data-lv-x>Close</button>
     ${decide ? `<button type="button" data-lv-d="reject" data-lv-id="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-d="approve" data-lv-id="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button>` : ''}
@@ -338,12 +337,12 @@ function lvMerge(req) {
   if (i >= 0) L.requests[i] = req; else L.requests.unshift(req);
   keep(); render();
 }
-function lvDecide(id, decision, note) {
+function lvDecide(id, decision) {
   const r = lvById(id); if (!r) return;
-  r.status = decision === 'approve' ? 'Approved' : 'Rejected'; r.decidedBy = S.me.email; r.decidedAt = stamp(); r.note = note;
+  r.status = decision === 'approve' ? 'Approved' : 'Rejected'; r.decidedBy = S.me.email; r.decidedAt = stamp();
   keep(); lvdlg.close(); render();
   toast(decision === 'approve' ? 'Approved. ' + name(r.requester).split(' ')[0] + ' is notified.' : 'Rejected. ' + name(r.requester).split(' ')[0] + ' is notified.');
-  queue('leave', { op: 'decide', id, decision, note }, res => lvMerge(res.req));
+  queue('leave', { op: 'decide', id, decision }, res => lvMerge(res.req));
 }
 function lvCancel(id) {
   const r = lvById(id); if (!r) return;
@@ -353,6 +352,24 @@ function lvCancel(id) {
     keep(); lvdlg.close(); render(); toast('Request cancelled');
     queue('leave', { op: 'cancel', id }, res => lvMerge(res.req));
   });
+}
+
+// ---------- a PNG copy of my avatar, so emails can show it ----------
+let lvFaceSent = '';
+function lvFace() {
+  const code = (member(S.me.email) || {}).avatar, L = lvD();
+  if (!code || !L || L.face === undefined || L.face === code || lvFaceSent === code || !window.AvatarLib) return;
+  const svg = AvatarLib.draw(code); if (!svg) return;
+  lvFaceSent = code;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = 144;
+    x.beginPath(); x.arc(72, 72, 72, 0, Math.PI * 2); x.clip();
+    x.drawImage(img, 0, 0, 144, 144);
+    api('leave', { op: 'avatar', code, png: c.toDataURL('image/png').split(',')[1] }).then(() => { L.face = code; }).catch(() => { lvFaceSent = ''; });
+  };
+  img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace('<svg', '<svg width="144" height="144"'));
 }
 
 // ---------- notifications: the Requests tab ----------
@@ -367,6 +384,7 @@ function lvNoteItems() {
 }
 function lvUnread() {
   if (!lvD() || !S) return 0;
+  lvFace();
   const read = readSet();
   return lvNoteItems().filter(c => c.by !== S.me.email && isUnread(c, read)).length;
 }
@@ -385,7 +403,7 @@ function lvNotesHtml() {
   return list.map(c => {
     const r = c.req, fresh = c.by !== S.me.email && isUnread(c, read);
     return `<button type="button" class="notif${fresh ? ' new' : ''}" data-lv-note="${esc(r.id)}" data-lv-key="${esc(itemKey(c))}">${avatar(c.by)}<span class="nb"><span class="nt">${lvNoteText(c)}</span>`
-      + `<small>${esc(fmtAt(c.at))} · ${esc(lvSpan(r))} · ${plural(r.days, 'day')}${r.status === 'Rejected' && r.note ? ' · “' + esc(r.note) + '”' : ''}</small></span><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span>${fresh ? '<span class="dot"></span>' : ''}</button>`;
+      + `<small>${esc(fmtAt(c.at))} · ${esc(lvSpan(r))} · ${plural(r.days, 'day')}</small></span><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span>${fresh ? '<span class="dot"></span>' : ''}</button>`;
   }).join('') || `<p class="empty">${all.length ? 'No requests match this filter.' : 'No requests yet. Leave requests will show up here.'}</p>`;
 }
 
@@ -402,7 +420,7 @@ document.addEventListener('click', e => {
     return lvShow(note.dataset.lvNote);
   }
   const ap = t.closest('[data-lv-approve]'); if (ap) { e.stopPropagation(); return lvDecide(ap.dataset.lvApprove, 'approve', ''); }
-  const rj = t.closest('[data-lv-reject]'); if (rj) { e.stopPropagation(); lvShow(rj.dataset.lvReject); const n = lvdlg.querySelector('#lv-note'); if (n) n.focus(); return; }
+  const rj = t.closest('[data-lv-reject]'); if (rj) { e.stopPropagation(); lvShow(rj.dataset.lvReject); return; }
   const op = t.closest('[data-lv-open]'); if (op) return lvShow(op.dataset.lvOpen);
   if (t.closest('[data-lv-new]')) return lvOpenForm();
   if (t.closest('[data-lv-policy]')) return lvPolicy();
@@ -425,7 +443,7 @@ lvdlg.addEventListener('click', e => {
   if ('lvX' in d) return lvdlg.close();
   if (d.lvType) return lvSetType(d.lvType);
   if ('lvSend' in d) return lvSend();
-  if (d.lvD) { const note = ((lvdlg.querySelector('#lv-note') || {}).value || '').replace(/\s+/g, ' ').trim(); return lvDecide(d.lvId, d.lvD, note); }
+  if (d.lvD) return lvDecide(d.lvId, d.lvD);
   if (d.lvCancel) return lvCancel(d.lvCancel);
 });
 
