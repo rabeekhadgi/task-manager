@@ -98,12 +98,12 @@ html.sliding main{overflow-x:clip}
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
 <script defer src="clients.js?v=7"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=5"></script><!-- [LEAVE] -->
+<script defer src="leave.js?v=6"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
 // each page has its own address
-function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies', '#clients': 'clients' /* [CLIENT-DIR] */, '#leave': 'leave' /* [LEAVE] */ }[location.hash] || 'mine'; }
+function pageFromHash() { return { '#my-tasks': 'mine', '#team': 'team', '#archive': 'archive', '#alerts': 'notes', '#requests': 'notes', '#more': 'more', '#settings': 'settings', '#help': 'help', '#holidays': 'holidays', '#policies': 'policies', '#clients': 'clients' /* [CLIENT-DIR] */, '#leave': 'leave' /* [LEAVE] */ }[location.hash] || 'mine'; }
 function syncHash() {
   const hash = '#' + ({ mine: 'my-tasks', notes: 'alerts' }[page] || page);
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
@@ -632,7 +632,7 @@ function inbox() {
   });
   return comments.concat(assigned, moved).sort((a, b) => b.at.localeCompare(a.at));
 }
-const N = { who: '', client: '', unread: false, tab: 'activity' };
+const N = { who: '', client: '', unread: false, tab: location.hash === '#requests' ? 'requests' : 'activity' };
 const unread = () => { const read = readSet(); return inbox().filter(c => isUnread(c, read)).length; };
 // A notification stays unread until you open that one. seenAt is only the starting point: it no longer moves.
 const readKey = () => 'read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
@@ -1335,7 +1335,7 @@ $('lb').onclick = e => {
 
 // back and forward buttons
 addEventListener('hashchange', () => {
-  page = pageFromHash(); N.tab = 'activity'; $('pmenu').hidden = true;
+  page = pageFromHash(); N.tab = location.hash === '#requests' ? 'requests' : 'activity'; $('pmenu').hidden = true;
   if (S && token) { $('dlg').close(); $('lb').close(); render(); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') $('pmenu').hidden = true; });
