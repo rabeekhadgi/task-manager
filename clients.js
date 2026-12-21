@@ -236,7 +236,7 @@ function cdDetailHtml(c) {
     ${c.notes ? sec('Notes', `<p class="cdnotes">${esc(c.notes)}</p>`) : ''}
   </div>
   <div class="df"><button type="button" data-cd-x>Close</button>
-    ${admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>` : ''}
+    ${admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="pdel" data-cd-del>Delete</button><button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>` : ''}
   </div>`;
 }
 function cdShow(id) {
@@ -265,7 +265,7 @@ function cdFormHtml(c, isNew) {
   const seg = `<div class="seg" role="group" aria-label="Client type">${[['Retainer', CD_PATH.repeat], ['Project', CD_PATH.flag]].map(([t, d]) => `<button type="button" data-cd-type="${t}" class="${c.type === t ? 'on' : ''}" aria-pressed="${c.type === t}">${icon(d)}${t}</button>`).join('')}</div>`;
   return `<div class="dh"><h2>${isNew ? 'Add client' : 'Edit client'}</h2>${cdX}</div>
   <div class="db cdform">
-    <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+    <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg" hidden></div></div>
     ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" placeholder="e.g. Acme Trading" autocomplete="off">`)}
     <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
       ${fld('Status', 'cf-status', `<select id="cf-status">${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
@@ -286,7 +286,7 @@ function cdFormHtml(c, isNew) {
     <textarea id="cf-notes" rows="4" placeholder="Anything the team should know about this client">${esc(c.notes)}</textarea>
     <div id="cdpop" class="datepop cdpop" popover="manual" hidden></div>
   </div>
-  <div class="df"><button type="button" data-cd-cancel>Cancel</button><button type="button" class="main" data-cd-save>Save</button>${isNew ? '' : '<button type="button" class="pdel" data-cd-del>Delete client</button>'}</div>`;
+  <div class="df"><button type="button" data-cd-cancel>Cancel</button><button type="button" class="main" data-cd-save>Save</button></div>`;
 }
 // The picture in the form: the new one if chosen, else the saved one, else the initials
 function cdPaintLogo() {
@@ -419,6 +419,7 @@ cdlg.addEventListener('input', e => { // the platform follows the address, until
 cdlg.addEventListener('change', e => {
   if (e.target.id !== 'cd-lfile') return;
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\/(png|jpeg)$/.test(f.type)) return toast('Choose a PNG or JPG picture.');
   if (f.size > 15e6) return toast('That picture is too large.');
   cdMakeLogo(f).then(l => { if (CDF.logo) URL.revokeObjectURL(CDF.logo.url); CDF.logo = l; cdPaintLogo(); }).catch(err => toast(err.message));
 });
