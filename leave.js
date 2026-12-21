@@ -100,7 +100,7 @@ function lvQueueCard(r) {
     + `<div class="lvqb"><div class="hline"><b>${esc(name(r.requester))}</b><span class="htag">${esc(r.type)}</span></div><small>${esc(lvSpan(r))} · ${plural(r.days, 'day')}</small>`
     + `<p>${esc(r.reason)}</p><div class="lvchips">${r.unpaid ? `<span class="htag warn">${plural(r.unpaid, 'unpaid day')}</span>` : ''}`
     + (also.length ? `<span class="htag skip">Also off: ${esc(also.slice(0, 2).map(x => name(x.requester).split(' ')[0]).join(', '))}${also.length > 2 ? ' +' + (also.length - 2) : ''}</span>` : '') + `</div></div>`
-    + `<div class="lvqa"><button type="button" data-lv-reject="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-approve="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button></div></article>`;
+    + `<div class="lvqa"><button type="button" data-lv-reject="${esc(r.id)}">Reject</button><button type="button" class="main" data-lv-approve="${esc(r.id)}">Approve</button></div></article>`;
 }
 function lvTeamHtml(fy) {
   const rows = S.members.map(m => {
