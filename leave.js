@@ -354,24 +354,6 @@ function lvCancel(id) {
   });
 }
 
-// ---------- a PNG copy of my avatar, so emails can show it ----------
-let lvFaceSent = '';
-function lvFace() {
-  const code = (member(S.me.email) || {}).avatar, L = lvD();
-  if (!code || !L || L.face === undefined || L.face === code || lvFaceSent === code || !window.AvatarLib) return;
-  const svg = AvatarLib.draw(code); if (!svg) return;
-  lvFaceSent = code;
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas'), x = c.getContext('2d');
-    c.width = c.height = 144;
-    x.beginPath(); x.arc(72, 72, 72, 0, Math.PI * 2); x.clip();
-    x.drawImage(img, 0, 0, 144, 144);
-    api('leave', { op: 'avatar', code, png: c.toDataURL('image/png').split(',')[1] }).then(() => { L.face = code; }).catch(() => { lvFaceSent = ''; });
-  };
-  img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.replace('<svg', '<svg width="144" height="144"'));
-}
-
 // ---------- notifications: the Requests tab ----------
 // One item per request. Its time is the decision time once decided, so a decision shows up as new for the person who asked.
 function lvNoteItems() {
@@ -384,7 +366,6 @@ function lvNoteItems() {
 }
 function lvUnread() {
   if (!lvD() || !S) return 0;
-  lvFace();
   const read = readSet();
   return lvNoteItems().filter(c => c.by !== S.me.email && isUnread(c, read)).length;
 }
