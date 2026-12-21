@@ -90,7 +90,7 @@ svg.fil{fill:currentColor!important;stroke:none!important}
 .cdform .mgrp:first-child{margin-top:0}
 .cdform .seg{display:flex;width:max-content;max-width:100%}
 .cdform .seg button{height:calc(var(--h) - 8px);padding:0 12px 0 9px}
-.cdform textarea{display:block;width:100%;min-height:92px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:vertical}
+.cdform textarea{display:block;width:100%;min-height:92px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:none}
 .cdr{display:grid;gap:8px;align-items:center;margin-bottom:8px}
 .cdr input{display:block;width:100%;min-width:0;height:var(--h);padding:0 10px}
 .cdlr{grid-template-columns:auto minmax(0,1fr) auto}
