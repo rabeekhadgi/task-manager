@@ -203,7 +203,7 @@ function lvTypeHint() {
   const el = lvdlg.querySelector('#lv-thint'); if (!el) return;
   const t = LF.type, fy = lvD() && lvD().fy;
   if (!t) { el.textContent = ''; return; }
-  if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = `${LVT[t].hint} You have ${lvLeft(b, t)} left.`; } else el.textContent = LVT[t].hint;
+  if (LVT[t].limit && fy) { const b = lvBal(S.me.email, fy.label); el.textContent = `${LVT[t].hint} You have ${lvLeft(b, t)} left.`; } else el.textContent = '';
 }
 const lvShortWd = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 function lvPaintDates() {
@@ -285,7 +285,7 @@ function lvRangePicker(box) {
   pop.onpointerup = e => { const d = dayAt(e), first = pressed; pressed = false; if (start && d && (!first || d !== start)) apply(d < start ? d : start, d < start ? start : d); };
   pop.onpointercancel = () => { pressed = false; };
   const paint = () => {
-    pop.innerHTML = `<div class="cal"></div><small class="rh">${start ? '' : 'Pick the start day'}</small>`;
+    pop.innerHTML = `<div class="cal"></div><small class="rh"></small>`;
     const { min, max } = bounds(), from = start || LF.from, to = start || LF.to;
     calendar(pop.querySelector('.cal'), to || from, min, max, d => {
       if (!start) { start = d; paint(); return; }
