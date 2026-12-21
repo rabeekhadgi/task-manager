@@ -116,7 +116,6 @@ function leavePage() {
   const fy = L.fy;
   if (!fy) return title(null) + `<p class="empty">The leave year is not set up yet.${S.me.role === 'Admin' || L.approver ? ' Add this fiscal year in the LeaveSettings tab of your sheet.' : ' Ask the admin to set it up.'}</p>`;
   const me = S.me.email, b = lvBal(me, fy.label), approver = L.approver;
-  const queue = approver ? lvReqs().filter(r => r.status === 'Pending' && r.requester !== me).sort((a, c) => a.requestedAt.localeCompare(c.requestedAt)) : [];
   const unpaid = lvReqs().filter(r => r.requester === me && r.fy === fy.label && r.status === 'Approved' && r.unpaid);
   const unpaidDays = unpaid.reduce((s, r) => s + r.unpaid, 0);
   const yr = LVF.year || fy.label, q = LVF;
@@ -128,7 +127,6 @@ function leavePage() {
     + (L.fys.length > 1 ? `<select data-lvf="year" class="${filtering && q.year && q.year !== fy.label ? 'act' : ''}" aria-label="Fiscal year">${options(L.fys.map(f => f.label).concat('all'), yr, x => x === 'all' ? 'All years' : 'FY ' + x)}</select>` : '')
     + `<button type="button" class="clear" data-lv-clear ${filtering ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
   return title(fy)
-    + (queue.length ? `<h3 class="mgrp">Waiting for your decision <span class="htag warn">${queue.length}</span></h3><div class="lvqs">${queue.map(lvQueueCard).join('')}</div>` : '')
     + (unpaidDays ? `<div class="hbox lvdeduct">${icon(WARN)}<div><b>${plural(unpaidDays, 'day')} beyond your balance this year.</b> These unpaid days are deducted from your salary: ${esc(unpaid.map(r => lvShortDay(r.from) + (r.unpaid > 1 ? ' (' + r.unpaid + ')' : '')).join(', '))}.</div></div>` : '')
     + `<h3 class="mgrp">Your balance</h3><div class="lvbal">${lvBalanceCard('Casual', b)}${lvBalanceCard('Sick', b)}</div>`
     + (approver ? lvTeamHtml(fy) : '')
