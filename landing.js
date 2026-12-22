@@ -28,45 +28,26 @@
     tasks[1].classList.toggle('done', step > 1);
   }, 2400);
 
-  // Feature names. To add or remove a feature, edit this list only: [name, sentence]
+  // Feature columns. To add or remove a feature, edit this list only: [name, short line, icon path]
   const FEATURES = [
-    ['Tasks', 'Assign work, send it for review and track it to done.'],
-    ['Leave', 'Request time off and follow its approval.'],
-    ['Holidays', 'See what is coming up across the whole year.'],
-    ['Client Directory', 'Find a client’s people and links in seconds.'],
-    ['Policies', 'Read and search the company rules.']
+    ['Tasks', 'From to-do to done.', 'M9 11l3 3 8-8M20 12v7H4V5h11'],
+    ['Leave and holidays', 'Plan your time off.', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4'],
+    ['Client Directory', 'Every contact, close at hand.', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2'],
+    ['Policies', 'How we work, in writing.', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4']
   ];
-  row.innerHTML = `<div class="lp-names">${FEATURES.map(([name]) => `<button type="button" class="lp-n">${name}</button>`).join('')}</div><p class="lp-say"></p>`;
-  const names = [...row.querySelectorAll('.lp-n')], say = row.querySelector('.lp-say');
-  let at = 0, auto = !calm;
-  const open = i => {
-    at = i;
-    names.forEach((n, k) => {
-      n.classList.toggle('on', k === i);
-      n.classList.toggle('auto', auto && k === i);
-      n.setAttribute('aria-pressed', k === i);
-    });
-    say.innerHTML = `<span>${FEATURES[i][1]}</span>`; // a new element, so it animates in again
-  };
-  // they take turns until the visitor picks one
-  const pick = e => {
-    const n = e.target.closest('.lp-n');
-    if (!n) return;
-    const i = names.indexOf(n);
-    auto = false;
-    if (i !== at) open(i); else n.classList.remove('auto');
-  };
-  row.addEventListener('click', pick);
-  row.addEventListener('focusin', pick);
-  row.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') pick(e); });
-  row.addEventListener('animationend', e => { if (auto && e.target.classList.contains('lp-n') && shown()) open((at + 1) % names.length); });
-  open(0);
+  row.innerHTML = FEATURES.map(([name, line, d], i) => `<div class="lp-f" style="--i:${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${d}"/></svg><b>${name}</b><span>${line}</span></div>`).join('');
+
+  // a tap on a phone does what hovering does with a mouse
+  row.addEventListener('click', e => {
+    const f = e.target.closest('.lp-f');
+    [...row.children].forEach(x => x.classList.toggle('on', x === f && !x.classList.contains('on')));
+  });
 
   if (!calm && 'IntersectionObserver' in window) {
     row.classList.add('wait');
     const seen = new IntersectionObserver(list => {
-      if (list[0].isIntersecting) { row.classList.remove('wait'); seen.disconnect(); open(at); }
-    }, { threshold: .2 });
+      if (list[0].isIntersecting) { row.classList.remove('wait'); seen.disconnect(); }
+    }, { threshold: .3 });
     seen.observe(row);
   }
 })();
