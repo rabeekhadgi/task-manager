@@ -13,9 +13,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=block">
+<script>
+// Sign-in page only: show everything in one go, once the text fonts and logo are ready (never later than 1.5 seconds)
+(function () {
+  try { if (localStorage.getItem('token')) return; } catch (e) {}
+  var root = document.documentElement, show = function () { root.classList.remove('boot'); };
+  root.classList.add('boot');
+  setTimeout(show, 1500);
+  var page = new Promise(function (done) { document.addEventListener('DOMContentLoaded', done); });
+  var fonts = Promise.all(['600 1em Sora', '700 1em Sora', '400 1em Figtree', '500 1em Figtree', '600 1em Figtree', '700 1em Figtree'].map(function (f) { return document.fonts.load(f); }));
+  var logo = new Image(); logo.src = 'https://files.catbox.moe/pbs18a.png';
+  Promise.all([page, fonts.catch(function () {}), logo.decode().catch(function () {})]).then(show);
+})();
+</script>
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=50">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
