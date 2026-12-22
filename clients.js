@@ -117,7 +117,7 @@ async function cdMakeLogo(file) {
 }
 
 // ---------- small helpers ----------
-const cdAdmin = () => S.me.role === 'Admin';
+const cdAdmin = () => isAdmin(S.me);
 const cdHost = u => String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/[/?#]/)[0];
 const cdSafe = u => (/^https?:\/\//i.test(u) ? u : '');
 const cdTel = p => 'tel:' + String(p).replace(/[^\d+]/g, '');
@@ -148,13 +148,12 @@ function cdChips(c) {
   return type + status;
 }
 const cdStatus = c => c.status === 'Paused' ? '<span class="htag warn">Paused</span>' : c.status === 'Past' ? '<span class="htag skip">Past</span>' : '';
-// Call, email and copy buttons for one contact
+// Call and email buttons for one contact. With a mouse a click copies; on touch it opens the phone or mail app.
 function cdQuick(p) {
   if (!p) return '';
-  const a = (href, d, t) => `<a class="cdb" data-cd-act href="${esc(href)}" title="${esc(t)}" aria-label="${esc(t)}">${icon(d)}</a>`;
-  const b = (v, t) => `<button type="button" class="cdb" data-cd-copy="${esc(v)}" title="${esc(t)}" aria-label="${esc(t)}">${icon(CD_PATH.copy)}</button>`;
-  return (p.phone ? a(cdTel(p.phone), CD_PATH.phone, 'Call ' + p.phone) + b(p.phone, 'Copy phone number') : '')
-    + (p.email ? a('mailto:' + p.email, CD_PATH.mail, 'Email ' + p.email) + b(p.email, 'Copy email address') : '');
+  const a = (href, v, d, t) => `<a class="cdb" data-cd-act data-cd-quick="${esc(v)}" href="${esc(href)}" title="${esc(t)}" aria-label="${esc(t)}">${icon(d)}</a>`;
+  return (p.phone ? a(cdTel(p.phone), p.phone, CD_PATH.phone, p.phone) : '')
+    + (p.email ? a('mailto:' + p.email, p.email, CD_PATH.mail, p.email) : '');
 }
 async function cdCopy(text) {
   try { await navigator.clipboard.writeText(text); }
@@ -183,9 +182,7 @@ function cdCard(c) {
       ${m ? `<span class="cdct">${icon(CD_PATH.user)}<span>${esc(m.name)}${m.role ? ' · ' + esc(m.role) : ''}${more > 0 ? ' · +' + more + ' more' : ''}</span></span>` : ''}
       ${dels ? `<span class="cdct">${icon(CD_PATH.list)}<span>${esc(dels)}</span></span>` : ''}
     </div>
-    <div class="cdqa">${cdQuick(m)}</div>
-    <div class="cdlks">${lk}</div>
-    ${admin ? `<div class="cdside"><button type="button" class="cdb" data-cd-edit="${esc(c.id)}" title="Edit" aria-label="Edit ${esc(c.displayName)}">${icon(CD_PATH.edit)}</button></div>` : ''}
+    <div class="cdqa">${cdQuick(m)}${lk}${admin ? `<button type="button" class="cdb" data-cd-edit="${esc(c.id)}" title="Edit" aria-label="Edit ${esc(c.displayName)}">${icon(CD_PATH.edit)}</button>` : ''}</div>
   </article>`;
 }
 function cdListHtml() {
@@ -394,6 +391,8 @@ document.addEventListener('click', e => {
   if (!S) return;
   const t = e.target, copy = t.closest('[data-cd-copy]');
   if (copy) { e.preventDefault(); return cdCopy(copy.dataset.cdCopy); }
+  const quick = t.closest('[data-cd-quick]');
+  if (quick && matchMedia('(hover: hover) and (pointer: fine)').matches) { e.preventDefault(); return cdCopy(quick.dataset.cdQuick); }
   if (t.closest('[data-cd-act]') || t.closest('#cdlg')) return;
   const ed = t.closest('[data-cd-edit]'); if (ed) return cdEdit(ed.dataset.cdEdit);
   const op = t.closest('[data-cd-open]'); if (op) return cdShow(op.dataset.cdOpen);
