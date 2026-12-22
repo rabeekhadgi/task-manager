@@ -1,12 +1,12 @@
 /* Sign-in page. Loaded after the other stylesheets. */
 #welcome .wl-hero{min-height:0;padding:28px 0 64px}
 .lp-sub{max-width:34ch;margin:0;color:var(--mute);font-size:18px;line-height:1.5}
-/* the red panel that holds the samples, in the app's own corner shape */
-.lp{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:26px 26px 42px;background:var(--fold);border-radius:22px 72px 72px 22px;box-shadow:0 40px 70px -45px var(--brand)}
+/* loose cards on the page itself, each at its own depth */
+.lp{--x:0;--y:0;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:8px 0}
+.lp::before{content:"";position:absolute;inset:-8% -6%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 11%,transparent),transparent);pointer-events:none}
 .lp-c{display:grid;align-content:start;gap:3px;min-width:0;padding:14px;background:var(--card);color:var(--ink);border-radius:var(--bend);font-size:13.5px;line-height:1.35}
 .lp-c small{color:var(--mute);font-size:12px}
 .lp-tasks,.lp-client{grid-column:1/-1}
-.lp-tasks{border-radius:12px 40px 12px 12px}
 .lp h4{margin:0 0 2px;font:600 14px Sora,sans-serif}
 .lp-t{display:flex;align-items:center;gap:10px;padding:8px 0}
 .lp-t+.lp-t{border-top:1px solid var(--line)}
@@ -22,20 +22,44 @@
 .lp-logo{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--text);font:700 12px Sora,sans-serif}
 .lp svg,.lp-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lp-client svg{color:var(--text)}
-.lp-note{position:absolute;left:-14px;bottom:-18px;display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--bend);font-size:13px;font-weight:600;box-shadow:0 18px 30px -16px #000a}
 /* what is inside: one ruled row, not four more cards */
 .lp-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:26px 0 34px;border-top:1px solid var(--line)}
 .lp-row li{display:grid;justify-items:start;align-content:start;gap:6px}
 .lp-row svg{width:22px;height:22px;color:var(--text)}
 .lp-row b{font:600 15px Sora,sans-serif}
 .lp-row span{color:var(--mute);font-size:13px;line-height:1.45}
+/* depth, entrance and light */
+.lp-c{position:relative;border:1px solid var(--line);box-shadow:0 24px 44px -30px #0009;translate:calc(var(--x)*var(--z,8px)) calc(var(--y)*var(--z,8px));transition:translate .5s var(--ease),border-color .3s,box-shadow .3s;animation:lp-in .8s var(--d0,0s) var(--ease) both}
+.lp>:nth-child(1){--z:5px;--d0:.1s}.lp>:nth-child(2){--z:12px;--d0:.2s}.lp>:nth-child(3){--z:18px;--d0:.3s}.lp>:nth-child(4){--z:14px;--d0:.38s}.lp>:nth-child(5){--z:9px;--d0:.46s}
+@keyframes lp-in{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.lp-c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 13%,transparent),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+@media(hover:hover){.lp-c:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));box-shadow:0 30px 50px -28px #000b}.lp-c:hover::after{opacity:1}}
+.lp-week{grid-column:1/-1;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;text-align:center}
+.lp-week span{padding:7px 0;border-radius:9px;font-size:12px;font-weight:600}
+.lp-week .off{color:var(--mute);opacity:.55}
+.lp-week .now{background:var(--fold);color:#fff;opacity:1;animation:lp-pulse 2.6s 1s ease-out infinite}
+@keyframes lp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.lp-t{cursor:pointer}
+.lp-t>i{position:relative;transition:background .3s,border-color .3s,transform .3s var(--ease)}
+.lp-t:hover>i{transform:scale(1.18);border-color:#2b805a}
+.lp-t>i::after{content:"";position:absolute;left:3.5px;top:1px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg;scale:0;transition:scale .3s .08s var(--ease)}
+.lp-t.done>i::after{scale:1}
+.lp-t b{justify-self:start;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .45s var(--ease),color .3s}
+.lp-t.done b{text-decoration:none;background-size:100% 1.5px}
+.lp-bar i{transform-origin:left;animation:grow 1.3s .5s var(--ease) both}
+.lp-row li{position:relative;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.lp-row li::before{content:"";position:absolute;left:0;right:0;top:-27px;height:2px;background:var(--fold);scale:0 1;transform-origin:left;transition:scale .45s var(--ease)}
+.lp-row li:hover::before{scale:1 1}
+.lp-row svg{transition:translate .35s var(--ease)}
+.lp-row li:hover svg{translate:0 -4px}
+.lp-row.wait li{opacity:0;transform:translateY(18px)}
+.lp-row li:nth-child(2){transition-delay:.08s}.lp-row li:nth-child(3){transition-delay:.16s}.lp-row li:nth-child(4){transition-delay:.24s}
 @media(max-width:47.5em){
-  #welcome .wl-hero{padding:4px 0 52px;gap:34px}
+  #welcome .wl-hero{padding:4px 0 36px;gap:28px}
+  #welcome .wl-trust{margin-top:20px}
   .lp-sub{margin:0 auto;font-size:16px}
   #welcome .wl-cta{margin-top:22px}
-  .lp{padding:16px 16px 36px;border-radius:18px 48px 48px 18px}
-  .lp-client,.lp>.lp-c:nth-child(3){display:none}
-  .lp>.lp-c:nth-child(2){grid-column:1/-1}
-  .lp-note{left:12px}
-  .lp-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+  .lp{gap:10px}
+  .lp-client{display:none}
+  .lp-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}
 }
