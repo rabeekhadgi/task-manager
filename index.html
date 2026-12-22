@@ -11,10 +11,25 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://accounts.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<script>
+// Sign-in page only: show it once the fonts and logo are ready, so nothing changes after it appears
+(function () {
+  var css = new Promise(function (done) { window.fontsCss = done; });
+  try { if (localStorage.getItem('token')) return; } catch (e) {}
+  var root = document.documentElement, show = function () { root.classList.remove('boot'); };
+  root.classList.add('boot');
+  var fonts = css.then(function () {
+    return Promise.all(['600 1em Sora', '700 1em Sora', '400 1em Figtree', '500 1em Figtree', '600 1em Figtree', '700 1em Figtree'].map(function (f) { return document.fonts.load(f); }));
+  });
+  var logo = new Image(); logo.src = 'https://files.catbox.moe/pbs18a.png';
+  Promise.all([fonts, logo.decode()]).then(show, show);
+  setTimeout(show, 2500); // a slow network never leaves the page blank for long
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all';fontsCss()" onerror="fontsCss()">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
@@ -46,7 +61,7 @@ html.sliding main{overflow-x:clip}
 <main>
   <div id="welcome">
     <header class="wl-top">
-      <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo" width="46" height="46" decoding="async" fetchpriority="high"><span><b>Becorp</b><small>Workspace</small></span></div>
+      <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo" width="46" height="46" fetchpriority="high" onload="this.classList.add('in')"><span><b>Becorp</b><small>Workspace</small></span></div>
     </header>
     <section class="wl-hero">
       <div class="wl-copy">
@@ -115,7 +130,15 @@ const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 let gsi = false;
-const button = () => { $('signin').innerHTML = ''; google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en' }); };
+// Google draws a temporary button and then its real one. The box stays one fixed size and covers both until the real one has loaded.
+let gsiWait;
+const gsiShow = () => $('signin').classList.add('ready');
+$('signin').addEventListener('load', () => setTimeout(gsiShow, 150), true);
+const button = () => {
+  clearTimeout(gsiWait); $('signin').classList.remove('ready'); $('signin').innerHTML = '';
+  google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en', width: 240 });
+  gsiWait = setTimeout(gsiShow, 2500);
+};
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
     token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = '';
@@ -914,9 +937,9 @@ const KEYS = [
   ['Admin only', 'Visible to everyone, works for admins', [['Add a holiday', 'N'], ['Add holidays from a list', 'NN'], ['Add a policy', 'N'], ['Add a client', 'N']]]
 ];
 const KICON = { 'Go to a page': 'M5 12h14M13 6l6 6-6 6', Create: PATH.plus, Notifications: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4', Search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', Forms: 'M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M9.5 12h5M9.5 15.5h5', 'Admin only': 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3' };
-const keycaps = k => k === 'MOD Enter' ? '<kbd class="kcap long">Ctrl</kbd><em>or</em><kbd class="kcap long">Cmd</kbd><em>+</em><kbd class="kcap long">Enter</kbd>' : k === 'NN' ? '<kbd class="kcap long">NN</kbd>' : k.split(' ').map(x => `<kbd class="kcap${x.length > 1 ? ' long' : ''}">${x}</kbd>`).join('<em>then</em>').replace(/(Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
+const keycaps = k => k === 'MOD Enter' ? '<kbd class="kcap long">Ctrl</kbd><em>/</em><kbd class="kcap long">Cmd</kbd><em>+</em><kbd class="kcap long">Enter</kbd>' : k === 'NN' ? '<kbd class="kcap long">NN</kbd>' : k.split(' ').map(x => `<kbd class="kcap${x.length > 1 ? ' long' : ''}">${x}</kbd>`).join('<em>then</em>').replace(/(Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
 const keysPage = () => heading('Keyboard Shortcuts', false)
-  + '<div class="kgrid">' + (c => '<div class="kcol">' + c(KEYS[0]) + c(KEYS[KEYS.length - 1]) + '</div><div class="kside">' + KEYS.slice(1, -1).map(c).join('') + '</div>')(([t, h, rows]) => `<section class="kcard"><header><span class="kti">${icon(KICON[t])}</span><div><h3>${t}</h3><small>${h}</small></div></header><div class="krows">${rows.map(([d, k, h]) => `<div class="krow"><span>${d}${h ? `<small>${h}</small>` : ''}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</div></section>`) + '</div>';
+  + '<div class="kgrid">' + [0, 5, 1, 2, 3, 4].map(i => { const [t, h, rows] = KEYS[i]; return `<section class="kcard k${i}"><header><span class="kti">${icon(KICON[t])}</span><div><h3>${t}</h3><small>${h}</small></div></header><div class="krows">${rows.map(([d, k, h]) => `<div class="krow"><span>${d}${h ? `<small>${h}</small>` : ''}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</div></section>`; }).join('') + '</div>';
 let MQ = '';
 function moreResults() {
   const words = MQ.toLowerCase().split(/\s+/).filter(Boolean), ok = (...f) => { const h = f.join(' ').toLowerCase(); return words.every(w => h.includes(w)); };
