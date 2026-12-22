@@ -535,15 +535,17 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .df:not(:has(*)){display:none}
 .kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px}.kbl+.kbl{border-top:1px solid var(--line)}.kbl>span:last-child{display:flex;gap:6px;align-items:center;flex:none;color:var(--mute);font-size:12.5px}
 @media(min-width:761px){#meav{border-radius:var(--d)}}
-.ksub{margin:-4px 0 18px;color:var(--mute);font-size:13.5px;line-height:1.5}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
-.kcard{background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;padding:6px 16px 8px}
+.kgrid{columns:300px;column-gap:12px}
+.kcard{display:inline-block;width:100%;box-sizing:border-box;margin:0 0 12px;break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;padding:6px 16px 8px}
 .kcard header{padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .kcard h3{margin:0;font:600 15px/1.3 Sora,sans-serif}.kcard header small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
 .krow{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:40px;padding:6px 0;font-size:13.5px}
 .krow+.krow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .kkeys{display:flex;align-items:center;gap:5px;flex:none}.kkeys em{font-style:normal;color:var(--mute);font-size:12px}
 .kcap{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--tint);color:var(--text);font:600 12.5px/1 Figtree,sans-serif}
-@media(max-width:420px){.kgrid{grid-template-columns:minmax(0,1fr)}}
 :root[data-theme=dark] .pcard>header h4{color:var(--text)}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .pcard>header h4{color:var(--text)}}
+.head+#morebody>.mgrp:first-child{margin-top:0}
+.krow small{display:block;margin-top:1px;color:var(--mute);font-size:12px}
+body[data-view=shortcuts] .top{display:none}
+@media(max-width:760px){body:not(.out)[data-view=shortcuts] .rail{display:none}body:not(.out)[data-view=shortcuts] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
