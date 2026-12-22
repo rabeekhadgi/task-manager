@@ -2,75 +2,33 @@
 (() => {
   const box = document.querySelector('#welcome .lp');
   if (!box) return;
-  const hero = box.closest('.wl-hero'), row = document.querySelector('.lp-x');
+  const row = document.querySelector('.lp-x');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const shown = () => document.body.classList.contains('out') && !document.hidden;
 
-  // a pill marks today, glides to the day you point at, then returns
-  const week = box.querySelector('.lp-week'), days = [...week.querySelectorAll('span')], today = new Date().getDay();
-  week.insertAdjacentHTML('beforeend', '<i class="lp-pill"></i>');
-  const mark = i => { week.style.setProperty('--d', i); days.forEach((d, n) => d.classList.toggle('sel', n === i)); };
-  days.forEach((d, i) => { d.addEventListener('pointerenter', () => mark(i)); d.addEventListener('click', () => mark(i)); });
-  week.addEventListener('pointerleave', () => mark(today));
-  mark(today);
+  box.querySelectorAll('.lp-week span')[new Date().getDay()].classList.add('now');
 
-  // a soft highlight follows you down the task list
-  const list = box.querySelector('.lp-tasks');
-  list.insertAdjacentHTML('beforeend', '<i class="lp-row-hi"></i>');
-  const hi = list.lastElementChild;
-  list.addEventListener('pointerover', e => {
-    const t = e.target.closest('.lp-t');
-    if (!t || e.pointerType !== 'mouse') return;
-    Object.assign(hi.style, { top: t.offsetTop + 'px', height: t.offsetHeight + 'px', opacity: 1 });
-  });
-  list.addEventListener('pointerleave', () => { hi.style.opacity = 0; });
-
-  // the leave balance counts up again, and its bar refills
-  const leave = box.children[2], num = leave.querySelector('strong').firstChild, bar = leave.querySelector('.lp-bar i');
-  let counting = false;
-  const count = () => {
-    if (calm || counting) return;
-    counting = true;
-    bar.style.transition = 'none'; bar.style.width = '0'; bar.offsetWidth;
-    bar.style.transition = ''; bar.style.width = '';
-    const from = performance.now();
-    const tick = now => {
-      const t = Math.max(0, Math.min(1, (now - from) / 900));
-      num.nodeValue = Math.round(11 * (1 - Math.pow(1 - t, 3))) + ' ';
-      if (t < 1) requestAnimationFrame(tick); else counting = false;
-    };
-    requestAnimationFrame(tick);
+  // the light eases after the mouse; the cards themselves never move
+  const cards = [...box.querySelectorAll('.lp-c')];
+  let aim = null, pos = null, running = false;
+  const glide = () => {
+    pos.x += (aim.x - pos.x) * .12;
+    pos.y += (aim.y - pos.y) * .12;
+    cards.forEach(c => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (pos.x - r.left).toFixed(1) + 'px');
+      c.style.setProperty('--my', (pos.y - r.top).toFixed(1) + 'px');
+    });
+    running = Math.abs(aim.x - pos.x) + Math.abs(aim.y - pos.y) > .5;
+    if (running) requestAnimationFrame(glide);
   };
-  leave.addEventListener('pointerenter', count);
-
-  // the holiday card swaps its date for a countdown while you are on it
-  const holiday = box.children[3], date = holiday.lastElementChild, written = date.textContent;
-  const left = Math.ceil((new Date(2027, 0, 15) - new Date()) / 864e5);
-  if (left > 0) {
-    holiday.addEventListener('pointerenter', () => { date.textContent = left === 1 ? 'Tomorrow' : `In ${left} days`; date.classList.add('lp-when'); });
-    holiday.addEventListener('pointerleave', () => { date.textContent = written; date.classList.remove('lp-when'); });
-  }
-
-  // the layers ease toward the mouse like a light spring
-  const aim = { x: 0, y: 0 }, pos = { x: 0, y: 0 }, speed = { x: 0, y: 0 };
-  let running = false;
-  const step3d = () => {
-    let moving = false;
-    for (const k of ['x', 'y']) {
-      speed[k] = (speed[k] + (aim[k] - pos[k]) * .02) * .84;
-      pos[k] += speed[k];
-      box.style.setProperty('--' + k, pos[k].toFixed(4));
-      if (Math.abs(speed[k]) > .0005 || Math.abs(aim[k] - pos[k]) > .002) moving = true;
-    }
-    if (moving) requestAnimationFrame(step3d); else running = false;
-  };
-  const tilt = (x, y) => { aim.x = x; aim.y = y; if (!running) { running = true; requestAnimationFrame(step3d); } };
-  hero.addEventListener('pointermove', e => {
+  box.addEventListener('pointermove', e => {
     if (calm || e.pointerType !== 'mouse') return;
-    const r = box.getBoundingClientRect(), near = v => Math.max(-1, Math.min(1, v));
-    tilt(near((e.clientX - r.left - r.width / 2) / r.width), near((e.clientY - r.top - r.height / 2) / r.height));
+    aim = { x: e.clientX, y: e.clientY };
+    if (!box.classList.contains('lit')) { pos = { ...aim }; box.classList.add('lit'); } // start under the mouse, not from the last spot
+    if (!running) { running = true; requestAnimationFrame(glide); }
   });
-  hero.addEventListener('pointerleave', () => tilt(0, 0));
+  box.addEventListener('pointerleave', () => box.classList.remove('lit'));
 
   // tasks tick themselves until the visitor taps one
   const tasks = [...box.querySelectorAll('.lp-t')];
