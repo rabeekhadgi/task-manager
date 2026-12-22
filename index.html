@@ -903,7 +903,7 @@ const MORE_G = [
       ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4', 'policies'],
       ['Client Directory', 'Details & links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2', 'clients']]],
     ['Help', [
-      ['Keyboard shortcuts', 'Keys and combinations', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', 'shortcuts']]]
+      ['Keyboard Shortcuts', 'Keys & combinations', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', 'shortcuts']]]
 ];
 const MORE_WORDS = { leave: 'request history balance casual sick annual', holidays: 'calendar festival days off', policies: 'rules handbook company', clients: 'directory contacts links deliverables', shortcuts: 'keyboard keys hotkeys help' };
 const moreTiles = (G = MORE_G) => {
@@ -911,17 +911,17 @@ const moreTiles = (G = MORE_G) => {
     `<button type="button" class="mtile"${go ? ` data-go="${go}"` : ''}><span class="mti">${icon(d)}</span><span class="mtx"><b>${n}</b><small>${s}</small></span></button>`).join('')}</div>`).join('');
 };
 const KEYS = [
-  ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard shortcuts', 'g k']]],
-  ['Tasks', 'My Tasks, Team Board and Archive', [['New task', '+'], ['Search', '/']]],
-  ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3'], ['Search', '/']]],
-  ['Add something new', 'On the page you are on', [['New holiday', '+'], ['Add holidays from a list', '+ +'], ['New leave request', '+'], ['New policy', '+'], ['New client', '+']]],
-  ['Search', 'Where a search box exists', [['Search tasks and notifications', '/'], ['Search policies', '/'], ['Search the More menu', '/']]],
-  ['Forms', 'While a form is open', [['Save', 'Ctrl Enter'], ['Close', 'Esc']]]
+  ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard Shortcuts', 'g k']]],
+  ['Create', 'Opens the form on the page you are on', [['New task', 'N', 'My Tasks, Team Board, Archive'], ['New leave request', 'N', 'Leave']]],
+  ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3']]],
+  ['Search', 'On any page with a search box', [['Start searching', '/']]],
+  ['Forms', 'While a form is open', [['Save', 'Ctrl Enter'], ['Close', 'Esc']]],
+  ['Admin only', 'Visible to everyone, works for admins', [['New holiday', 'N', 'Holidays'], ['Add holidays from a list', 'N N', 'Holidays, press N twice quickly'], ['New policy', 'N', 'Policies'], ['New client', 'N', 'Client Directory']]]
 ];
-const keycaps = k => k === '+ +' ? '<kbd class="kcap">+</kbd><em>twice</em>' : k.split(' ').map(x => `<kbd class="kcap">${x}</kbd>`).join('<em>then</em>').replace(/(<kbd class="kcap">Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
+const keycaps = k => k === 'N N' ? '<kbd class="kcap">N</kbd><em>twice</em>' : k.split(' ').map(x => `<kbd class="kcap">${x}</kbd>`).join('<em>then</em>').replace(/(<kbd class="kcap">Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
 const keysPage = () => heading('Keyboard shortcuts', false)
-  + '<p class="ksub">Shortcuts work when you are not typing in a field or in an open form. Add shortcuts only appear where you are allowed to add.</p><div class="kgrid">'
-  + KEYS.map(([t, h, rows]) => `<section class="kcard"><header><h3>${t}</h3><small>${h}</small></header>${rows.map(([d, k]) => `<div class="krow"><span>${d}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</section>`).join('') + '</div>';
+  + '<div class="kgrid">'
+  + KEYS.map(([t, h, rows]) => `<section class="kcard"><header><h3>${t}</h3><small>${h}</small></header>${rows.map(([d, k, h]) => `<div class="krow"><span>${d}${h ? `<small>${h}</small>` : ''}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</section>`).join('') + '</div>';
 let MQ = '';
 function moreResults() {
   const words = MQ.toLowerCase().split(/\s+/).filter(Boolean), ok = (...f) => { const h = f.join(' ').toLowerCase(); return words.every(w => h.includes(w)); };
@@ -932,8 +932,8 @@ function moreResults() {
   const pol = ((P.list) || []).filter(p => p.status !== 'Draft' || P.admin).filter(p => ok(p.title, p.category, p.summary || '')).map(p => tile(ic('policies'), p.title, p.category || 'Policy', `data-mr="policy|${esc(p.title)}"`));
   const cli = (typeof cdAll === 'function' ? cdAll() : []).filter(c => ok(c.displayName, c.legalName || '')).map(c => tile(ic('clients'), c.displayName, c.status === 'Past' ? 'Past client' : 'Client', `data-mr="client|${esc(c.id)}"`));
   const hol = hAll().filter(h => ok(h.name, h.group || '', h.ad_date)).map(h => tile(ic('holidays'), h.name, shortDay(h.ad_date), 'data-mr="holiday|"'));
-  const keys = KEYS.flatMap(([g, , rows]) => rows.filter(([d, k]) => ok(d, k, g, 'keyboard shortcut')).map(([d, k]) => tile(ic('shortcuts'), d, `${g} · ${k.replace(/ /g, ' then ')}`, 'data-mr="keys|"')));
-  return sec('Pages', pages) + sec('Policies', pol) + sec('Clients', cli) + sec('Holidays', hol) + sec('Keyboard shortcuts', keys) || `<p class="empty">Nothing in More matches “${esc(MQ)}”.</p>`;
+  const keys = KEYS.flatMap(([g, , rows]) => rows.filter(([d, k]) => ok(d, k, g, 'keyboard shortcut')).map(([d, k]) => tile(ic('shortcuts'), d, `${g} · ${k}`, 'data-mr="keys|"')));
+  return sec('Pages', pages) + sec('Policies', pol) + sec('Clients', cli) + sec('Holidays', hol) + sec('Keyboard Shortcuts', keys) || `<p class="empty">Nothing in More matches “${esc(MQ)}”.</p>`;
 }
 const moreBody = () => MQ ? moreResults() : moreTiles();
 document.addEventListener('input', e => { if (e.target.id !== 'mq') return; MQ = e.target.value.trim(); if (page === 'more' && $('morebody')) $('morebody').innerHTML = moreBody(); });
@@ -2023,10 +2023,10 @@ document.addEventListener('mouseup', () => {
 document.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('blur', endTouch);
 document.addEventListener('contextmenu', e => { if (tp) e.preventDefault(); });
-// Shortcuts. +: add (task, holiday, leave request, policy, client), ++: holidays from a list, /: search, g then a letter: go to a page, 1 2 3: notification tabs, g then k: this list
+// Shortcuts. N: add (task, holiday, leave request, policy, client), N N: holidays from a list, /: search, g then a letter: go to a page, 1 2 3: notification tabs, g then k: this list
 const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more', k: 'shortcuts' };
 let gAt = 0, plusAt = 0;
-const isPlus = e => e.key === '+' || e.key === '=';
+const isAdd = e => e.key === 'n' || e.key === 'N';
 document.addEventListener('keydown', e => {
   if ($('lb').open) {
     if (e.key === 'ArrowLeft') $('lb').querySelector('[data-prev]')?.click();
@@ -2035,7 +2035,7 @@ document.addEventListener('keydown', e => {
   }
   const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) { if ($('dlg').open && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
-  if (S && isPlus(e) && !typing && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second + : switch the open form to "From a list"
+  if (S && isAdd(e) && !typing && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second N: switch the open form to "From a list"
     e.preventDefault(); plusAt = 0; $('hdlg').querySelector('[data-hmode="list"]')?.click(); return;
   }
   if (!S || typing || document.querySelector('dialog[open]')) return;
@@ -2048,7 +2048,7 @@ document.addEventListener('keydown', e => {
   }
   gAt = 0;
   if (k === 'g') { gAt = now; return; }
-  if (isPlus(e)) {
+  if (isAdd(e)) {
     const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]' }[page];
     if (!add) return;
     e.preventDefault(); plusAt = now;
