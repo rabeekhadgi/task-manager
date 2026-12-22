@@ -111,10 +111,10 @@ function lvTeamHtml(fy) {
 }
 function leavePage() {
   const L = lvD();
-  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)} · ${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new>${icon(PATH.plus)}Request Leave</button></div>` : ''}</div>`;
+  const title = fy => `<div class="head"><div><h2 class="title">Leave</h2>${fy ? `<small class="lvfy">FY ${esc(fy.label)}<b style="margin:0 6px;font-size:1.5em;line-height:0;font-weight:400">•</b>${esc(lvFyText(fy))}</small>` : ''}</div>${fy ? `<div class="actions"><button type="button" class="main" data-lv-new>${icon(PATH.plus)}Request Leave</button></div>` : ''}</div>`;
   if (!L) return title(null) + '<p class="empty">Leave is not ready yet. Deploy the new Code.gs and LeaveModule.gs as a new version.</p>';
   const fy = L.fy;
-  if (!fy) return title(null) + `<p class="empty">The leave year is not set up yet.${S.me.role === 'Admin' || L.approver ? ' Add this fiscal year in the LeaveSettings tab of your sheet.' : ' Ask the admin to set it up.'}</p>`;
+  if (!fy) return title(null) + `<p class="empty">The leave year is not set up yet.${isAdmin(S.me) || L.approver ? ' Add this fiscal year in the LeaveSettings tab of your sheet.' : ' Ask the admin to set it up.'}</p>`;
   const me = S.me.email, b = lvBal(me, fy.label), approver = L.approver;
   const unpaid = lvReqs().filter(r => r.requester === me && r.fy === fy.label && r.status === 'Approved' && r.unpaid);
   const unpaidDays = unpaid.reduce((s, r) => s + r.unpaid, 0);
@@ -147,17 +147,21 @@ const lvX = `<button class="icon" type="button" data-lv-x aria-label="Close" tit
 
 function lvDetailHtml(r) {
   const me = S.me.email, mine = r.requester === me, pending = r.status === 'Pending', decide = pending && lvIsApprover() && !mine;
-  const kv = (k, v, cls = '') => v ? `<div class="lvkv ${cls}"><span>${k}</span><b>${v}</b></div>` : '';
-  const also = lvAlso(r), b = decide ? lvBal(r.requester, r.fy) : null;
-  const decided = r.status === 'Pending' ? '' : `${esc(name(r.decidedBy))}${r.decidedAt ? ' · ' + esc(fmtAt(r.decidedAt)) : ''}`;
+  const also = lvAlso(r), b = decide ? lvBal(r.requester, r.fy) : null, lim = (LVT[r.type] || {}).limit;
+  const part = (d, o) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', o);
+  const day = (label, d) => `<div class="lvdd"><small>${label}</small><b>${part(d, { day: 'numeric' })}</b><span>${part(d, { month: 'short', year: 'numeric' })}</span><small>${part(d, { weekday: 'long' })}</small></div>`;
+  const dates = r.from === r.to ? day('On', r.from) : day('From', r.from) + '<i aria-hidden="true">→</i>' + day('To', r.to);
+  const sec = (title, body) => `<h3 class="mgrp">${title}</h3>${body}`;
   return `<div class="dh"><h2>${esc(lvLabel(r.type))}</h2>${lvX}</div>
   <div class="db lvview">
     <div class="lvtop">${avatar(r.requester)}<div><b>${esc(mine ? 'You' : name(r.requester))}</b><small>Requested ${esc(fmtAt(r.requestedAt))}</small></div><span class="htag ${lvTag(r.status)}">${esc(r.status)}</span></div>
-    <div class="lvkvs">${kv('Dates', esc(lvSpan(r)))}${kv('Days of leave', String(r.days))}${r.unpaid ? kv('Unpaid days', r.unpaid + ' · deducted from salary', 'lvbad') : ''}</div>
-    ${kv('Reason', esc(r.reason), 'lvwide')}
-    ${decide && b && LVT[r.type].limit ? kv(esc(name(r.requester)) + '’s ' + r.type.toLowerCase() + ' leave', `${lvLeft(b, r.type)} left of ${LVT[r.type].limit} this year`, 'lvwide') : ''}
-    ${also.length ? kv('Also off at the same time', also.map(x => esc(name(x.requester)) + ', ' + esc(lvSpan(x))).join('<br>'), 'lvwide') : ''}
-    ${!pending ? kv(r.status === 'Cancelled' ? 'Cancelled' : r.status, decided, 'lvwide') : ''}
+    <div class="lvdbox"><div class="lvdds">${dates}</div>
+      <div class="lvdsum"><span>Days of leave</span><b>${r.days}</b></div>
+      ${r.unpaid ? `<div class="lvdsum lvbad"><span>Unpaid, deducted from salary</span><b>${r.unpaid}</b></div>` : ''}</div>
+    ${r.reason ? sec('Reason', `<p class="lvdtext">${esc(r.reason)}</p>`) : ''}
+    ${decide && b && lim ? sec(esc(r.type) + ' leave balance', `<div class="lvdtext"><b>${lvLeft(b, r.type)}</b> left of ${lim} this year<div class="track"><i style="width:${Math.min(100, b[r.type].used / lim * 100)}%"></i></div></div>`) : ''}
+    ${also.length ? sec('Also off at the same time', `<div class="lvteam">${also.map(x => `<div class="lvtr">${avatar(x.requester)}<b>${esc(name(x.requester))}</b><small>${esc(lvSpan(x))}</small></div>`).join('')}</div>`) : ''}
+    ${!pending ? sec(esc(r.status) + ' by', `<div class="lvteam"><div class="lvtr">${avatar(r.decidedBy)}<b>${esc(name(r.decidedBy))}</b><small>${r.decidedAt ? esc(fmtAt(r.decidedAt)) : ''}</small></div></div>`) : ''}
   </div>
   <div class="df"><button type="button" data-lv-x>Close</button>
     ${decide ? `<button type="button" data-lv-d="reject" data-lv-id="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-d="approve" data-lv-id="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button>` : ''}
@@ -180,7 +184,7 @@ function lvFormHtml() {
   return `<div class="dh"><h2>Request Leave</h2>${lvX}</div>
   <div class="db lvform">
     <div class="fld"><label>Type of leave</label><div class="seg lvseg" id="lv-types" role="group" aria-label="Type of leave">${main}${more}</div><p class="small lvhint" id="lv-thint"></p>
-      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><span class="lvti">${icon(LVT[t].d)}</span><span><b>${t}</b><small>${esc(LVT[t].hint)}</small></span></button>`).join('')}</div></div>
+      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><span class="lvti">${icon(LVT[t].d)}</span><span><b>${t}</b></span></button>`).join('')}</div></div>
     <div class="fld"><label>Dates</label><div class="sel lvrange" data-x="1"><button type="button" class="selbtn" id="lv-dbtn" aria-label="Choose leave dates">${icon(PATH.cal)}<span class="ph">Select a day or a range</span></button><div class="datepop" popover="manual" hidden></div></div></div>
     <div id="lv-sum"></div>
     <div class="fld"><label for="lv-reason">Reason</label><textarea id="lv-reason" rows="3" maxlength="300" placeholder="A short reason"></textarea></div>
@@ -282,7 +286,9 @@ function lvRangePicker(box) {
   pop.onpointerup = e => { const d = dayAt(e), first = pressed; pressed = false; if (start && d && (!first || d !== start)) apply(d < start ? d : start, d < start ? start : d); };
   pop.onpointercancel = () => { pressed = false; };
   const paint = () => {
-    pop.innerHTML = `<div class="cal"></div><small class="rh"></small>`;
+    pop.innerHTML = `<div class="cal"></div><small class="rh"></small>${LF.from ? '<button type="button" class="clear">Clear date</button>' : ''}`;
+    const clear = pop.querySelector('.clear');
+    if (clear) clear.onclick = e => { e.stopPropagation(); e.preventDefault(); start = ''; apply('', ''); };
     const { min, max } = bounds(), from = start || LF.from, to = start || LF.to;
     calendar(pop.querySelector('.cal'), to || from, min, max, d => {
       if (!start) { start = d; paint(); return; }
