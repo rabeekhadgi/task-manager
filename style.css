@@ -62,7 +62,7 @@ body.out{background:var(--bg)}
 #welcome h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px}#welcome h1 em{font-style:normal;color:var(--text)}
 .wl-cta{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:30px}
 #signin{position:relative;width:240px;height:40px;overflow:hidden;border-radius:99px}
-#signin>*{opacity:0}#signin.ready>*{opacity:1;transition:opacity .25s}
+#signin>*{opacity:0}#signin.ready>*{opacity:1}
 #signin:not(.ready)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 /* sign-in page: everything is in place from the first frame */
 #welcome .wl-copy>*,#welcome .lp-c{animation:none}
@@ -544,8 +544,8 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .krow{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:40px;padding:6px 0;font-size:13.5px}
 .krow+.krow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .kkeys{display:flex;align-items:center;gap:5px;flex:none}.kkeys em{font-style:normal;color:var(--mute);font-size:12px}
-.kcap{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--tint);color:var(--text);font:600 12.5px/1 Figtree,sans-serif;text-transform:uppercase}
-.kcap.long{width:auto;min-width:26px;padding:0 8px;text-transform:none}
+.kcap{display:inline-grid;place-items:center;width:27px;height:27px;padding:1px 0 0;box-sizing:border-box;border:1px solid var(--line);box-shadow:0 1px 0 var(--line);border-radius:7px;background:var(--tint);color:var(--text);font:600 12.5px/1 Figtree,sans-serif;text-transform:uppercase}
+.kcap.long{width:auto;min-width:27px;padding:1px 8px 0;text-transform:none}
 :root[data-theme=dark] .pcard>header h4{color:var(--text)}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .pcard>header h4{color:var(--text)}}
 .head+#morebody>.mgrp:first-child{margin-top:0}
