@@ -163,7 +163,7 @@ function lvDetailHtml(r) {
     ${also.length ? sec('Also off at the same time', `<div class="lvteam">${also.map(x => `<div class="lvtr">${avatar(x.requester)}<b>${esc(name(x.requester))}</b><small>${esc(lvSpan(x))}</small></div>`).join('')}</div>`) : ''}
     ${!pending ? sec(esc(r.status) + ' by', `<div class="lvteam"><div class="lvtr">${avatar(r.decidedBy)}<b>${esc(name(r.decidedBy))}</b><small>${r.decidedAt ? esc(fmtAt(r.decidedAt)) : ''}</small></div></div>`) : ''}
   </div>
-  <div class="df"><button type="button" data-lv-x>Close</button>
+  <div class="df">
     ${decide ? `<button type="button" data-lv-d="reject" data-lv-id="${esc(r.id)}">${icon(PATH.x)}Reject</button><button type="button" class="main" data-lv-d="approve" data-lv-id="${esc(r.id)}">${icon(LV_PATH.ok)}Approve</button>` : ''}
     ${mine && pending ? `<button type="button" class="pdel" data-lv-cancel="${esc(r.id)}">Cancel request</button>` : ''}
   </div>`;
@@ -286,7 +286,7 @@ function lvRangePicker(box) {
   pop.onpointerup = e => { const d = dayAt(e), first = pressed; pressed = false; if (start && d && (!first || d !== start)) apply(d < start ? d : start, d < start ? start : d); };
   pop.onpointercancel = () => { pressed = false; };
   const paint = () => {
-    pop.innerHTML = `<div class="cal"></div><small class="rh"></small>${LF.from ? '<button type="button" class="clear">Clear date</button>' : ''}`;
+    pop.innerHTML = `<div class="cal"></div><small class="rh"></small><button type="button" class="clear">Clear date</button>`;
     const clear = pop.querySelector('.clear');
     if (clear) clear.onclick = e => { e.stopPropagation(); e.preventDefault(); start = ''; apply('', ''); };
     const { min, max } = bounds(), from = start || LF.from, to = start || LF.to;
