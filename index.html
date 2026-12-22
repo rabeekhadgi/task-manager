@@ -10,26 +10,10 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://accounts.google.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>
-// Sign-in page only: show it once the fonts and logo are ready, so nothing changes after it appears
-(function () {
-  var css = new Promise(function (done) { window.fontsCss = done; });
-  try { if (localStorage.getItem('token')) return; } catch (e) {}
-  var root = document.documentElement, show = function () { root.classList.remove('boot'); };
-  root.classList.add('boot');
-  var fonts = css.then(function () {
-    return Promise.all(['600 1em Sora', '700 1em Sora', '400 1em Figtree', '500 1em Figtree', '600 1em Figtree', '700 1em Figtree'].map(function (f) { return document.fonts.load(f); }));
-  });
-  var logo = new Image(); logo.src = 'https://files.catbox.moe/pbs18a.png';
-  Promise.all([fonts, logo.decode()]).then(show, show);
-  setTimeout(show, 2500); // a slow network never leaves the page blank for long
-})();
-</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" media="print" onload="this.media='all';fontsCss()" onerror="fontsCss()">
+<link rel="stylesheet" href="fonts.css?v=1">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=44">
+<link rel="stylesheet" href="style.css?v=45">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
