@@ -62,9 +62,10 @@ body.out{background:var(--bg)}
 #welcome h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px}#welcome h1 em{font-style:normal;color:var(--text)}
 .wl-cta{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:30px}
 #signin{position:relative;height:40px;overflow:hidden;border-radius:99px}
-#signin:not(.ready){width:185px}#signin:not(.ready)>*{width:max-content}
-#signin>*{opacity:0}#signin.ready>*{opacity:1}
-#signin:not(.ready)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+#signin:not(.ready){width:184px}#signin:not(.ready)>*{width:max-content}
+#signin>*{opacity:0;transition:opacity .3s}#signin.ready>*{opacity:1}
+#signin::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .3s;border-radius:inherit;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+#signin.ready::after{opacity:0}
 /* sign-in page: everything is in place from the first frame */
 #welcome .wl-copy>*,#welcome .lp-c{animation:none}
 #welcome{transition:opacity .2s}.boot #welcome{opacity:0;transition:none}
