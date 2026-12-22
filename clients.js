@@ -232,7 +232,7 @@ function cdDetailHtml(c) {
     ${dels ? sec('Deliverables', `<div class="cddls">${dels}</div>`) : ''}
     ${c.notes ? sec('Notes', `<p class="cdnotes">${esc(c.notes)}</p>`) : ''}
   </div>
-  <div class="df"><button type="button" data-cd-x>Close</button>
+  <div class="df">
     ${admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="pdel" data-cd-del>Delete</button><button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>` : ''}
   </div>`;
 }
