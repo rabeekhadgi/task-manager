@@ -535,14 +535,16 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .df:not(:has(*)){display:none}
 .kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px}.kbl+.kbl{border-top:1px solid var(--line)}.kbl>span:last-child{display:flex;gap:6px;align-items:center;flex:none;color:var(--mute);font-size:12.5px}
 @media(min-width:761px){#meav{border-radius:var(--d)}}
-.kgrid{columns:300px;column-gap:12px}
-.kcard{display:inline-block;width:100%;box-sizing:border-box;margin:0 0 12px;break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;padding:6px 16px 8px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:stretch}
+.kcard.wide{grid-column:1/-1}.kcard.wide .krows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:32px}.kcard.wide .krow+.krow{border-top:0}
+.kcard{box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);box-shadow:0 1px 2px #0000000d;padding:6px 16px 8px}
 .kcard header{padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .kcard h3{margin:0;font:600 15px/1.3 Sora,sans-serif}.kcard header small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
 .krow{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:40px;padding:6px 0;font-size:13.5px}
 .krow+.krow{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .kkeys{display:flex;align-items:center;gap:5px;flex:none}.kkeys em{font-style:normal;color:var(--mute);font-size:12px}
-.kcap{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--tint);color:var(--text);font:600 12.5px/1 Figtree,sans-serif}
+.kcap{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;box-sizing:border-box;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--tint);color:var(--text);font:600 12.5px/1 Figtree,sans-serif;text-transform:uppercase}
+.kcap.long{width:auto;min-width:26px;padding:0 8px;text-transform:none}
 :root[data-theme=dark] .pcard>header h4{color:var(--text)}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .pcard>header h4{color:var(--text)}}
 .head+#morebody>.mgrp:first-child{margin-top:0}
