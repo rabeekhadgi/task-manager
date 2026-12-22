@@ -15,8 +15,8 @@
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=43">
-<link rel="stylesheet" href="clients.css?v=6"><!-- [CLIENT-DIR] Client Directory styles -->
-<link rel="stylesheet" href="leave.css?v=4"><!-- [LEAVE] -->
+<link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
+<link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -97,8 +97,8 @@ html.sliding main{overflow-x:clip}
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p><ul id="askl" class="askl" hidden></ul></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
-<script defer src="clients.js?v=7"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=7"></script><!-- [LEAVE] -->
+<script defer src="clients.js?v=8"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
+<script defer src="leave.js?v=8"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -222,8 +222,8 @@ const lateOn = t => t.status === 'Done' ? '' : isPost(t) && t.postOn && t.postOn
 // why this person cannot move a task to that status ('' when they can)
 function blocked(t, to) {
   if (to === t.status) return '';
-  const me = S.me.email, admin = S.me.role === 'Admin', rev = admin || me === (t.reviewer || t.creator || me), pub = admin || me === t.creator || me === pubOf(t);
-  if (!isPost(t)) return to === 'Approved' ? 'Only posting tasks use Approved.' : to === 'Done' && !rev ? 'Only the reviewer can mark this Done. Move it to In Review.' : '';
+  const me = S.me.email, admin = isAdmin(S.me), rev = admin || me === (t.reviewer || t.creator || me), pub = admin || me === t.creator || me === pubOf(t);
+  if (!isPost(t)) return to === 'Approved' ? (rev ? '' : 'Only the reviewer can approve this.') : to === 'Done' && !rev ? 'Only the reviewer can mark this Done. Move it to In Review.' : '';
   if (to === 'Approved') return rev || (t.status === 'Done' && pub) ? '' : 'Only the reviewer can approve this.';
   if (to === 'Done') return t.status !== 'Approved' ? 'Approve it before marking it Done.' : pub ? '' : 'Only the publisher can mark this Done.';
   return '';
@@ -369,6 +369,7 @@ function board(list) {
   }).join('') + '</div>';
 }
 const heading = (title, add = true) => `<div class="head"><div><h2 class="title">${esc(title)}</h2></div>${add ? `<div class="actions"><button class="main" data-new title="Shortcut: N">${icon(PATH.plus)}New Task</button></div>` : ''}</div>`;
+const isActive = n => !cdAll().some(c => c.name === n && c.status === 'Past');
 const clientList = () => [...new Set(S.clients.concat(S.tasks.map(t => t.client).filter(Boolean)))];
 const addDays = (d, n) => { const x = new Date(d + 'T00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const anyFilter = () => F.who || F.priority || F.client || F.late;
@@ -380,7 +381,7 @@ function filtered() {
 }
 function filters() {
   const pick = (key, all, list, label) => `<select data-f="${key}" class="${F[key] ? 'act' : ''}" aria-label="${all}"><option value="">${all}</option>${options(list, F[key], label)}</select>`;
-  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList())}${pick('priority', 'All priorities', S.priorities)}
+  return `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${page === 'team' ? pick('who', 'Everyone', S.members.map(m => m.email), name) : ''}${pick('client', 'All clients', clientList().filter(isActive))}${pick('priority', 'All priorities', S.priorities)}
   <label class="chip"><input type="checkbox" data-f="late" ${F.late ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Overdue only">Overdue only</span></label><button id="clr" class="clear" data-clear ${anyFilter() ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`;
 }
 // Archive: tasks completed before this week, newest first
@@ -393,7 +394,7 @@ function archiveRows() {
   const list = all.filter(t => (!A.who || t.assignee === A.who) && (!A.client || t.client === A.client)
     && (!A.from || t.completedAt.slice(0, 10) >= A.from) && (!A.to || t.completedAt.slice(0, 10) <= A.to))
     .sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-  if (!list.length) return `<p class="empty">${all.length ? 'No completed tasks match these filters.' : 'Nothing here yet. Tasks completed in earlier weeks will show up here.'}</p>`;
+  if (!list.length) return `<p class="empty">${all.length ? 'No completed tasks match these filters.' : 'Nothing here yet. Previously completed tasks will show up here.'}</p>`;
   return `<p class="sub acount">${list.length} completed ${list.length === 1 ? 'task' : 'tasks'}</p><div class="arch">` + list.map(t => {
     const info = [t.client, isPost(t) && t.completedBy ? 'Posted by ' + name(t.completedBy) : '', t.createdAt ? 'Created ' + dateFull(t.createdAt.slice(0, 10)) : ''].filter(Boolean).join(' · ');
     return `<button class="arow" data-id="${esc(t.id)}"><span class="ack">${icon('M5 12l5 5L20 7')}</span><span class="atx"><b title="${esc(t.title)}">${esc(t.title)}</b><small>${esc(info)}</small></span><span class="adt">${t.completedAt ? esc(dateFull(t.completedAt.slice(0, 10))) : ''}</span>${avatar(t.assignee)}</button>`;
@@ -412,15 +413,24 @@ function setTheme(k) {
   try { k === 'system' ? localStorage.removeItem('theme') : localStorage.setItem('theme', k); } catch (e) {}
   k === 'system' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.dataset.theme = k;
 }
+const isAdmin = m => m.role === 'Admin' || m.role === 'Super Admin';
 function settings() {
-  const admin = S.me.role === 'Admin';
+  const admin = isAdmin(S.me);
   return heading('Settings', false)
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
     + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div><div class="clist">'
-      + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)}</small></span>${m.email !== S.me.email ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
+      + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
       + '</div></section>' : '');  // [CLIENT-DIR] old Clients panel removed, clients are managed in the Client Directory page
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-role]'), m = b && S.members.find(x => x.email === b.dataset.role);
+  if (!m) return;
+  const d = { email: m.email, name: m.name, username: m.username, role: m.role === 'Admin' ? 'Member' : 'Admin' };
+  m.role = d.role; change('member', d); b.textContent = d.role === 'Admin' ? 'Make member' : 'Make admin';
+  b.previousElementSibling.querySelector('small').textContent = `@${m.username} · ${m.email} · ${d.role}`;
+});
 
 // ---------- Holidays ----------
 const H_MONTHS = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
@@ -433,7 +443,7 @@ const bsLong = h => `${dayName(h.ad_date)}, ${h.bs_month} ${h.bs_date}, ${h.bs_y
 const daysTo = d => Math.round((hDate(d) - hDate(today())) / 864e5);
 const inDays = n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 0 ? `In ${n} days` : `${-n} days ago`;
 const hid = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const hTags = h => (h.group ? `<span class="htag">${esc(h.group)}</span>` : '') + (h.applies_to === 'Celebrants' ? '<span class="htag">Celebrants only</span>' : '') + (h.status === 'Estimated' ? '<span class="htag est">Estimated</span>' : '');
+const hTags = h => (h.group ? `<span class="htag">${esc(h.group)}</span>` : '') + (h.applies_to === 'Celebrants' ? '<span class="htag">Celebrants only</span>' : '') + '';
 // One icon for every holiday: a sunset over the sea
 const HOL_ICON = 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0';
 const WARN = 'M12 4l9 16H3zM12 10v4M12 17h.01';
@@ -484,7 +494,7 @@ const hChips = p => [
   [p.skipped.length, 'skip', n => n + ' skipped']
 ].filter(c => c[0]).map(c => `<span class="htag ${c[1]}">${c[2](c[0])}</span>`).join('');
 function holidaysPage() {
-  const admin = S.me.role === 'Admin', list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = list.filter(h => h.status === 'Estimated').length;
+  const admin = isAdmin(S.me), list = hAll(), t0 = today(), next = list.find(h => h.ad_date >= t0), est = 0;
   const head = `<div class="head"><div><h2 class="title">Holidays</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-hadd>${icon(PATH.plus)}Add Holiday</button></div>` : ''}</div>`;
   const card = next
     ? `<div class="hnext"><span class="hico">${icon(HOL_ICON)}</span><div class="hbody"><small>Next holiday</small><b>${esc(next.name)}</b><div class="when"><span>${esc(bsLong(next))} BS<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>${inDays(daysTo(next.ad_date))}</span></div></div></div>`
@@ -505,7 +515,6 @@ function tidyHoliday(raw) {
   if (!/^\d{4}$/.test(h.bs_year)) return { error: 'Nepali year must be 4 digits.' };
   if (!(n >= 1 && n <= 32) || n % 1) return { error: 'Nepali day must be from 1 to 32.' };
   if (!['Everyone', 'Celebrants'].includes(h.applies_to)) return { error: 'Applies to must be Everyone or Celebrants.' };
-  if (!['Confirmed', 'Estimated'].includes(h.status)) return { error: 'Status must be Confirmed or Estimated.' };
   h.bs_month = month; h.bs_date = String(n); h.day = dayName(h.ad_date);
   return { h };
 }
@@ -517,7 +526,7 @@ function parseHolidays(text) {
     const c = line.split('\t').map(x => x.trim());
     if (/^(id|bs_year)$/i.test(c[0])) return; // the header row
     const o = /^\d{4}$/.test(c[0]) && isNaN(c[1]) ? 0 : 1; // 1 when the id column came along
-    const r = tidyHoliday({ id: hid(), bs_year: c[o], bs_month: c[o + 1], bs_date: c[o + 2], ad_date: c[o + 3], name: c[o + 5], group: c[o + 6], applies_to: c[o + 7], status: c[o + 8] });
+    const r = tidyHoliday({ id: hid(), bs_year: c[o], bs_month: c[o + 1], bs_date: c[o + 2], ad_date: c[o + 3], name: c[o + 5], group: c[o + 6], applies_to: c[o + 7] });
     r.error ? errors.push(`Line ${i + 1}${c[o + 5] ? ' (' + c[o + 5] + ')' : ''}: ${r.error}`) : rows.push(r.h);
   });
   return { rows, errors };
@@ -530,10 +539,9 @@ function holidayForm(h) {
   ${fld('English date', 'hf-ad', `<input type="date" data-hol id="hf-ad" value="${esc(h.ad_date)}"><small class="small" id="hf-day">${h.ad_date ? dayName(h.ad_date) : ''}</small>`)}
   <div class="hrow2">${fld('Nepali month', 'hf-month', `<select id="hf-month"><option value="">Select month</option>${options(H_MONTHS, h.bs_month)}</select>`)}${fld('Nepali day', 'hf-bsd', `<input id="hf-bsd" type="number" min="1" max="32" value="${esc(h.bs_date)}">`)}${fld('Nepali year', 'hf-year', `<input id="hf-year" type="number" min="2000" max="2200" value="${esc(h.bs_year)}">`)}</div>
   ${fld('Group', 'hf-group', `<select id="hf-group">${options(['', 'Dashain', 'Tihar'], h.group, x => x || 'None')}</select>`)}
-  ${fld('Applies to', 'hf-for', `<select id="hf-for">${options(['Everyone', 'Celebrants'], h.applies_to, x => x === 'Celebrants' ? 'Celebrants only (shown to everyone with a tag)' : 'Everyone')}</select>`)}
-  ${fld('Status', 'hf-status', `<select id="hf-status">${options(['Confirmed', 'Estimated'], h.status)}</select>`)}`;
+  ${fld('Applies to', 'hf-for', `<select id="hf-for">${options(['Everyone', 'Celebrants'], h.applies_to, x => x === 'Celebrants' ? 'Celebrants only' : 'Everyone')}</select>`)}`;
 }
-const bulkForm = () => `<p class="small">In your Sheet, select the rows of the Holidays tab (columns A to J), copy them, and paste here. The header row is optional.</p>
+const bulkForm = () => `<p class="small">In your Sheet, select the rows of the Holidays tab (columns A to I), copy them, and paste here. The header row is optional.</p>
   <div class="fld"><textarea id="hb-text" rows="9" spellcheck="false" aria-label="Pasted holidays">${esc(HB.text)}</textarea></div>
   <label class="hchk"><input type="checkbox" id="hb-replace" ${HB.replace ? 'checked' : ''}> Replace all current holidays</label><div id="hb-pre" class="hpre"></div>`;
 // Edit one existing holiday
@@ -544,7 +552,7 @@ function openHoliday(h) {
 // Add: one holiday, or a whole list pasted from the Sheet
 function openAdd(mode = 'one') {
   const one = mode === 'one', last = hAll().slice(-1)[0] || {};
-  const h = { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone', status: 'Confirmed' };
+  const h = { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone' };
   const seg = `<div class="seg hseg" role="group" aria-label="How to add">${[['one', 'One holiday', PATH.plus], ['list', 'From a list', 'M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1zM8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 11h6M9 14.5h6M9 18h3.5']].map(([k, l, d]) => `<button type="button" data-hmode="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${icon(d)}${l}</button>`).join('')}</div>`;
   $('hdlg').innerHTML = `<div class="dh"><h2>Add holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
   <div class="df"><button type="button" data-hx>Cancel</button>${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>Preview</button>`}</div>`;
@@ -595,7 +603,7 @@ document.addEventListener('click', e => {
   if (d.hdel) { const h = find(d.hdel); return h && ask('Remove this holiday?', h.name + ' will be removed from the list.', 'Remove').then(ok => { if (!ok) return; S.holidays = S.holidays.filter(x => x.id !== h.id); change('holiday', { op: 'remove', id: h.id }); }); }
   if ('hconfirm' in d) return ask('Confirm all holidays?', 'Every holiday marked Estimated will become Confirmed.', 'Confirm').then(ok => { if (!ok) return; S.holidays.forEach(h => { h.status = 'Confirmed'; }); change('holiday', { op: 'confirm' }); });
   if ('hsave' in d) {
-    const r = tidyHoliday({ id: $('hf-id').value, name: $('hf-name').value, ad_date: $('hf-ad').value, bs_year: $('hf-year').value, bs_month: $('hf-month').value, bs_date: $('hf-bsd').value, group: $('hf-group').value, applies_to: $('hf-for').value, status: $('hf-status').value });
+    const r = tidyHoliday({ id: $('hf-id').value, name: $('hf-name').value, ad_date: $('hf-ad').value, bs_year: $('hf-year').value, bs_month: $('hf-month').value, bs_date: $('hf-bsd').value, group: $('hf-group').value, applies_to: $('hf-for').value });
     if (r.error) return toast(r.error);
     const editing = (S.holidays || []).some(x => x.id === r.h.id), notes = clashes(r.h, (S.holidays || []).filter(x => x.id !== r.h.id));
     const save = () => { S.holidays = (S.holidays || []).filter(x => x.id !== r.h.id).concat(r.h); $('hdlg').close(); toast('Holiday saved'); change('holiday', { op: 'save', h: r.h }); };
@@ -731,7 +739,7 @@ const P_ICON = {
 };
 const P_SHIELD = P_ICON['Safety and health'], P_INFO = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01';
 const pIcon = c => icon(P_ICON[c] || PATH.file);
-const pAdmin = () => S.me.role === 'Admin';
+const pAdmin = () => isAdmin(S.me);
 async function loadPolicies() {
   if (P.busy) return;
   P.busy = true;
@@ -810,7 +818,7 @@ function policiesPage() {
   const admin = pAdmin(), drafts = P.list.filter(p => p.status === 'Draft').length;
   const latest = P.list.map(p => p.updatedAt).sort().pop() || '';
   const head = `<div class="head"><div><h2 class="title">Policies</h2></div>${admin ? `<div class="actions"><button type="button" class="main" data-pnew>${icon(PATH.plus)}New Policy</button></div>` : ''}</div>`;
-  const hero = `<div class="hnext phero"><span class="hico">${icon(P_SHIELD)}</span><div class="hbody"><small>Becorp Workspace</small><b>How we work at Becorp</b><div class="when"><span>${plural(P.list.length, 'policy').replace('policys', 'policies')} in ${pCats().length} sections${latest ? '<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>Updated ' + esc(latest.slice(0, 10)) : ''}</span></div></div></div>`;
+  const hero = `<div class="hnext phero"><span class="hico">${icon(P_SHIELD)}</span><div class="hbody"><b>How we work at Becorp</b><div class="when"><span>${plural(P.list.length, 'policy').replace('policys', 'policies')} in ${pCats().length} sections${latest ? '<b style="margin:0 2px;font-size:1.5em;line-height:0;font-weight:400">•</b>Updated ' + esc(latest.slice(0, 10)) : ''}</span></div></div></div>`;
   const note = admin && drafts ? `<div class="confirm hconf"><p>${drafts} polic${drafts > 1 ? 'ies are' : 'y is'} a Draft. Staff cannot see drafts.</p></div>` : '';
   const nav = `<nav class="pnav" aria-label="Sections">${pCats().map((c, i) => `<button type="button" data-pjump="${i}">${pIcon(c.name)}${esc(c.name)}</button>`).join('')}</nav>`;
   const search = `<div class="gs pq${P.q ? ' has' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="pq" type="text" value="${esc(P.q)}" placeholder="Search policies" autocomplete="off" aria-label="Search policies"><button type="button" class="gclr" data-pclr aria-label="Clear search" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><kbd>/</kbd></div>`;
@@ -826,8 +834,8 @@ function openPolicyEditor(p) {
     <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120" placeholder="e.g. Annual leave"></div>
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One line shown under the title">${esc(p.summary)}</textarea></div>
-    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<i class="sep"></i>${tool('call', 'Highlighted note', icon(P_INFO))}${tool('stat', 'Number tile: 24 | what it means', '24')}${tool('flow', 'Step in a flow', '→')}<span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div><small class="small">## heading · • bullet · 1. step · &gt; note · :: 24 | label (number tile) · -&gt; step (flow) · @week · @bar Casual:12, Sick:12</small></div>
-    <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x === 'Draft' ? 'Draft (only admins can see it)' : 'Published (everyone can read it)')}</select></div>
+    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', '•')}${tool('ol', 'Numbers', '1.')}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
+    <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
   <div class="df">${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}<span class="grow"></span><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button></div>`;
   enhance($('dlg'));
@@ -890,11 +898,11 @@ document.addEventListener('click', e => { if (S && e.target.closest('#pf-save'))
 const moreTiles = () => {
   const G = [
     ['Leave and holidays', [
-      ['Leave', 'History, request', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4', 'leave'],
+      ['Leave', 'History & request form', 'M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4M9 15.5l2 2 4-4', 'leave'],
       ['Holidays', 'Holiday calendar', 'M12 4v3M7.05 10.05L5.3 8.3M16.95 10.05L18.7 8.3M7 15a5 5 0 0 1 10 0M3 15h18M5.25 19c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0', 'holidays']]],
     ['Company', [
       ['Policies', 'Company rules', 'M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4', 'policies'],
-      ['Client Directory', 'Details, links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2', 'clients']]],
+      ['Client Directory', 'Details & links', 'M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2M8 15.5h2', 'clients']]],
     ['Help', [
       ['Shortcuts', 'Keyboard shortcuts', 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10']]]
   ];
@@ -920,6 +928,7 @@ function draw() {
   $('meav').innerHTML = avatar(S.me.email) + `<span class="mn"><b>${esc(S.me.name)}</b><small>${esc(S.me.role || '')}</small></span>${icon(PATH.chev)}`; $('mename').textContent = S.me.name; $('merole').textContent = S.me.role || '';
   $('view').className = fresh ? 'enter' : '';
   const swiped = fresh ? 0 : $('view').querySelector('.frow')?.scrollLeft || 0;
+  $('gq').placeholder = page === 'notes' ? 'Search tasks and notifications' : 'Search every task, client or person';
   if (page === 'archive') $('view').innerHTML = archive();
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
@@ -960,7 +969,7 @@ function saveMember(m) {
   if (userTaken(m.username, m.email)) return toast('That username is already taken.');
   const found = S.members.find(x => x.email === m.email);
   if (m.active === 'No') S.members = S.members.filter(x => x !== found);
-  else if (found) { found.name = m.name; if (m.username) found.username = m.username; if (m.avatar !== undefined) found.avatar = m.avatar; }
+  else if (found) { found.name = m.name; if (m.role) found.role = m.role; if (m.username) found.username = m.username; if (m.avatar !== undefined) found.avatar = m.avatar; }
   else S.members.push({ ...m, role: 'Member', username: m.username || m.email.split('@')[0] });
   if (m.email === S.me.email) { S.me.name = m.name; if (m.username) S.me.username = m.username; }
   change('member', m);
@@ -1201,6 +1210,44 @@ function mention(area, pop) {
   pop.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.opt'); if (o) pick(Number(o.dataset.i)); });
 }
 
+// Enter continues a bullet or numbered list in the policy text; Enter on an empty item ends it
+document.addEventListener('keydown', e => {
+  const ta = e.target;
+  if (ta.id !== 'pf-body' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  const at = ta.selectionStart, from = ta.value.lastIndexOf('\n', at - 1) + 1, m = ta.value.slice(from, at).match(/^(•|-|(\d+)\.)\s+(.*)$/);
+  if (!m) return;
+  e.preventDefault();
+  if (!m[3]) ta.setRangeText('', from, at, 'end');
+  else ta.setRangeText('\n' + (m[2] ? (+m[2] + 1) + '.' : m[1]) + ' ', at, ta.selectionEnd, 'end');
+  ta.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+// On Notifications, the same search box also covers Activity, Overdue and Requests
+function searchNotes(words) {
+  const keep = { ...N }, out = [];
+  Object.assign(N, { who: '', client: '', unread: false, req: '' });
+  [['activity', 'Activity'], ['overdue', 'Overdue'], ['requests', 'Requests']].forEach(([tab, label]) => {
+    N.tab = tab;
+    const box = document.createElement('div'); box.innerHTML = notes();
+    box.querySelectorAll('.notif').forEach((row, i) => {
+      const nb = row.querySelector('.nb'), text = nb ? nb.textContent : row.textContent;
+      if (words.every(w => text.toLowerCase().includes(w))) out.push({ tab, label, i, title: nb.firstElementChild.textContent, sub: nb.querySelector('small')?.textContent || '' });
+    });
+  });
+  Object.assign(N, keep);
+  return out.slice(0, 12);
+}
+function openHit(h) {
+  $('gres').hidden = true; $('gq').value = ''; syncGs(); $('gq').blur();
+  if (!h.label) return openTask(h);
+  Object.assign(N, { tab: h.tab, who: '', client: '', unread: false, req: '' }); render();
+  $('view').querySelectorAll('.notif')[h.i]?.click();
+}
+$('gres').addEventListener('click', e => {
+  const b = e.target.closest('[data-nhit]');
+  if (b) { e.stopPropagation(); openHit(hits[b.dataset.nhit]); }
+});
+
 // ---------- Search across the whole team board ----------
 let gi = 0, hits = [];
 const hl = (s, q) => { s = String(s); const i = q ? s.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
@@ -1216,9 +1263,12 @@ function gsearch() {
   const q = $('gq').value.trim();
   if (!q || !S) { $('gres').hidden = true; return; }
   hits = searchTasks(q); gi = 0;
+  const found = page === 'notes' ? searchNotes(q.toLowerCase().split(/\s+/)) : [];
   const first = q.toLowerCase().split(/\s+/)[0];
   $('gres').innerHTML = hits.length ? hits.map((t, i) => `<button class="hit${i ? '' : ' on'}" data-id="${esc(t.id)}"><span class="hb"><b>${hl(t.title, first)}</b><small>${t.client ? hl(t.client, first) + ' · ' : ''}${esc(t.status)} · ${esc(name(t.assignee))}</small></span>${avatar(t.assignee)}</button>`).join('')
     : `<p class="empty">No tasks match “${esc(q)}”.</p>`;
+  const extra = found.map((h, i) => `<button class="hit${!hits.length && !i ? ' on' : ''}" data-nhit="${hits.length + i}"><span class="hb"><b>${esc(h.title)}</b><small>${h.label} · ${esc(h.sub)}</small></span></button>`).join('');
+  if (extra) { if (!hits.length) $('gres').innerHTML = ''; $('gres').insertAdjacentHTML('beforeend', extra); hits = hits.concat(found); }
   $('gres').hidden = false;
 }
 const syncGs = () => $('gq').parentElement.classList.toggle('has', !!$('gq').value);
@@ -1231,7 +1281,7 @@ $('gq').addEventListener('keydown', e => {
   const marks = () => $('gres').querySelectorAll('.hit').forEach((h, i) => h.classList.toggle('on', i === gi));
   if (e.key === 'ArrowDown' && hits.length) { e.preventDefault(); gi = (gi + 1) % hits.length; marks(); }
   else if (e.key === 'ArrowUp' && hits.length) { e.preventDefault(); gi = (gi - 1 + hits.length) % hits.length; marks(); }
-  else if (e.key === 'Enter' && hits[gi]) { const t = hits[gi]; $('gres').hidden = true; $('gq').value = ''; syncGs(); $('gq').blur(); openTask(t); }
+  else if (e.key === 'Enter' && hits[gi]) { openHit(hits[gi]); }
   else if (e.key === 'Escape') { $('gres').hidden = true; $('gq').blur(); }
 });
 
@@ -1349,13 +1399,13 @@ function openTask(t) {
   const pending = { files: [], comments: [] }; // things added before the task is saved
   const cur = () => (t.id && S.tasks.find(x => x.id === t.id)) || t;
   const people = [...new Set(S.members.map(m => m.email).concat(t.assignee))].filter(Boolean);
-  const clients = [...new Set(S.clients.concat(t.client || []))];
+  const clients = [...new Set(S.clients.filter(isActive).concat(t.client || []))];
   const opts = (list, sel, label = x => x) => list.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(label(v))}</option>`).join('');
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   $('dlg').dataset.id = t.id || '';
   $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
-  ${full ? '' : '<p class="hint">You can change the title, assignee, status and description. The creator controls everything else.</p>'}
+  ${full ? '' : '<p class="hint">You can only modify the fields you’re authorized to edit.</p>'}
   ${fld('Title', 'title', `<input id="title" ${isNew ? 'autofocus' : ''} value="${esc(t.title)}">`)}
   <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
@@ -1373,7 +1423,7 @@ function openTask(t) {
   ${isNew ? '' : `<p class="small">Created by ${esc(name(t.creator))} on ${esc(t.createdAt)}${t.completedAt ? ', completed ' + esc(t.completedAt) : ''}</p>`}
   <div class="sech"><h3>Attachments <span class="cnt" id="fcnt">0</span></h3><label class="addf">${icon(PATH.plus)}Add file<input type="file" id="pick" multiple hidden></label></div><div class="fwrap"><div id="files" class="files"></div><button type="button" class="fnav prev" aria-label="Scroll attachments left" hidden>${icon(PATH.prev)}</button><button type="button" class="fnav next" aria-label="Scroll attachments right" hidden>${icon(PATH.next)}</button></div>
   <div class="sech"><h3>Comments</h3></div><div id="clist"></div>
-  <div class="cbox rel"><textarea id="text" rows="1" aria-label="Add a comment" placeholder="Write a comment. Type @ to mention a teammate."></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
+  <div class="cbox rel"><textarea id="text" rows="1" aria-label="Add a comment" placeholder="${matchMedia('(max-width:760px)').matches ? 'Write a comment. Type @ to mention' : 'Write a comment. Type @ to mention a teammate.'}"></textarea><div id="mpop" class="selpop" hidden></div><button class="main" id="post">Post</button></div>
   </div>
   <div class="df"><div id="confirm" class="confirm" hidden><p>Permanently delete this task, its comments and attachments? This can’t be undone here.</p><div class="actions"><button id="cancel">Cancel</button><button class="main" id="erase">Delete permanently</button></div></div>
   <button class="main" id="save">Save</button>${!isNew && t.creator === S.me.email ? '<button id="del">Delete task</button>' : ''}</div>`;
@@ -1385,11 +1435,10 @@ function openTask(t) {
   // posting-only fields, and Approved is offered only to posting tasks
   const sync = () => {
     const post = $('type').value === 'Posting', st = $('status');
-    if (!post && st.value === 'Approved') st.value = S.statuses.find(s => /review/i.test(s)) || S.statuses[0];
     const now = st.value;
-    st.innerHTML = opts(S.statuses.filter(s => post || s !== 'Approved'), now);
+    st.innerHTML = opts(S.statuses, now);
     const label = st.parentNode.querySelector('.selbtn span'); if (label) label.textContent = now;
-    $('pubf').hidden = $('postrow').hidden = !post; $('schedf').hidden = now !== 'Approved';
+    $('pubf').hidden = $('postrow').hidden = !post; $('schedf').hidden = !post || now !== 'Approved';
     [['kind', 'type'], ['sched', 'scheduled']].forEach(([g, f]) => $(g).querySelectorAll('button').forEach(b => { const on = b.dataset.v === $(f).value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
   };
   [['kind', 'type'], ['sched', 'scheduled']].forEach(([g, f]) => $(g).onclick = e => { const b = e.target.closest('button'); if (b) { $(f).value = b.dataset.v; sync(); } });
@@ -1405,7 +1454,7 @@ function openTask(t) {
   $('text').addEventListener('input', grow);
 
   // files
-  const canRm = f => isNew || [cur().creator, cur().assignee, f.by].includes(S.me.email) || S.me.role === 'Admin';
+  const canRm = f => isNew || [cur().creator, cur().assignee, f.by].includes(S.me.email) || isAdmin(S.me);
   const filesOf = () => isNew ? pending.files : JSON.parse(cur().files || '[]');
   // one row of attachments: fade and arrows show only where there is more to see
   function edges() {
@@ -1760,7 +1809,7 @@ function quick(el) {
     qa.innerHTML = `<div class="cal"></div>${t.due ? '<div class="opt" data-v="">Remove deadline</div>' : ''}`;
     calendar(qa.firstChild, t.due, today(), '', set);
   } else {
-    const list = k === 'assignee' ? [''].concat(S.members.map(m => m.email)) : k === 'client' ? [''].concat(S.clients) : S.priorities;
+    const list = k === 'assignee' ? [''].concat(S.members.map(m => m.email)) : k === 'client' ? [''].concat(S.clients.filter(isActive)) : S.priorities;
     const text = k === 'assignee' ? x => x ? name(x) : 'No one' : k === 'client' ? x => x || 'No client' : x => x;
     qa.innerHTML = list.map(v => `<div class="opt" data-v="${esc(v)}" aria-selected="${v === (t[k] || '')}">${esc(text(v))}</div>`).join('');
   }
