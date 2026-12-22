@@ -182,7 +182,7 @@ function cdCard(c) {
       ${m ? `<span class="cdct">${icon(CD_PATH.user)}<span>${esc(m.name)}${m.role ? ' · ' + esc(m.role) : ''}${more > 0 ? ' · +' + more + ' more' : ''}</span></span>` : ''}
       ${dels ? `<span class="cdct">${icon(CD_PATH.list)}<span>${esc(dels)}</span></span>` : ''}
     </div>
-    <div class="cdqa">${cdQuick(m)}${lk}${admin ? `<button type="button" class="cdb" data-cd-edit="${esc(c.id)}" title="Edit" aria-label="Edit ${esc(c.displayName)}">${icon(CD_PATH.edit)}</button>` : ''}</div>
+    <div class="cdqa">${cdQuick(m)}${lk}${`<button type="button" class="cdb" data-cd-edit="${esc(c.id)}" title="Edit" aria-label="Edit ${esc(c.displayName)}">${icon(CD_PATH.edit)}</button>`}</div>
   </article>`;
 }
 function cdListHtml() {
@@ -233,7 +233,7 @@ function cdDetailHtml(c) {
     ${c.notes ? sec('Notes', `<p class="cdnotes">${esc(c.notes)}</p>`) : ''}
   </div>
   <div class="df">
-    ${admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="pdel" data-cd-del>Delete</button><button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>` : ''}
+    ${(admin ? (c.status === 'Past' ? `<button type="button" data-cd-reopen>${icon(CD_PATH.undo)}Reactivate</button>` : `<button type="button" data-cd-past>Mark as Past</button>`) + `<button type="button" class="pdel" data-cd-del>Delete</button>` : '') + `<button type="button" class="main" data-cd-edit="${esc(c.id)}">${icon(CD_PATH.edit)}Edit</button>`}
   </div>`;
 }
 function cdShow(id) {
@@ -265,7 +265,7 @@ function cdFormHtml(c, isNew) {
     <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg" hidden></div></div>
     ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" placeholder="e.g. Acme Trading" autocomplete="off">`)}
     <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
-      ${fld('Status', 'cf-status', `<select id="cf-status">${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
+      ${fld('Status', 'cf-status', `<select id="cf-status"${cdAdmin() ? '' : ' disabled'}>${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
 
     <h3 class="mgrp">Contacts</h3>
     <div id="cd-contacts">${c.contacts.map(cdContactRow).join('')}</div>
