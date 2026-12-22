@@ -933,7 +933,7 @@ function draw() {
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
   else if (page === 'more') $('view').innerHTML = heading('More', false) + moreTiles();
-  else if (page === 'help') $('view').innerHTML = heading('Help', false);
+  else if (page === 'help') $('view').innerHTML = heading('Help', false) + '<section class="panel"><h3>Anywhere</h3><div class="kbl"><span>My Tasks</span><span><kbd>g</kbd> then <kbd>m</kbd></span></div><div class="kbl"><span>Team Board</span><span><kbd>g</kbd> then <kbd>t</kbd></span></div><div class="kbl"><span>Archive</span><span><kbd>g</kbd> then <kbd>a</kbd></span></div><div class="kbl"><span>Notifications</span><span><kbd>g</kbd> then <kbd>n</kbd></span></div><div class="kbl"><span>Holidays</span><span><kbd>g</kbd> then <kbd>h</kbd></span></div><div class="kbl"><span>Leave</span><span><kbd>g</kbd> then <kbd>l</kbd></span></div><div class="kbl"><span>Policies</span><span><kbd>g</kbd> then <kbd>p</kbd></span></div><div class="kbl"><span>Client Directory</span><span><kbd>g</kbd> then <kbd>c</kbd></span></div><div class="kbl"><span>Settings</span><span><kbd>g</kbd> then <kbd>s</kbd></span></div><div class="kbl"><span>More menu</span><span><kbd>g</kbd> then <kbd>o</kbd></span></div><div class="kbl"><span>This page</span><span><kbd>?</kbd></span></div></section><section class="panel"><h3>My Tasks, Team Board and Archive</h3><div class="kbl"><span>New task</span><span><kbd>+</kbd></span></div><div class="kbl"><span>Search</span><span><kbd>/</kbd></span></div></section><section class="panel"><h3>Notifications</h3><div class="kbl"><span>Activity, Overdue, Requests</span><span><kbd>1  2  3</kbd></span></div><div class="kbl"><span>Search</span><span><kbd>/</kbd></span></div></section><section class="panel"><h3>Holidays</h3><div class="kbl"><span>Add a holiday</span><span><kbd>+</kbd></span></div><div class="kbl"><span>Add holidays from a list (press twice quickly)</span><span><kbd>+ +</kbd></span></div></section><section class="panel"><h3>Leave, Policies, Clients</h3><div class="kbl"><span>New leave request, policy or client</span><span><kbd>+</kbd></span></div><div class="kbl"><span>Search policies (Policies page)</span><span><kbd>/</kbd></span></div></section><section class="panel"><h3>More menu</h3><div class="kbl"><span>Search the menu</span><span><kbd>/</kbd></span></div></section><section class="panel"><h3>Forms</h3><div class="kbl"><span>Save</span><span><kbd>Ctrl or Cmd + Enter</kbd></span></div><div class="kbl"><span>Close</span><span><kbd>Esc</kbd></span></div></section>';
   else if (page === 'holidays') $('view').innerHTML = holidaysPage();
   else if (page === 'policies') $('view').innerHTML = policiesPage();
   else if (page === 'clients') $('view').innerHTML = clientsPage(); // [CLIENT-DIR]
@@ -1806,7 +1806,7 @@ function quick(el) {
     ta.focus(); ta.select(); return;
   }
   if (k === 'due') {
-    qa.innerHTML = `<div class="cal"></div>${t.due ? '<div class="opt" data-v="">Remove deadline</div>' : ''}`;
+    qa.innerHTML = `<div class="cal"></div>${t.due ? '<button type="button" class="clear" data-v="" style="justify-content:center;height:30px;margin-top:8px;padding:0 14px">Remove deadline</button>' : ''}`;
     calendar(qa.firstChild, t.due, today(), '', set);
   } else {
     const list = k === 'assignee' ? [''].concat(S.members.map(m => m.email)) : k === 'client' ? [''].concat(S.clients.filter(isActive)) : S.priorities;
@@ -1817,7 +1817,7 @@ function quick(el) {
   qa.onclick = e => {
     e.stopPropagation();
     if (e.target.closest('[data-qsave]')) return set(inp.value);
-    const o = e.target.closest('.opt'); if (o) set(o.dataset.v);
+    const o = e.target.closest('.opt, .clear'); if (o) set(o.dataset.v);
   };
   qa.onkeydown = e => { if (!inp) return; if (e.key === 'Enter') { e.preventDefault(); set(inp.value); } else if (e.key === 'Escape') qa.hidden = true; };
   qa.hidden = false;
@@ -1987,17 +1987,45 @@ document.addEventListener('mouseup', () => {
 document.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('blur', endTouch);
 document.addEventListener('contextmenu', e => { if (tp) e.preventDefault(); });
-// N: new task, /: search, Ctrl or Cmd + Enter: save, arrows: browse files
+// Shortcuts. +: add (task, holiday, leave request, policy, client), ++: holidays from a list, /: search, g then a letter: go to a page, 1 2 3: notification tabs, ?: help
+const GO = { m: 'mine', t: 'team', a: 'archive', n: 'notes', h: 'holidays', l: 'leave', p: 'policies', c: 'clients', s: 'settings', o: 'more' };
+let gAt = 0, plusAt = 0;
+const isPlus = e => e.key === '+' || e.key === '=';
 document.addEventListener('keydown', e => {
   if ($('lb').open) {
     if (e.key === 'ArrowLeft') $('lb').querySelector('[data-prev]')?.click();
     if (e.key === 'ArrowRight') $('lb').querySelector('[data-next]')?.click();
     return;
   }
-  if ($('dlg').open) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
-  if (!S || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
-  if (e.key === 'n') { e.preventDefault(); openTask(blank()); }
-  if (e.key === '/') { e.preventDefault(); $(page === 'more' ? 'mq' : page === 'policies' && $('pq') ? 'pq' : 'gq').focus(); }
+  const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) { if ($('dlg').open && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
+  if (S && isPlus(e) && !typing && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second + : switch the open form to "From a list"
+    e.preventDefault(); plusAt = 0; $('hdlg').querySelector('[data-hmode="list"]')?.click(); return;
+  }
+  if (!S || typing || document.querySelector('dialog[open]')) return;
+  const k = e.key, now = Date.now();
+  if (gAt && now - gAt < 1500) { // g, then a letter
+    gAt = 0;
+    const to = GO[k.toLowerCase()];
+    if (to) { e.preventDefault(); if (to === 'notes') N.tab = 'activity'; page = to; render(); }
+    return;
+  }
+  gAt = 0;
+  if (k === 'g') { gAt = now; return; }
+  if (k === '?') { e.preventDefault(); page = 'help'; render(); return; }
+  if (isPlus(e)) {
+    const add = { mine: 'task', team: 'task', archive: 'task', holidays: '[data-hadd]', leave: '[data-lv-new]', policies: '[data-pnew]', clients: '[data-cd-add]' }[page];
+    if (!add) return;
+    e.preventDefault(); plusAt = now;
+    if (add === 'task') openTask(blank()); else document.querySelector('#view ' + add)?.click();
+    return;
+  }
+  if (k === '/') {
+    const box = { mine: 'gq', team: 'gq', archive: 'gq', notes: 'gq', more: 'mq', policies: 'pq' }[page];
+    if (box && $(box)) { e.preventDefault(); $(box).focus(); }
+    return;
+  }
+  if (page === 'notes' && '123'.includes(k)) document.querySelector(`[data-ntab="${['activity', 'overdue', 'requests'][k - 1]}"]`)?.click();
 });
 addEventListener('beforeunload', e => { if (jobs.length) e.preventDefault(); });
 const sync = () => { if (token && S && !document.hidden && !$('dlg').open && !$('lb').open && !document.querySelector('.dragging, .selpop:not([hidden]), .datepop:not([hidden])') && !/INPUT|SELECT/.test(document.activeElement.tagName)) load(); };
