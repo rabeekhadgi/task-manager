@@ -28,7 +28,7 @@
 </script>
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
@@ -135,14 +135,16 @@ let gsiCheck;
 const button = () => {
   const box = $('signin'), from = Date.now();
   clearInterval(gsiCheck); box.classList.remove('ready'); box.innerHTML = '';
+  let loaded = false;
+  box.addEventListener('load', () => { loaded = true; }, { capture: true, once: true }); // Google's frame has downloaded
   google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en' });
   let steady = 0;
   gsiCheck = setInterval(() => {
     const f = box.querySelector('iframe'), waited = Date.now() - from;
-    const final = f && f.offsetHeight > 30 && Math.abs(f.getBoundingClientRect().top - box.getBoundingClientRect().top) < 8;
+    const final = loaded && f && f.offsetHeight > 30 && Math.abs(f.getBoundingClientRect().top - box.getBoundingClientRect().top) < 8;
     steady = final ? steady + 1 : 0;
-    // ready after 3 steady checks; if Google uses no frame, or it never arrives, show what there is
-    if (steady < 3 && !(!f && waited > 1500) && waited < 8000) return;
+    // ready after it has stayed in place for 0.8 s, so its text has time to draw; if Google uses no frame, or it never arrives, show what there is
+    if (steady < 8 && !(!f && waited > 1500) && waited < 8000) return;
     clearInterval(gsiCheck); box.classList.add('ready');
   }, 100);
 };
