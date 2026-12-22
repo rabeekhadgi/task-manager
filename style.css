@@ -61,7 +61,12 @@ body.out{background:var(--bg)}
 .wl-copy>*{animation:up .7s var(--ease) both}.wl-copy>:nth-child(2){animation-delay:.06s}.wl-copy>:nth-child(3){animation-delay:.12s}.wl-copy>:nth-child(4){animation-delay:.18s}.wl-copy>:nth-child(5){animation-delay:.24s}
 #welcome h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px}#welcome h1 em{font-style:normal;color:var(--text)}
 .wl-cta{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:30px}
-#signin{min-height:44px}#signin:empty{width:250px;height:44px;border-radius:99px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+#signin{position:relative;width:240px;height:40px;overflow:hidden;border-radius:99px}
+#signin>*{opacity:0}#signin.ready>*{opacity:1;transition:opacity .25s}
+#signin:not(.ready)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+/* sign-in page stays hidden, with its entrance animations on hold, until fonts and logo are ready */
+.boot #welcome{visibility:hidden}.boot #welcome *{animation-play-state:paused!important}
+.wl-top .brand img{opacity:0;transition:opacity .25s}.wl-top .brand img.in{opacity:1}
 .wl-trust{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:32px 0 0;padding:0;color:var(--mute);font-size:13px}.wl-trust li{display:inline-flex;gap:7px;align-items:center}.wl-trust svg{width:16px;height:16px;color:var(--text)}
 .pv-wrap{position:relative}.pv-wrap::before{content:"";position:absolute;inset:-12% -8%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent);filter:blur(10px)}
 .pv{padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px 30px 30px 14px;box-shadow:0 50px 90px -50px #00000099;animation:up .9s .15s var(--ease) both}
@@ -547,14 +552,18 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .krow small{display:block;margin-top:1px;color:var(--mute);font-size:12px}
 body[data-view=shortcuts] .top{display:none}
 @media(max-width:760px){body:not(.out)[data-view=shortcuts] .rail{display:none}body:not(.out)[data-view=shortcuts] main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
-.kgrid{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:12px;align-items:start}
-.kside{columns:260px;column-gap:12px}
-.kside .kcard{display:inline-block;width:100%;margin:0 0 12px;break-inside:avoid}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .kcard header{display:flex;align-items:center;gap:12px}
 .kti{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:var(--bend);background:var(--tint);color:var(--text)}
 .kti svg{width:19px;height:19px}
-@media(max-width:860px){.kgrid{grid-template-columns:minmax(0,1fr)}}
-.kcol{display:grid;gap:12px;align-content:start}
+/* bento: two columns on small screens with room, three on wide ones; one column otherwise */
+@media(min-width:900px){
+  .kgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"go new" "go tabs" "go find" "admin find" "admin form"}
+  .k0{grid-area:go}.k1{grid-area:new}.k2{grid-area:tabs}.k3{grid-area:find}.k4{grid-area:form}.k5{grid-area:admin}
+}
+@media(min-width:1200px){
+  .kgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"go admin new" "go admin form" "go tabs form" "go tabs find"}
+}
 /* hover effects only for a real mouse */
 @media(hover:hover){
   .mtile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -14px #00000066}
