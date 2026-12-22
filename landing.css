@@ -1,0 +1,41 @@
+/* Sign-in page. Loaded after the other stylesheets. */
+#welcome .wl-hero{min-height:0;padding:28px 0 64px}
+.lp-sub{max-width:34ch;margin:0;color:var(--mute);font-size:18px;line-height:1.5}
+/* the red panel that holds the samples, in the app's own corner shape */
+.lp{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:26px 26px 42px;background:var(--fold);border-radius:22px 72px 72px 22px;box-shadow:0 40px 70px -45px var(--brand)}
+.lp-c{display:grid;align-content:start;gap:3px;min-width:0;padding:14px;background:var(--card);color:var(--ink);border-radius:var(--bend);font-size:13.5px;line-height:1.35}
+.lp-c small{color:var(--mute);font-size:12px}
+.lp-tasks,.lp-client{grid-column:1/-1}
+.lp-tasks{border-radius:12px 40px 12px 12px}
+.lp h4{margin:0 0 2px;font:600 14px Sora,sans-serif}
+.lp-t{display:flex;align-items:center;gap:10px;padding:8px 0}
+.lp-t+.lp-t{border-top:1px solid var(--line)}
+.lp-t>i{flex:none;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--line);border-radius:50%}
+.lp-t>span:nth-child(2){flex:1;min-width:0;display:grid}
+.lp-t b{font-weight:600}
+.lp-t.done>i{border-color:#2b805a;background:#2b805a}
+.lp-t.done b{color:var(--mute);text-decoration:line-through}
+.lp strong{font:700 30px/1.15 Sora,sans-serif}.lp strong em{color:var(--mute);font:400 13px Figtree,sans-serif}
+.lp-bar{height:6px;margin-top:6px;background:var(--line);border-radius:99px;overflow:hidden}.lp-bar i{display:block;width:9%;height:100%;background:var(--fold)}
+.lp-client{display:flex;align-items:center;gap:12px}
+.lp-client>span:nth-child(2){flex:1;min-width:0;display:grid}
+.lp-logo{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:var(--tint);color:var(--text);font:700 12px Sora,sans-serif}
+.lp svg,.lp-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp-client svg{color:var(--text)}
+.lp-note{position:absolute;left:-14px;bottom:-18px;display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--bend);font-size:13px;font-weight:600;box-shadow:0 18px 30px -16px #000a}
+/* what is inside: one ruled row, not four more cards */
+.lp-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:26px 0 34px;border-top:1px solid var(--line)}
+.lp-row li{display:grid;justify-items:start;align-content:start;gap:6px}
+.lp-row svg{width:22px;height:22px;color:var(--text)}
+.lp-row b{font:600 15px Sora,sans-serif}
+.lp-row span{color:var(--mute);font-size:13px;line-height:1.45}
+@media(max-width:47.5em){
+  #welcome .wl-hero{padding:4px 0 52px;gap:34px}
+  .lp-sub{margin:0 auto;font-size:16px}
+  #welcome .wl-cta{margin-top:22px}
+  .lp{padding:16px 16px 36px;border-radius:18px 48px 48px 18px}
+  .lp-client,.lp>.lp-c:nth-child(3){display:none}
+  .lp>.lp-c:nth-child(2){grid-column:1/-1}
+  .lp-note{left:12px}
+  .lp-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+}
