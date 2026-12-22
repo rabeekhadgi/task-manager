@@ -23,7 +23,7 @@
 .lp svg,.lp-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lp-client svg{color:var(--text)}
 /* what is inside: one ruled row, not four more cards */
-.lp-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:26px 0 34px;border-top:1px solid var(--line)}
+.lp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:26px 0 34px;border-top:1px solid var(--line)}
 .lp-row li{display:grid;justify-items:start;align-content:start;gap:6px}
 .lp-row svg{width:22px;height:22px;color:var(--text)}
 .lp-row b{font:600 15px Sora,sans-serif}
@@ -47,13 +47,9 @@
 .lp-t b{justify-self:start;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .45s var(--ease),color .3s}
 .lp-t.done b{text-decoration:none;background-size:100% 1.5px}
 .lp-bar i{transform-origin:left;animation:grow 1.3s .5s var(--ease) both}
-.lp-row li{position:relative;transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.lp-row li::before{content:"";position:absolute;left:0;right:0;top:-27px;height:2px;background:var(--fold);scale:0 1;transform-origin:left;transition:scale .45s var(--ease)}
-.lp-row li:hover::before{scale:1 1}
-.lp-row svg{transition:translate .35s var(--ease)}
-.lp-row li:hover svg{translate:0 -4px}
+.lp-row li{transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .lp-row.wait li{opacity:0;transform:translateY(18px)}
-.lp-row li:nth-child(2){transition-delay:.08s}.lp-row li:nth-child(3){transition-delay:.16s}.lp-row li:nth-child(4){transition-delay:.24s}
+.lp-row li:nth-child(2){transition-delay:.08s}.lp-row li:nth-child(3){transition-delay:.16s}
 @media(max-width:47.5em){
   #welcome .wl-hero{padding:4px 0 36px;gap:28px}
   #welcome .wl-trust{margin-top:20px}
@@ -61,5 +57,7 @@
   #welcome .wl-cta{margin-top:22px}
   .lp{gap:10px}
   .lp-client{display:none}
-  .lp-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}
+  .lp-row{grid-template-columns:minmax(0,1fr);gap:18px}
+  .lp-row li{grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
+  .lp-row svg{grid-row:1/3;margin-top:2px}
 }
