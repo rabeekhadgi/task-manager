@@ -33,7 +33,8 @@ html.sliding main{overflow-x:clip}
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="landing.css?v=1">
+<link rel="stylesheet" href="landing.css?v=2">
+<script defer src="landing.js?v=1"></script>
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -51,22 +52,21 @@ html.sliding main{overflow-x:clip}
       <div class="wl-copy">
         <span class="pill">Built for the Becorp team</span>
         <h1>Your workday,<br><em>all in one place.</em></h1>
-        <p class="lp-sub">Tasks, leave, holidays, clients and company policies for the Becorp team.</p>
+        <p class="lp-sub">The private space where the Becorp team plans, works and stays in step.</p>
         <div class="wl-cta"><div id="signin" lang="en"></div></div>
         <ul class="wl-trust">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Invite-only access</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>Synced on every device</li>
         </ul>
       </div>
       <div class="lp" aria-hidden="true">
+        <div class="lp-c lp-week"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class=off>Sat</span></div>
         <div class="lp-c lp-tasks"><h4>Today</h4><div class="lp-t"><i></i><span><b>Draft launch plan</b><small>Due today</small></span><span class="av">AM</span></div><div class="lp-t"><i></i><span><b>Review vendor quotes</b><small>In review</small></span><span class="av">RK</span></div><div class="lp-t done"><i></i><span><b>Weekly report</b><small>Done</small></span><span class="av">AL</span></div></div>
         <div class="lp-c"><small>Casual leave</small><strong>11 <em>left</em></strong><div class="lp-bar"><i></i></div></div>
         <div class="lp-c"><small>Next holiday</small><b>Maghe Sankranti</b><small>Fri 15 Jan</small></div>
-        <div class="lp-c lp-client"><span class="lp-logo">AS</span><span><b>Acme Studio</b><small>12 creatives a month</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></div>
-        <div class="lp-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Your leave was approved</div>
+        <div class="lp-c lp-client"><span class="lp-logo">BS</span><span><b>Becorpian Studio</b><small>12 creatives a month</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></div>
       </div>
     </section>
-    <ul class="lp-row"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg><b>Tasks</b><span>Plan, assign, review and post.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4"/></svg><b>Leave and holidays</b><span>Request time off and see what’s coming.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2"/></svg><b>Client Directory</b><span>Contacts, links and deliverables.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4"/></svg><b>Policies</b><span>Read how we work at Becorp.</span></li></ul>
+    <ul class="lp-row"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><b>Start clear</b><span>See what needs you first.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3 3 0 0 1 0 5.5M18 14.6c2 .6 3 2.2 3 5.4"/></svg><b>Work as one</b><span>Know who is doing what.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4"/></svg><b>Stay in the know</b><span>Updates find you.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h13v11H3zM1.5 19h13M17 9h4v11h-4z"/></svg><b>Pick up anywhere</b><span>On your phone or computer.</span></li></ul>
     <footer class="wl-foot"><span>&copy; Becorp</span></footer>
   </div>
   <div class="top" id="top">
