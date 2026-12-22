@@ -581,3 +581,6 @@ html{-webkit-tap-highlight-color:transparent}
 @media(max-width:760px){
   body:has(input[type=text]:focus,input[type=search]:focus,textarea:focus) .rail nav{display:none}
 }
+/* touchpad: a sideways swipe past the end of the task board no longer drags or bounces the page */
+.board{overscroll-behavior-x:none}
+html:has(main .board){overscroll-behavior-x:none}
