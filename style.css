@@ -530,5 +530,7 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .df .grow{flex:1}.df .pdel{color:var(--brand)}.df .pdel:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(max-width:760px){.pcard{padding:16px 14px 14px}.pweek{gap:4px}.pweek>div{padding:8px 2px}.psec{margin-bottom:26px}.pbar{flex-direction:column}.pbar>div,.pbar>div:first-child,.pbar>div:last-child{border-radius:8px}.pbar{gap:6px}.pbar>div{flex:none!important}}
 
-/* one input text/placeholder line-height everywhere, same as the Holidays form, so text sits at the true vertical centre */
-.fld input:not([type=checkbox]):not([type=date]),.cdr input,.uf input,.bar input:not([type=checkbox]){line-height:1.2}
+/* Text and placeholders sit at the true vertical centre of the fixed-height inputs (measured with the real font: a 3px bottom padding centres lowercase text) */
+.fld input:not([type=checkbox]):not([type=date]),.cdr.cdr input,.uf input,.bar.inv input{padding-top:0;padding-bottom:3px}
+.df:not(:has(*)){display:none}
+.kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;font-size:13.5px}.kbl+.kbl{border-top:1px solid var(--line)}.kbl>span:last-child{display:flex;gap:6px;align-items:center;flex:none;color:var(--mute);font-size:12.5px}
