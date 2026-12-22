@@ -40,20 +40,19 @@
 .lp-t b{justify-self:start;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .45s var(--ease),color .3s}
 .lp-t.done b{text-decoration:none;background-size:100% 1.5px}
 .lp-bar i{transform-origin:left;animation:grow 1.3s .5s var(--ease) both}
-/* feature panels: the open one widens and turns solid */
-.lp-x{display:flex;gap:8px;margin:0 0 34px}
-.lp-p{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;height:232px;padding:18px;overflow:hidden;position:relative;text-align:left;font-weight:400;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);transition:flex-grow .6s var(--ease),background-color .4s,color .4s,translate .6s var(--ease),opacity .6s}
-.lp-p:active{transform:none}
-.lp-p.on{flex-grow:2.6;background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.lp-p svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.lp-p b{display:block;font:600 16px Sora,sans-serif}
-.lp-more{display:none;width:340px;max-width:100%}
-.lp-p.on .lp-more{display:block}
-.lp-more>span:first-child{display:block;margin-top:6px;font-size:13.5px;line-height:1.45;opacity:.75;animation:up .5s .15s var(--ease) both}
-.lp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.lp-tags i{padding:4px 10px;border:1px solid color-mix(in srgb,var(--bg) 28%,transparent);border-radius:99px;font-style:normal;font-size:12px;animation:up .45s var(--d) var(--ease) both}
-.lp-p.on.auto::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--brand);transform-origin:left;animation:grow 4.5s linear both}
-.lp-x.wait .lp-p{opacity:0;translate:0 22px}
+/* feature names: type only, with a thin line that keeps time */
+.lp-x{padding:44px 0 48px;text-align:center;border-top:1px solid var(--line);transition:opacity .8s var(--ease),translate .8s var(--ease)}
+.lp-x.wait{opacity:0;translate:0 20px}
+.lp-names{display:flex;flex-wrap:wrap;justify-content:center;gap:10px clamp(20px,3.6vw,48px)}
+.lp-n{position:relative;padding:4px 0 12px;border:0;border-radius:0;background:none;color:color-mix(in srgb,var(--ink) 30%,transparent);font:600 clamp(22px,3.3vw,40px)/1.15 Sora,sans-serif;letter-spacing:-.03em;transition:color .5s}
+.lp-n:active{transform:none}
+.lp-n.on{color:var(--ink)}
+.lp-n::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--brand);scale:0 1;transform-origin:left}
+.lp-n.on::after{scale:1 1}
+.lp-n.on.auto::after{animation:grow 4.5s linear both}
+.lp-say{min-height:3em;margin:22px 0 0;color:var(--mute);font-size:16px;line-height:1.5}
+.lp-say span{display:block;animation:lp-say .6s var(--ease) both}
+@keyframes lp-say{from{opacity:0;filter:blur(6px);translate:0 8px}}
 @media(max-width:47.5em){
   #welcome .wl-hero{padding:4px 0 36px;gap:28px}
   #welcome .wl-trust{margin-top:20px}
@@ -61,9 +60,6 @@
   #welcome .wl-cta{margin-top:22px}
   .lp{gap:10px}
   .lp-client{display:none}
-  .lp-x{flex-direction:column}
-  .lp-p>span{flex:1;min-width:0}
-  .lp-p{flex:none;flex-direction:row;justify-content:flex-start;align-items:flex-start;height:auto;padding:15px 16px}
-  .lp-p.on{flex-grow:0}
-  .lp-p svg{flex:none;width:21px;height:21px}
+  .lp-x{padding:30px 0 34px}
+  .lp-names{gap:6px 22px}
 }
