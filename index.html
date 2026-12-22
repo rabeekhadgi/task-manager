@@ -33,6 +33,7 @@ html.sliding main{overflow-x:clip}
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="landing.css?v=1">
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -49,30 +50,23 @@ html.sliding main{overflow-x:clip}
     <section class="wl-hero">
       <div class="wl-copy">
         <span class="pill">Built for the Becorp team</span>
-        <h1>Plan the week.<br><em>Finish it together.</em></h1>
+        <h1>Your workday,<br><em>all in one place.</em></h1>
+        <p class="lp-sub">Tasks, leave, holidays, clients and company policies for the Becorp team.</p>
         <div class="wl-cta"><div id="signin" lang="en"></div></div>
         <ul class="wl-trust">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Invite-only access</li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>Synced on every device</li>
         </ul>
       </div>
-      <div class="pv-wrap" aria-hidden="true">
-        <div class="pv">
-          <div class="strip"><span><b>This week</b> &middot; 2 of 5 done</span><div class="track"><i style="width:40%"></i></div></div>
-          <div class="pv-cols">
-            <div class="pv-col" style="--c:#8a817e;--f:0%"><h4><span class="ring"></span>To Do <small>2</small></h4>
-              <div class="pv-card"><b>Draft launch plan</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Due 18 Dec</span><span class="av">AM</span></span></div>
-              <div class="pv-card"><b>Review vendor quotes</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Due 20 Dec</span><span class="tag">Ops</span><span class="av">RK</span></span></div></div>
-            <div class="pv-col" style="--c:#c27c0e;--f:50%"><h4><span class="ring"></span>In Progress <small>1</small></h4>
-              <div class="pv-card"><b>Update client deck</b><span class="meta"><span class="pri Urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-9M19 19V4"/></svg>Urgent</span><span>Due Fri</span><span class="av">AL</span></span></div></div>
-            <div class="pv-col" style="--c:#2b805a;--f:100%"><h4><span class="ring"></span>Done <small>2</small></h4>
-              <div class="pv-card"><b>Weekly report</b><span class="meta"><span class="pri Medium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8"/></svg>Medium</span><span>Done</span><span class="av">AM</span></span></div>
-              <div class="pv-card"><b>Onboard new hire</b><span class="meta"><span class="pri High"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M12 19v-8M19 19V7"/></svg>High</span><span>Done</span><span class="av">RK</span></span></div></div>
-          </div>
-        </div>
-        <div class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/></svg>Reminder: Review vendor quotes is due soon</div>
+      <div class="lp" aria-hidden="true">
+        <div class="lp-c lp-tasks"><h4>Today</h4><div class="lp-t"><i></i><span><b>Draft launch plan</b><small>Due today</small></span><span class="av">AM</span></div><div class="lp-t"><i></i><span><b>Review vendor quotes</b><small>In review</small></span><span class="av">RK</span></div><div class="lp-t done"><i></i><span><b>Weekly report</b><small>Done</small></span><span class="av">AL</span></div></div>
+        <div class="lp-c"><small>Casual leave</small><strong>11 <em>left</em></strong><div class="lp-bar"><i></i></div></div>
+        <div class="lp-c"><small>Next holiday</small><b>Maghe Sankranti</b><small>Fri 15 Jan</small></div>
+        <div class="lp-c lp-client"><span class="lp-logo">AS</span><span><b>Acme Studio</b><small>12 creatives a month</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></div>
+        <div class="lp-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Your leave was approved</div>
       </div>
     </section>
+    <ul class="lp-row"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7H4V5h11"/></svg><b>Tasks</b><span>Plan, assign, review and post.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4"/></svg><b>Leave and holidays</b><span>Request time off and see what’s coming.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V3.5h9v17M14 8.5h5v12M3 20.5h18M8 7.5h2M8 11.5h2"/></svg><b>Client Directory</b><span>Contacts, links and deliverables.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5.5c0 4.5-3.2 7.8-8 9.5-4.8-1.7-8-5-8-9.5V6zM9 12l2 2 4-4"/></svg><b>Policies</b><span>Read how we work at Becorp.</span></li></ul>
     <footer class="wl-foot"><span>&copy; Becorp</span></footer>
   </div>
   <div class="top" id="top">
@@ -711,8 +705,8 @@ function slide(paint, from) {
 function motion(paint) {
   if (narrow.matches && !calm.matches && shown && shown !== page) return slide(paint, shown);
   const same = shown === page;
-const old = new Map(same ? [...$('view').querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]) : []);
-const x = same ? document.querySelector('.board')?.scrollLeft : 0;
+  const old = new Map((same ? [...$('view').querySelectorAll('.card')] : []).map(c => [c.dataset.id, c.getBoundingClientRect()]));
+  const x = same ? document.querySelector('.board')?.scrollLeft : 0;
   paint();
   if (x && document.querySelector('.board')) document.querySelector('.board').scrollLeft = x;
   if (!old.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -964,7 +958,7 @@ function draw() {
   badge();
   $('meav').innerHTML = avatar(S.me.email) + `<span class="mn"><b>${esc(S.me.name)}</b><small>${esc(S.me.role || '')}</small></span>${icon(PATH.chev)}`; $('mename').textContent = S.me.name; $('merole').textContent = S.me.role || '';
   $('view').className = '';
-if (fresh) { void $('view').offsetWidth; $('view').className = 'enter'; } // restarts the fade
+  if (fresh) { void $('view').offsetWidth; $('view').className = 'enter'; } // restarts the fade
   const swiped = fresh ? 0 : $('view').querySelector('.frow')?.scrollLeft || 0;
   $('gq').placeholder = page === 'notes' ? 'Search tasks and notifications' : 'Search every task, client or person';
   if (page === 'archive') $('view').innerHTML = archive();
