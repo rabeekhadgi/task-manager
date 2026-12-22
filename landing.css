@@ -3,7 +3,6 @@
 .lp-sub{max-width:34ch;margin:0;color:var(--mute);font-size:18px;line-height:1.5}
 /* loose cards on the page itself, each at its own depth */
 .lp{--x:0;--y:0;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:8px 0}
-.lp::before{content:"";position:absolute;inset:-8% -6%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 11%,transparent),transparent);pointer-events:none}
 .lp-c{display:grid;align-content:start;gap:3px;min-width:0;padding:14px;background:var(--card);color:var(--ink);border-radius:var(--bend);font-size:13.5px;line-height:1.35}
 .lp-c small{color:var(--mute);font-size:12px}
 .lp-tasks,.lp-client{grid-column:1/-1}
@@ -23,22 +22,16 @@
 .lp svg,.lp-row svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lp-client svg{color:var(--text)}
 /* what is inside: one ruled row, not four more cards */
-.lp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:26px 0 34px;border-top:1px solid var(--line)}
-.lp-row li{display:grid;justify-items:start;align-content:start;gap:6px}
-.lp-row svg{width:22px;height:22px;color:var(--text)}
-.lp-row b{font:600 15px Sora,sans-serif}
-.lp-row span{color:var(--mute);font-size:13px;line-height:1.45}
 /* depth, entrance and light */
-.lp-c{position:relative;border:1px solid var(--line);box-shadow:0 24px 44px -30px #0009;translate:calc(var(--x)*var(--z,8px)) calc(var(--y)*var(--z,8px));transition:translate .5s var(--ease),border-color .3s,box-shadow .3s;animation:lp-in .8s var(--d0,0s) var(--ease) both}
-.lp>:nth-child(1){--z:5px;--d0:.1s}.lp>:nth-child(2){--z:12px;--d0:.2s}.lp>:nth-child(3){--z:18px;--d0:.3s}.lp>:nth-child(4){--z:14px;--d0:.38s}.lp>:nth-child(5){--z:9px;--d0:.46s}
+.lp-c{position:relative;border:1px solid var(--line);box-shadow:0 24px 44px -30px #0009;transition:border-color .3s,box-shadow .3s;animation:lp-in .8s var(--d0,0s) var(--ease) both}
+.lp>:nth-child(2){--d0:.1s}.lp>:nth-child(3){--d0:.18s}.lp>:nth-child(4){--d0:.26s}.lp>:nth-child(5){--d0:.34s}
+.lp{transform:perspective(1100px) rotateX(calc(var(--y)*-3.5deg)) rotateY(calc(var(--x)*4.5deg));transition:transform .6s var(--ease)}
 @keyframes lp-in{from{opacity:0;transform:translateY(26px) scale(.96)}}
-.lp-c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 13%,transparent),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
-@media(hover:hover){.lp-c:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line));box-shadow:0 30px 50px -28px #000b}.lp-c:hover::after{opacity:1}}
+@media(hover:hover){.lp-c:hover{border-color:var(--mute)}}
 .lp-week{grid-column:1/-1;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;text-align:center}
 .lp-week span{padding:7px 0;border-radius:9px;font-size:12px;font-weight:600}
 .lp-week .off{color:var(--mute);opacity:.55}
-.lp-week .now{background:var(--fold);color:#fff;opacity:1;animation:lp-pulse 2.6s 1s ease-out infinite}
-@keyframes lp-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.lp-week .now{background:var(--fold);color:#fff;opacity:1}
 .lp-t{cursor:pointer}
 .lp-t>i{position:relative;transition:background .3s,border-color .3s,transform .3s var(--ease)}
 .lp-t:hover>i{transform:scale(1.18);border-color:#2b805a}
@@ -47,9 +40,20 @@
 .lp-t b{justify-self:start;background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .45s var(--ease),color .3s}
 .lp-t.done b{text-decoration:none;background-size:100% 1.5px}
 .lp-bar i{transform-origin:left;animation:grow 1.3s .5s var(--ease) both}
-.lp-row li{transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.lp-row.wait li{opacity:0;transform:translateY(18px)}
-.lp-row li:nth-child(2){transition-delay:.08s}.lp-row li:nth-child(3){transition-delay:.16s}
+/* feature panels: the open one widens and turns solid */
+.lp-x{display:flex;gap:8px;margin:0 0 34px}
+.lp-p{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;height:232px;padding:18px;overflow:hidden;position:relative;text-align:left;font-weight:400;background:var(--card);border:1px solid var(--line);border-radius:var(--bend);transition:flex-grow .6s var(--ease),background-color .4s,color .4s,translate .6s var(--ease),opacity .6s}
+.lp-p:active{transform:none}
+.lp-p.on{flex-grow:2.6;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lp-p svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lp-p b{display:block;font:600 16px Sora,sans-serif}
+.lp-more{display:none;width:340px;max-width:100%}
+.lp-p.on .lp-more{display:block}
+.lp-more>span:first-child{display:block;margin-top:6px;font-size:13.5px;line-height:1.45;opacity:.75;animation:up .5s .15s var(--ease) both}
+.lp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lp-tags i{padding:4px 10px;border:1px solid color-mix(in srgb,var(--bg) 28%,transparent);border-radius:99px;font-style:normal;font-size:12px;animation:up .45s var(--d) var(--ease) both}
+.lp-p.on.auto::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--brand);transform-origin:left;animation:grow 4.5s linear both}
+.lp-x.wait .lp-p{opacity:0;translate:0 22px}
 @media(max-width:47.5em){
   #welcome .wl-hero{padding:4px 0 36px;gap:28px}
   #welcome .wl-trust{margin-top:20px}
@@ -57,7 +61,9 @@
   #welcome .wl-cta{margin-top:22px}
   .lp{gap:10px}
   .lp-client{display:none}
-  .lp-row{grid-template-columns:minmax(0,1fr);gap:18px}
-  .lp-row li{grid-template-columns:auto minmax(0,1fr);gap:2px 14px}
-  .lp-row svg{grid-row:1/3;margin-top:2px}
+  .lp-x{flex-direction:column}
+  .lp-p>span{flex:1;min-width:0}
+  .lp-p{flex:none;flex-direction:row;justify-content:flex-start;align-items:flex-start;height:auto;padding:15px 16px}
+  .lp-p.on{flex-grow:0}
+  .lp-p svg{flex:none;width:21px;height:21px}
 }
