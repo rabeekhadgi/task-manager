@@ -10,10 +10,12 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://accounts.google.com">
-<link rel="stylesheet" href="fonts.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Figtree:wght@400;500;600;700&display=block">
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=47">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
@@ -114,14 +116,22 @@ const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 let gsi = false;
-// Google draws a temporary button and then its real one. The box stays one fixed size and covers both until the real one has loaded.
-let gsiWait;
-const gsiShow = () => $('signin').classList.add('ready');
-$('signin').addEventListener('load', () => setTimeout(gsiShow, 150), true);
+// Google first draws a temporary button, with its real one (a frame) underneath. The box stays covered until the
+// temporary one is gone and the frame has moved to the top, so only the final button is ever seen.
+let gsiCheck;
 const button = () => {
-  clearTimeout(gsiWait); $('signin').classList.remove('ready'); $('signin').innerHTML = '';
-  google.accounts.id.renderButton($('signin'), { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en', width: 240 });
-  gsiWait = setTimeout(gsiShow, 2500);
+  const box = $('signin'), from = Date.now();
+  clearInterval(gsiCheck); box.classList.remove('ready'); box.innerHTML = '';
+  google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en', width: 240 });
+  let steady = 0;
+  gsiCheck = setInterval(() => {
+    const f = box.querySelector('iframe'), waited = Date.now() - from;
+    const final = f && f.offsetHeight > 30 && Math.abs(f.getBoundingClientRect().top - box.getBoundingClientRect().top) < 8;
+    steady = final ? steady + 1 : 0;
+    // ready after 3 steady checks; if Google uses no frame, or it never arrives, show what there is
+    if (steady < 3 && !(!f && waited > 1500) && waited < 8000) return;
+    clearInterval(gsiCheck); box.classList.add('ready');
+  }, 100);
 };
 function start() {
   google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
