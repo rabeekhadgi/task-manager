@@ -334,6 +334,7 @@ main:has(#view:empty) .top{visibility:hidden}
 .rq button{flex:1;padding:4px;font-size:12px;white-space:nowrap}
 .rq button:hover{background:var(--tint);border-color:var(--brand);color:var(--text)}
 .cal button.mid{background:var(--tint);color:var(--text)}
+.datepop .clear{justify-content:center;height:30px;margin-top:8px;padding:0 14px}
 .rh{display:block;margin-top:6px;color:var(--mute);text-align:center}
 .drange .calg{touch-action:none;-webkit-user-select:none;user-select:none}
 /* phones only: label line, then one swipeable row of equal chips */
@@ -528,3 +529,6 @@ body:not(.out) main:has(.board) .board{display:grid;padding-bottom:0}
 .ptools .pgrow{margin-left:auto}.ptools .ptxt{width:auto;padding:0 10px;font-size:12px}.ptools button{font-weight:600}
 .df .grow{flex:1}.df .pdel{color:var(--brand)}.df .pdel:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 @media(max-width:760px){.pcard{padding:16px 14px 14px}.pweek{gap:4px}.pweek>div{padding:8px 2px}.psec{margin-bottom:26px}.pbar{flex-direction:column}.pbar>div,.pbar>div:first-child,.pbar>div:last-child{border-radius:8px}.pbar{gap:6px}.pbar>div{flex:none!important}}
+
+/* one input text/placeholder line-height everywhere, same as the Holidays form, so text sits at the true vertical centre */
+.fld input:not([type=checkbox]):not([type=date]),.cdr input,.uf input,.bar input:not([type=checkbox]){line-height:1.2}
