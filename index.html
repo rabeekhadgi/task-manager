@@ -710,8 +710,9 @@ function slide(paint, from) {
 }
 function motion(paint) {
   if (narrow.matches && !calm.matches && shown && shown !== page) return slide(paint, shown);
-  const old = new Map([...document.querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]));
-  const x = document.querySelector('.board')?.scrollLeft;
+  const same = shown === page;
+const old = new Map(same ? [...$('view').querySelectorAll('.card')].map(c => [c.dataset.id, c.getBoundingClientRect()]) : []);
+const x = same ? document.querySelector('.board')?.scrollLeft : 0;
   paint();
   if (x && document.querySelector('.board')) document.querySelector('.board').scrollLeft = x;
   if (!old.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -962,7 +963,8 @@ function draw() {
   });
   badge();
   $('meav').innerHTML = avatar(S.me.email) + `<span class="mn"><b>${esc(S.me.name)}</b><small>${esc(S.me.role || '')}</small></span>${icon(PATH.chev)}`; $('mename').textContent = S.me.name; $('merole').textContent = S.me.role || '';
-  $('view').className = fresh ? 'enter' : '';
+  $('view').className = '';
+if (fresh) { void $('view').offsetWidth; $('view').className = 'enter'; } // restarts the fade
   const swiped = fresh ? 0 : $('view').querySelector('.frow')?.scrollLeft || 0;
   $('gq').placeholder = page === 'notes' ? 'Search tasks and notifications' : 'Search every task, client or person';
   if (page === 'archive') $('view').innerHTML = archive();
