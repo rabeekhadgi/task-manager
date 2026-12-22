@@ -67,6 +67,7 @@ body.out{background:var(--bg)}
 #signin:not(.ready)::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,var(--card)),var(--line));background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 /* sign-in page: everything is in place from the first frame */
 #welcome .wl-copy>*,#welcome .lp-c{animation:none}
+#welcome{transition:opacity .2s}.boot #welcome{opacity:0;transition:none}
 .wl-top .brand img{opacity:0;transition:opacity .25s}.wl-top .brand img.in{opacity:1}
 .wl-trust{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:32px 0 0;padding:0;color:var(--mute);font-size:13px}.wl-trust li{display:inline-flex;gap:7px;align-items:center}.wl-trust svg{width:16px;height:16px;color:var(--text)}
 .pv-wrap{position:relative}.pv-wrap::before{content:"";position:absolute;inset:-12% -8%;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent);filter:blur(10px)}
