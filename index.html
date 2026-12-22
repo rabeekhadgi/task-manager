@@ -912,16 +912,16 @@ const moreTiles = (G = MORE_G) => {
 };
 const KEYS = [
   ['Go to a page', 'Press g, then the letter', [['My Tasks', 'g m'], ['Team Board', 'g t'], ['Archive', 'g a'], ['Notifications', 'g n'], ['Holidays', 'g h'], ['Leave', 'g l'], ['Policies', 'g p'], ['Client Directory', 'g c'], ['Settings', 'g s'], ['More menu', 'g o'], ['Keyboard Shortcuts', 'g k']]],
-  ['Create', 'Opens the form on the page you are on', [['New task', 'N', 'My Tasks, Team Board, Archive'], ['New leave request', 'N', 'Leave']]],
+  ['Create', 'Opens the form on the page you are on', [['New task', 'N'], ['New leave request', 'N']]],
   ['Notifications', 'Switch tabs', [['Activity', '1'], ['Overdue', '2'], ['Requests', '3']]],
   ['Search', 'On any page with a search box', [['Start searching', '/']]],
   ['Forms', 'While a form is open', [['Save', 'Ctrl Enter'], ['Close', 'Esc']]],
-  ['Admin only', 'Visible to everyone, works for admins', [['New holiday', 'N', 'Holidays'], ['Add holidays from a list', 'N N', 'Holidays, press N twice quickly'], ['New policy', 'N', 'Policies'], ['New client', 'N', 'Client Directory']]]
+  ['Admin only', 'Visible to everyone, works for admins', [['Add a holiday', 'N'], ['Add holidays from a list', 'NN'], ['Add a policy', 'N'], ['Add a client', 'N']]]
 ];
-const keycaps = k => k === 'N N' ? '<kbd class="kcap">N</kbd><em>twice</em>' : k.split(' ').map(x => `<kbd class="kcap">${x}</kbd>`).join('<em>then</em>').replace(/(<kbd class="kcap">Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
+const keycaps = k => k === 'NN' ? '<kbd class="kcap long">NN</kbd>' : k.split(' ').map(x => `<kbd class="kcap${x.length > 1 ? ' long' : ''}">${x}</kbd>`).join('<em>then</em>').replace(/(Ctrl<\/kbd>)<em>then<\/em>/, '$1<em>+</em>');
 const keysPage = () => heading('Keyboard shortcuts', false)
   + '<div class="kgrid">'
-  + KEYS.map(([t, h, rows]) => `<section class="kcard"><header><h3>${t}</h3><small>${h}</small></header>${rows.map(([d, k, h]) => `<div class="krow"><span>${d}${h ? `<small>${h}</small>` : ''}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</section>`).join('') + '</div>';
+  + KEYS.map(([t, h, rows], i) => `<section class="kcard${i ? '' : ' wide'}"><header><h3>${t}</h3><small>${h}</small></header><div class="krows">${rows.map(([d, k, h]) => `<div class="krow"><span>${d}${h ? `<small>${h}</small>` : ''}</span><span class="kkeys">${keycaps(k)}</span></div>`).join('')}</div></section>`).join('') + '</div>';
 let MQ = '';
 function moreResults() {
   const words = MQ.toLowerCase().split(/\s+/).filter(Boolean), ok = (...f) => { const h = f.join(' ').toLowerCase(); return words.every(w => h.includes(w)); };
@@ -2035,7 +2035,7 @@ document.addEventListener('keydown', e => {
   }
   const typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) { if ($('dlg').open && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ($('save') || $('pf-save'))?.click(); return; }
-  if (S && isAdd(e) && !typing && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second N: switch the open form to "From a list"
+  if (S && isAdd(e) && $('hdlg').open && page === 'holidays' && Date.now() - plusAt < 500) { // second N: switch the open form to "From a list"
     e.preventDefault(); plusAt = 0; $('hdlg').querySelector('[data-hmode="list"]')?.click(); return;
   }
   if (!S || typing || document.querySelector('dialog[open]')) return;
