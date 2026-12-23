@@ -283,7 +283,7 @@ function cdFormHtml(c, isNew) {
     <textarea id="cf-notes" rows="4" placeholder="Anything the team should know about this client">${esc(c.notes)}</textarea>
     <div id="cdpop" class="datepop cdpop" popover="manual" hidden></div>
   </div>
-  <div class="df"><button type="button" data-cd-cancel>Cancel</button><button type="button" class="main" data-cd-save>Save</button></div>`;
+  <div class="df"><button type="button" class="main" data-cd-save>Save</button></div>`;
 }
 // The picture in the form: the new one if chosen, else the saved one, else the initials
 function cdPaintLogo() {
@@ -432,7 +432,6 @@ cdlg.addEventListener('click', e => {
   if ('cdPlat' in d) { e.stopPropagation(); return cdPopOpen(b); }
   if ('cdPlatpick' in d) { cdSetPlat(CDP.btn, d.cdPlatpick, true); pop.hidden = true; return; }
   if ('cdX' in d) return cdlg.close();
-  if ('cdCancel' in d) return cdlg.dataset.isNew === '1' ? cdlg.close() : cdShow(cdlg.dataset.id);
   if ('cdSave' in d) return cdSave();
   if ('cdEdit' in d) return cdEdit(d.cdEdit);
   if (d.cdType) return cdSetType(d.cdType);
