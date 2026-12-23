@@ -46,6 +46,14 @@ html.sliding main{overflow-x:clip}
 }
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
+/* Not a member page */
+#noaccess{display:grid;place-items:center;min-height:100dvh;padding:24px 16px;text-align:center}
+.na-card{display:grid;justify-items:center;gap:14px;width:min(440px,100%);padding:36px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px 30px 30px 14px;box-shadow:0 40px 80px -50px #00000099;animation:up .5s var(--ease)}
+.na-card img{width:64px;height:64px}
+.na-card h1{font-size:26px}
+.na-card p{margin:0;color:var(--mute)}
+.na-card .na-mail{padding:10px 14px;max-width:100%;overflow-wrap:anywhere;background:var(--tint);border-radius:var(--bend);color:var(--ink)}
+.na-card .main{margin-top:6px;padding:10px 22px;font-size:14px}
 </style>
 <link rel="stylesheet" href="landing.css?v=8">
 <script defer src="landing.js?v=6"></script>
@@ -149,13 +157,41 @@ const button = () => {
   }, 100);
 };
 function start() {
-  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: r => {
-    token = r.credential; localStorage.setItem('token', token); $('signin').innerHTML = '';
-    shell(who(r.credential)); // dashboard frame appears at once
-    load(); // starts loading tasks right away
-    api('login').then(o => { token = o.session; localStorage.setItem('token', token); }).catch(() => {}).then(pump); // long login saved in the background
+  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: async r => {
+    token = r.credential; $('msg').textContent = '';
+    clearInterval(gsiCheck); $('signin').classList.remove('ready'); $('signin').innerHTML = ''; // loading shimmer while membership is checked
+    try { token = (await api('login')).session; } // long login; also refuses people who are not members
+    catch (e) {
+      if (/not a member/.test(e.message)) return noAccess(r.credential);
+      if (e.message === 'SIGN_IN') return signIn();
+    }
+    localStorage.setItem('token', token);
+    shell(who(r.credential)); // dashboard frame appears only for members
+    load(); pump();
   }});
   gsi = true; if (!token) button();
+}
+// Shown to people who are not on the team. Nothing is stored, so a refresh goes back to the sign-in page.
+function noAccess(jwt) {
+  let email = '';
+  try { email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
+  token = null; S = null; jobs = []; localStorage.removeItem('token'); localStorage.removeItem('data');
+  window.google?.accounts.id.disableAutoSelect(); // no automatic sign-in with the same account again
+  document.documentElement.classList.remove('boot');
+  document.body.classList.add('out'); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = ''; $('welcome').hidden = true;
+  history.replaceState(null, '', location.pathname + location.search);
+  $('noaccess')?.remove();
+  document.querySelector('main').insertAdjacentHTML('afterbegin', `<section id="noaccess">
+    <div class="na-card">
+      <img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo">
+      <span class="pill">Members only</span>
+      <h1>You don’t have access yet</h1>
+      <p>Becorp Workspace is private to the Becorp team.</p>
+      ${email ? `<p class="na-mail">Signed in as <b>${esc(email)}</b></p>` : ''}
+      <p>If you are a team member, please contact your admin and share this email address.</p>
+      <button type="button" class="main" onclick="location.reload()">Back to home</button>
+    </div>
+  </section>`);
 }
 function boot() {
   if (!token) return signIn();
@@ -201,7 +237,7 @@ async function load() {
     S = data; owner = S.me.email; keep(); render(); $('msg').textContent = '';
   } catch (e) {
     if (e.message === 'SIGN_IN') signIn();
-    else if (!S && /not a member/.test(e.message)) { window.google?.accounts.id.disableAutoSelect(); signIn(); $('msg').textContent = e.message; }
+    else if (!S && /not a member/.test(e.message)) noAccess(token);
     else { console.warn(e.message); if (!S) setTimeout(load, 5000); }
   }
 }
