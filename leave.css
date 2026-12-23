@@ -125,3 +125,5 @@ body[data-view=leave] .top{display:none}
 
 /* the balance bars fill once; a redraw of the page must not replay it */
 .lvc .track i{animation:none}
+/* no red focus ring around the whole panel; keeps the usual drop shadow */
+dialog.lvdlg:focus-visible{box-shadow:-20px 0 60px -30px #0008}
