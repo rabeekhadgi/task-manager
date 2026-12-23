@@ -46,15 +46,17 @@ html.sliding main{overflow-x:clip}
 }
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
-/* Not a member page */
-#noaccess{display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:32px 24px;text-align:center;background:radial-gradient(90% 55% at 50% 108%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 70%)}
-#noaccess .brand{gap:10px;text-align:left}#noaccess .brand img{width:40px;height:40px}
-.na-body{display:grid;justify-items:center;align-content:center;flex:1;gap:20px;max-width:560px;animation:up .6s var(--ease)}
-.na-body h1{font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
-.na-body p{margin:0;max-width:38ch;color:var(--mute);font-size:17px;line-height:1.6;text-wrap:balance}
-.na-body p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
-.na-body .main{margin-top:16px;padding:12px 28px;font-size:14px}
-#noaccess small{color:var(--mute);font-size:13px}
+/* Not a member popup */
+#noaccess{margin:auto;width:min(380px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:36px 28px 30px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -30px #000a;translate:none;scale:.96;opacity:0;outline:0;transition:opacity .16s var(--ease),scale .16s var(--ease),display .16s allow-discrete,overlay .16s allow-discrete}
+#noaccess[open]{display:block;translate:none;scale:1;opacity:1}
+@starting-style{#noaccess[open]{translate:none;scale:.96;opacity:0}}
+.na-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}
+.na-x:hover{background:var(--tint);color:var(--text)}
+.na-ic{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;border-radius:50%;background:var(--tint);color:var(--text)}
+.na-ic svg{width:24px;height:24px}
+#noaccess h2{margin-bottom:8px;text-wrap:balance}
+#noaccess p{margin:0;color:var(--mute);font-size:14px;line-height:1.6;text-wrap:balance}
+#noaccess p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="landing.css?v=8">
 <script defer src="landing.js?v=6"></script>
@@ -172,25 +174,26 @@ function start() {
   }});
   gsi = true; if (!token) button();
 }
-// Shown to people who are not on the team. Nothing is stored, so a refresh goes back to the sign-in page.
+// Popup for people who are not on the team. Nothing is stored; the sign-in page stays behind it.
 function noAccess(jwt) {
   let email = '';
   try { email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
-  token = null; S = null; jobs = []; localStorage.removeItem('token'); localStorage.removeItem('data');
+  S = null; jobs = []; localStorage.removeItem('data');
   window.google?.accounts.id.disableAutoSelect(); // no automatic sign-in with the same account again
   document.documentElement.classList.remove('boot');
-  document.body.classList.add('out'); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = ''; $('welcome').hidden = true;
   history.replaceState(null, '', location.pathname + location.search);
+  signIn(); // puts the sign-in page and a fresh Google button behind the popup
   $('noaccess')?.remove();
-  document.querySelector('main').insertAdjacentHTML('afterbegin', `<section id="noaccess">
-    <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo"><span><b>Becorp</b><small>Workspace</small></span></div>
-    <div class="na-body">
-      <h1>This space is invite only</h1>
-      <p>Ask your admin to add ${email ? `<b>${esc(email)}</b>` : 'your email'}, then sign in again.</p>
-      <button type="button" class="main" onclick="location.reload()">Back to home</button>
-    </div>
-    <small>&copy; Becorp</small>
-  </section>`);
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="noaccess" tabindex="-1" aria-labelledby="na-t" aria-describedby="na-m">
+    <button type="button" class="na-x" aria-label="Close" title="Close">${icon(PATH.x)}</button>
+    <span class="na-ic">${icon('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3')}</span>
+    <h2 id="na-t">This space is invite only</h2>
+    <p id="na-m">Ask your admin to add ${email ? `<b>${esc(email)}</b>` : 'your email'}, then sign in again.</p>
+  </dialog>`);
+  const box = $('noaccess');
+  box.querySelector('.na-x').onclick = () => box.close();
+  box.onclick = e => { const r = box.getBoundingClientRect(); if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) box.close(); };
+  box.showModal(); box.focus();
 }
 function boot() {
   if (!token) return signIn();
