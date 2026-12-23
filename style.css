@@ -581,6 +581,3 @@ html{-webkit-tap-highlight-color:transparent}
 /* touchpad: a sideways swipe past the end of the task board no longer drags or bounces the page */
 .board{overscroll-behavior-x:none}
 html:has(main .board){overscroll-behavior-x:none}
-/* Figtree's lowercase sits low: lift field text by 1px */
-.fld input:not([type=checkbox]), .uf input, .cdr input,
-.bar input:not([type=checkbox]), .gs input, .selbtn { padding-bottom: 2px; }
