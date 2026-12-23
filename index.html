@@ -30,7 +30,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=56">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
-<link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
+<link rel="stylesheet" href="leave.css?v=6"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -119,8 +119,8 @@ html.sliding main{overflow-x:clip}
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p><ul id="askl" class="askl" hidden></ul></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
-<script defer src="clients.js?v=8"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=8"></script><!-- [LEAVE] -->
+<script defer src="clients.js?v=9"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
+<script defer src="leave.js?v=10"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -624,7 +624,7 @@ const bulkForm = () => `<p class="small">In your Sheet, select the rows of the H
   <label class="hchk"><input type="checkbox" id="hb-replace" ${HB.replace ? 'checked' : ''}> Replace all current holidays</label><div id="hb-pre" class="hpre"></div>`;
 // Edit one existing holiday
 function openHoliday(h) {
-  $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" data-hx>Cancel</button><button type="button" class="main" data-hsave>Save</button></div>`;
+  $('hdlg').innerHTML = `<div class="dh"><h2>Edit holiday</h2>${hClose}</div><div class="db hform">${holidayForm(h)}</div><div class="df"><button type="button" class="main" data-hsave>Save</button></div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
 }
 // Add: one holiday, or a whole list pasted from the Sheet
@@ -633,7 +633,7 @@ function openAdd(mode = 'one') {
   const h = { id: hid(), name: '', ad_date: '', bs_year: last.bs_year || '', bs_month: '', bs_date: '', group: '', applies_to: 'Everyone' };
   const seg = `<div class="seg hseg" role="group" aria-label="How to add">${[['one', 'One holiday', PATH.plus], ['list', 'From a list', 'M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1zM8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M9 11h6M9 14.5h6M9 18h3.5']].map(([k, l, d]) => `<button type="button" data-hmode="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${icon(d)}${l}</button>`).join('')}</div>`;
   $('hdlg').innerHTML = `<div class="dh"><h2>Add holiday</h2>${hClose}</div><div class="db hform">${seg}${one ? holidayForm(h) : bulkForm()}</div>
-  <div class="df"><button type="button" data-hx>Cancel</button>${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>Preview</button>`}</div>`;
+  <div class="df">${one ? '<button type="button" class="main" data-hsave>Save</button>' : `<button type="button" class="main" data-hprev disabled>Preview</button>`}</div>`;
   enhance($('hdlg')); if (!$('hdlg').open) $('hdlg').showModal();
   if (!one) previewBulk();
   ($('hf-name') || $('hb-text')).focus();
@@ -916,9 +916,9 @@ function openPolicyEditor(p) {
     <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
-  <div class="df"><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel" style="margin-left:auto">Delete</button>'}</div>`;
+  <div class="df"><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel" style="margin-left:auto">Delete</button>'}</div>`;
   enhance($('dlg'));
-  $('close').onclick = $('pf-cancel').onclick = () => $('dlg').close();
+  $('close').onclick = () => $('dlg').close();
   if (!$('dlg').open) $('dlg').showModal();
   $('pf-title').focus();
 }
@@ -1502,7 +1502,7 @@ $('lb').onclick = e => {
 // back and forward buttons
 addEventListener('hashchange', () => {
   page = pageFromHash(); N.tab = location.hash === '#requests' ? 'requests' : 'activity'; $('pmenu').hidden = true;
-  if (S && token) { $('dlg').close(); $('lb').close(); render(); }
+  if (S && token) { $('dlg').close(); $('lb').close(); $('hdlg').close(); $('ask').close(); render(); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') $('pmenu').hidden = true; });
 
