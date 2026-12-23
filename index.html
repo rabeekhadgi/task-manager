@@ -47,15 +47,18 @@ html.sliding main{overflow-x:clip}
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
 /* Not a member popup */
-#noaccess{margin:auto;width:min(380px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:36px 28px 30px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -30px #000a;translate:none;scale:.96;opacity:0;outline:0;transition:opacity .16s var(--ease),scale .16s var(--ease),display .16s allow-discrete,overlay .16s allow-discrete}
+#noaccess{margin:auto;width:min(360px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:0;background:var(--card);border:0;border-radius:24px;box-shadow:0 30px 70px -30px #000a;translate:none;scale:.96;opacity:0;outline:0;transition:opacity .16s var(--ease),scale .16s var(--ease),display .16s allow-discrete,overlay .16s allow-discrete}
 #noaccess[open]{display:block;translate:none;scale:1;opacity:1}
 @starting-style{#noaccess[open]{translate:none;scale:.96;opacity:0}}
-.na-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute)}
-.na-x:hover{background:var(--tint);color:var(--text)}
-.na-ic{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;border-radius:50%;background:var(--tint);color:var(--text)}
-.na-ic svg{width:24px;height:24px}
-#noaccess h2{margin-bottom:8px;text-wrap:balance}
-#noaccess p{margin:0;color:var(--mute);font-size:14px;line-height:1.6;text-wrap:balance}
+.na-band{display:flex;align-items:center;height:96px;padding:0 28px;background:linear-gradient(120deg,#b82507,#5a1304)}
+.na-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:8px 18px 18px 8px;background:#fff;color:#b82507}
+.na-ic svg{width:22px;height:22px;stroke-width:2}
+.na-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:#fff}
+.na-x:hover{background:#ffffff2b}
+.na-x:focus-visible{outline:1px solid #fff;box-shadow:none}
+.na-tx{padding:26px 28px 30px}
+#noaccess h2{font-size:26px;letter-spacing:-.03em}
+#noaccess p{margin:12px 0 0;color:var(--mute);font-size:15px;line-height:1.6}
 #noaccess p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="landing.css?v=8">
@@ -185,10 +188,12 @@ function noAccess(jwt) {
   signIn(); // puts the sign-in page and a fresh Google button behind the popup
   $('noaccess')?.remove();
   document.body.insertAdjacentHTML('beforeend', `<dialog id="noaccess" tabindex="-1" aria-labelledby="na-t" aria-describedby="na-m">
+    <div class="na-band"><span class="na-ic">${icon('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3')}</span></div>
     <button type="button" class="na-x" aria-label="Close" title="Close">${icon(PATH.x)}</button>
-    <span class="na-ic">${icon('M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3')}</span>
-    <h2 id="na-t">This space is invite only</h2>
-    <p id="na-m">Ask your admin to add ${email ? `<b>${esc(email)}</b>` : 'your email'}, then sign in again.</p>
+    <div class="na-tx">
+      <h2 id="na-t">No access yet.</h2>
+      <p id="na-m">${email ? `<b>${esc(email)}</b>` : 'This account'} isn’t part of this workspace. Ask your admin to add it.</p>
+    </div>
   </dialog>`);
   const box = $('noaccess');
   box.querySelector('.na-x').onclick = () => box.close();
