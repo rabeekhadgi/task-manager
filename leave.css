@@ -120,7 +120,7 @@ body[data-view=leave] .top{display:none}
 .lvwarn{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
 .lvwarn svg{width:16px;height:16px;margin-top:2px}
 .lverr{color:var(--text);border-color:var(--brand)}
-.lvform .fld{margin-top:14px}
+.lvform .fld{margin-top:14px}.lvform>.fld:first-child{margin-top:0}
 #lv-sum{margin:14px 0 0}#lv-sum .hbox{margin-bottom:0}
 
 /* the balance bars fill once; a redraw of the page must not replay it */
