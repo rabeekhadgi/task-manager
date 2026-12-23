@@ -28,7 +28,7 @@
 </script>
 <link rel="preload" as="image" href="https://files.catbox.moe/pbs18a.png" fetchpriority="high">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=5"><!-- [LEAVE] -->
 <style>
@@ -911,7 +911,7 @@ function openPolicyEditor(p) {
     <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
-  <div class="df">${isNew ? '' : '<button type="button" data-pdel class="pdel">Delete</button>'}<span class="grow"></span><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button></div>`;
+  <div class="df"><button type="button" id="pf-cancel">Cancel</button><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel" style="margin-left:auto">Delete</button>'}</div>`;
   enhance($('dlg'));
   $('close').onclick = $('pf-cancel').onclick = () => $('dlg').close();
   if (!$('dlg').open) $('dlg').showModal();
