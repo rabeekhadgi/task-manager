@@ -189,7 +189,7 @@ function lvFormHtml() {
     <div id="lv-sum"></div>
     <div class="fld"><label for="lv-reason">Reason</label><textarea id="lv-reason" rows="3" maxlength="300" placeholder="A short reason"></textarea></div>
   </div>
-  <div class="df"><button type="button" data-lv-x>Cancel</button><button type="button" class="main" data-lv-send>Send request</button></div>`;
+  <div class="df"><button type="button" class="main" data-lv-send>Send request</button></div>`;
 }
 function lvOpenForm() {
   Object.assign(LF, { type: '', from: '', to: '' });
