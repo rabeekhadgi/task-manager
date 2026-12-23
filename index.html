@@ -47,13 +47,14 @@ html.sliding main{overflow-x:clip}
 @keyframes navpop{40%{transform:translateY(-3px) scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.rail nav i,.rail nav svg,.rail nav .navfill{animation:none!important;transition:none!important}}
 /* Not a member page */
-#noaccess{display:grid;place-items:center;min-height:100dvh;padding:24px 16px;text-align:center}
-.na-card{display:grid;justify-items:center;gap:14px;width:min(440px,100%);padding:36px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px 30px 30px 14px;box-shadow:0 40px 80px -50px #00000099;animation:up .5s var(--ease)}
-.na-card img{width:64px;height:64px}
-.na-card h1{font-size:26px}
-.na-card p{margin:0;color:var(--mute)}
-.na-card .na-mail{padding:10px 14px;max-width:100%;overflow-wrap:anywhere;background:var(--tint);border-radius:var(--bend);color:var(--ink)}
-.na-card .main{margin-top:6px;padding:10px 22px;font-size:14px}
+#noaccess{display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:32px 24px;text-align:center;background:radial-gradient(90% 55% at 50% 108%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 70%)}
+#noaccess .brand{gap:10px;text-align:left}#noaccess .brand img{width:40px;height:40px}
+.na-body{display:grid;justify-items:center;align-content:center;flex:1;gap:20px;max-width:560px;animation:up .6s var(--ease)}
+.na-body h1{font-size:clamp(34px,6vw,54px);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.na-body p{margin:0;max-width:38ch;color:var(--mute);font-size:17px;line-height:1.6;text-wrap:balance}
+.na-body p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.na-body .main{margin-top:16px;padding:12px 28px;font-size:14px}
+#noaccess small{color:var(--mute);font-size:13px}
 </style>
 <link rel="stylesheet" href="landing.css?v=8">
 <script defer src="landing.js?v=6"></script>
@@ -182,15 +183,13 @@ function noAccess(jwt) {
   history.replaceState(null, '', location.pathname + location.search);
   $('noaccess')?.remove();
   document.querySelector('main').insertAdjacentHTML('afterbegin', `<section id="noaccess">
-    <div class="na-card">
-      <img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo">
-      <span class="pill">Members only</span>
-      <h1>You don’t have access yet</h1>
-      <p>Becorp Workspace is private to the Becorp team.</p>
-      ${email ? `<p class="na-mail">Signed in as <b>${esc(email)}</b></p>` : ''}
-      <p>If you are a team member, please contact your admin and share this email address.</p>
+    <div class="brand"><img src="https://files.catbox.moe/pbs18a.png" alt="Becorp logo"><span><b>Becorp</b><small>Workspace</small></span></div>
+    <div class="na-body">
+      <h1>This space is invite only</h1>
+      <p>Ask your admin to add ${email ? `<b>${esc(email)}</b>` : 'your email'}, then sign in again.</p>
       <button type="button" class="main" onclick="location.reload()">Back to home</button>
     </div>
+    <small>&copy; Becorp</small>
   </section>`);
 }
 function boot() {
