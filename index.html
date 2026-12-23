@@ -358,6 +358,15 @@ document.addEventListener('input', e => {
 }, true);
 document.addEventListener('compositionend', e => { const el = inDesc(e); if (el && e.data) sentence(el, e.data.length); }, true);
 document.addEventListener('input', e => { if (S && (e.target.id === 'myuser' || e.target.id === 'nuser')) userHint(e.target); });
+document.addEventListener('input', e => {
+  if (!S || e.target.id !== 'nemail') return;
+  const t = e.target, taken = S.members.some(m => m.email === t.value.trim().toLowerCase());
+  t.setAttribute('aria-invalid', taken);
+  let h = t.parentNode.querySelector('.uhint');
+  if (!taken) return h && h.remove();
+  if (!h) { h = document.createElement('small'); h.className = 'uhint bad'; h.setAttribute('role', 'status'); t.parentNode.append(h); }
+  h.textContent = 'Already a member';
+});
 const avatar = (email, attrs = '') => `<span class="av ${avClass(member(email).avatar)}"${attrs} title="${esc(name(email) || 'No one')}">${esc(initials(email))}</span>`;
 const day = d => new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const fmtAt = at => at ? `${day(at.slice(0, 10))}, ${at.slice(11)}` : '';
@@ -445,7 +454,7 @@ function settings() {
   return heading('Settings', false)
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
-    + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><input id="nemail" type="email" placeholder="Google email"><button class="main" data-invite>Add member</button></div><div class="clist">'
+    + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><div class="uf"><input id="nemail" type="email" placeholder="Google email" autocomplete="off"></div><button class="main" data-invite>Add member</button></div><div class="clist">'
       + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
       + '</div></section>' : '');  // [CLIENT-DIR] old Clients panel removed, clients are managed in the Client Directory page
 }
@@ -1914,12 +1923,16 @@ document.addEventListener('click', e => {
   else if ('avtoggle' in b.dataset) { AVED.open = !AVED.open; render(); }
   else if (b.dataset.avtab) { AVED.tab = b.dataset.avtab; render(); }
   else if ('av' in b.dataset) pickLook(b.dataset.av, !!b.dataset.fresh);
-  else if ('invite' in b.dataset) saveMember({ email: $('nemail').value.trim().toLowerCase(), name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes' });
+  else if ('invite' in b.dataset) {
+    const email = $('nemail').value.trim().toLowerCase();
+    if (S.members.some(m => m.email === email)) return toast('This email is already a member.');
+    saveMember({ email, name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes', isNew: true });
+  }
   else if (b.dataset.drop) { const em = b.dataset.drop; ask('Remove this member?', name(em) + ' will be removed from the team.', 'Remove').then(ok => { if (ok) saveMember({ email: em, name: name(em), active: 'No' }); }); }
   else if ('out' in b.dataset) {
     if (jobs.length) return toast('Still saving. Try again in a few seconds.');
     ask('Sign out?', 'You will need to sign in with Google again.', 'Sign out').then(ok => { if (!ok) return;
-      window.google?.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; signIn(); });
+      window.google?.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; page = 'mine'; history.replaceState(null, '', location.pathname + location.search); signIn(); });
   }
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); const id = b.dataset.id; if (b.dataset.key) { // update in place, so the row being pressed is not redrawn mid-animation
