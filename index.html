@@ -30,7 +30,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
-<link rel="stylesheet" href="leave.css?v=7"><!-- [LEAVE] -->
+<link rel="stylesheet" href="leave.css?v=8"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -120,7 +120,7 @@ html.sliding main{overflow-x:clip}
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
 <script defer src="clients.js?v=9"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=10"></script><!-- [LEAVE] -->
+<script defer src="leave.js?v=11"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -498,7 +498,7 @@ function settings() {
     + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
     + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><div class="uf"><input id="nemail" type="email" placeholder="Google Email" autocomplete="off"></div><button class="main" data-invite>Add member</button></div><div class="clist">'
-      + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
+      + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button type="button" class="icon" data-medit="${esc(m.email)}" title="Edit" aria-label="Edit ${esc(m.name)}">${icon('M5 19h4L19 9l-4-4L5 15zM13 7l4 4')}</button><button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
       + '</div></section>' : '');  // [CLIENT-DIR] old Clients panel removed, clients are managed in the Client Directory page
 }
 
@@ -1079,6 +1079,33 @@ function toast(text, label, run) {
   if (box.showPopover) { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); }
   setTimeout(() => el.remove(), 6000);
 }
+// Team list: edit a member's name and username in their own row
+function closeMemberEdit() {
+  const row = document.querySelector('.mrow.tedit'); if (!row) return;
+  row.innerHTML = row.dataset.was; row.classList.remove('tedit');
+}
+function editMember(b) {
+  const m = S.members.find(x => x.email === b.dataset.medit), row = b.closest('.mrow'); if (!m) return;
+  closeMemberEdit();
+  row.dataset.was = row.innerHTML; row.dataset.email = m.email; row.classList.add('tedit');
+  const field = (key, label) => `<input data-mf="${key}" value="${esc(m[key])}" aria-label="${label}" autocomplete="off" style="flex:1;width:0;min-width:0;padding:0 10px 1px">`;
+  row.innerHTML = avatar(m.email) + field('name', 'Name') + field('username', 'Username')
+    + `<button type="button" class="icon" data-msave title="Save" aria-label="Save">${icon('M5 12l4 4 10-10')}</button><button type="button" class="icon" data-mcancel title="Cancel" aria-label="Cancel">${icon(PATH.x)}</button>`;
+  row.querySelector('input').focus();
+}
+function saveMemberEdit() {
+  const row = document.querySelector('.mrow.tedit'); if (!row) return;
+  const val = k => row.querySelector(`[data-mf="${k}"]`).value.trim();
+  const name = val('name'), username = val('username').toLowerCase();
+  if (!name || !username) return toast('Name and username are required.');
+  saveMember({ email: row.dataset.email, name, username });
+}
+document.addEventListener('keydown', e => {
+  if (!e.target.matches || !e.target.matches('[data-mf]')) return;
+  if (e.key === 'Enter') { e.preventDefault(); saveMemberEdit(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeMemberEdit(); }
+});
+
 function saveMember(m) {
   if (!m.name || !m.email) return toast('Name and email are required.');
   if (m.username && !/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(m.username)) return toast('Username: letters, numbers, dots, dashes or underscores only.');
@@ -1971,6 +1998,9 @@ document.addEventListener('click', e => {
     if (S.members.some(m => m.email === email)) return toast('This email is already a member.');
     saveMember({ email, name: $('nname').value.trim(), username: $('nuser').value.trim().toLowerCase(), active: 'Yes', isNew: true });
   }
+  else if (b.dataset.medit) editMember(b);
+  else if ('msave' in b.dataset) saveMemberEdit();
+  else if ('mcancel' in b.dataset) closeMemberEdit();
   else if (b.dataset.drop) { const em = b.dataset.drop; ask('Remove this member?', name(em) + ' will be removed from the team.', 'Remove').then(ok => { if (ok) saveMember({ email: em, name: name(em), active: 'No' }); }); }
   else if ('out' in b.dataset) {
     if (jobs.length) return toast('Still saving. Try again in a few seconds.');
