@@ -495,9 +495,9 @@ const isAdmin = m => m.role === 'Admin' || m.role === 'Super Admin';
 function settings() {
   const admin = isAdmin(S.me);
   return heading('Settings', false)
-    + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" placeholder="e.g. rabin" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
+    + `<section class="panel"><h3>Your profile</h3><div class="prof"><div class="fld"><label for="myname">Name</label><input id="myname" value="${esc(S.me.name)}"></div><div class="fld"><label for="myuser">Username</label><input id="myuser" value="${esc(S.me.username)}" autocomplete="off"></div><button class="main" data-rename>Save profile</button></div></section>`
     + picker()
-    + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><div class="uf"><input id="nemail" type="email" placeholder="Google email" autocomplete="off"></div><button class="main" data-invite>Add member</button></div><div class="clist">'
+    + (admin ? '<section class="panel"><h3>Team</h3><div class="bar inv"><input id="nname" placeholder="Name"><div class="uf"><input id="nuser" placeholder="Username" autocomplete="off"></div><div class="uf"><input id="nemail" type="email" placeholder="Google Email" autocomplete="off"></div><button class="main" data-invite>Add member</button></div><div class="clist">'
       + S.members.map(m => `<div class="bar mrow">${avatar(m.email)}<span>${esc(m.name)} <small class="un">@${esc(m.username)} · ${esc(m.email)} · ${esc(m.role)}</small></span>${S.me.role === 'Super Admin' && m.email !== S.me.email && m.role !== 'Super Admin' ? `<button type="button" data-role="${esc(m.email)}">${m.role === 'Admin' ? 'Make member' : 'Make admin'}</button>` : ''}${m.email !== S.me.email && (S.me.role === 'Super Admin' || m.role === 'Member') ? `<button class="icon" data-drop="${esc(m.email)}" title="Remove" aria-label="Remove ${esc(m.name)}">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13')}</button>` : ''}</div>`).join('')
       + '</div></section>' : '');  // [CLIENT-DIR] old Clients panel removed, clients are managed in the Client Directory page
 }
@@ -613,7 +613,7 @@ const hClose = `<button class="icon" data-hx aria-label="Close" title="Close">${
 function holidayForm(h) {
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   return `<input type="hidden" id="hf-id" value="${esc(h.id)}">
-  ${fld('Name', 'hf-name', `<input id="hf-name" value="${esc(h.name)}" autocomplete="off" placeholder="e.g. Bhai Tika">`)}
+  ${fld('Name', 'hf-name', `<input id="hf-name" value="${esc(h.name)}" autocomplete="off">`)}
   ${fld('English date', 'hf-ad', `<input type="date" data-hol id="hf-ad" value="${esc(h.ad_date)}"><small class="small" id="hf-day">${h.ad_date ? dayName(h.ad_date) : ''}</small>`)}
   <div class="hrow2">${fld('Nepali month', 'hf-month', `<select id="hf-month"><option value="">Select month</option>${options(H_MONTHS, h.bs_month)}</select>`)}${fld('Nepali day', 'hf-bsd', `<input id="hf-bsd" type="number" min="1" max="32" value="${esc(h.bs_date)}">`)}${fld('Nepali year', 'hf-year', `<input id="hf-year" type="number" min="2000" max="2200" value="${esc(h.bs_year)}">`)}</div>
   ${fld('Group', 'hf-group', `<select id="hf-group">${options(['', 'Dashain', 'Tihar'], h.group, x => x || 'None')}</select>`)}
@@ -910,9 +910,9 @@ function openPolicyEditor(p) {
   $('dlg').dataset.id = ''; $('dlg').setAttribute('aria-label', 'Policy');
   $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New policy' : 'Edit policy'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db pform"><input type="hidden" id="pf-id" value="${esc(p.id)}">
-    <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120" placeholder="e.g. Annual leave"></div>
+    <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120"></div>
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
-    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600" placeholder="One line shown under the title">${esc(p.summary)}</textarea></div>
+    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600">${esc(p.summary)}</textarea></div>
     <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
@@ -1044,7 +1044,7 @@ function draw() {
   $('view').className = '';
   if (fresh) { void $('view').offsetWidth; $('view').className = 'enter'; } // restarts the fade
   const swiped = fresh ? 0 : $('view').querySelector('.frow')?.scrollLeft || 0;
-  $('gq').placeholder = page === 'notes' ? 'Search tasks and notifications' : 'Search every task, client or person';
+  $('gq').placeholder = page === 'notes' ? 'Search notifications' : 'Search every task, client or person';
   if (page === 'archive') $('view').innerHTML = archive();
   else if (page === 'settings') $('view').innerHTML = settings();
   else if (page === 'notes') $('view').innerHTML = notes();
