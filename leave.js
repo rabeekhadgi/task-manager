@@ -184,7 +184,7 @@ function lvFormHtml() {
   return `<div class="dh"><h2>Request Leave</h2>${lvX}</div>
   <div class="db lvform">
     <div class="fld"><label>Type of leave</label><div class="seg lvseg" id="lv-types" role="group" aria-label="Type of leave">${main}${more}</div><p class="small lvhint" id="lv-thint"></p>
-      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}"><span class="lvti">${icon(LVT[t].d)}</span><span><b>${t}</b></span></button>`).join('')}</div></div>
+      <div class="datepop lvpop" id="lvpop" popover="manual" hidden>${LV_RARE.map(t => `<button type="button" class="lvpo" data-lv-type="${t}">${icon(LVT[t].d)}<span>${t}</span></button>`).join('')}</div></div>
     <div class="fld"><label>Dates</label><div class="sel lvrange" data-x="1"><button type="button" class="selbtn" id="lv-dbtn" aria-label="Choose leave dates">${icon(PATH.cal)}<span class="ph">Select a day or a range</span></button><div class="datepop" popover="manual" hidden></div></div></div>
     <div id="lv-sum"></div>
     <div class="fld"><label for="lv-reason">Reason</label><textarea id="lv-reason" rows="3" maxlength="300"></textarea></div>
