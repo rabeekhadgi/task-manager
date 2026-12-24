@@ -581,3 +581,13 @@ html{-webkit-tap-highlight-color:transparent}
 /* touchpad: a sideways swipe past the end of the task board no longer drags or bounces the page */
 .board{overscroll-behavior-x:none}
 html:has(main .board){overscroll-behavior-x:none}
+
+/* text fields: lift the text very slightly so lowercase looks centred */
+.cdform input:not([type=file], [type=hidden]),
+#pf-title,
+#pf-cat,
+.gs input {
+  padding-top: 0;
+  padding-bottom: 1px;
+  line-height: normal;
+}
