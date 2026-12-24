@@ -30,7 +30,7 @@
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=62">
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
-<link rel="stylesheet" href="leave.css?v=8"><!-- [LEAVE] -->
+<link rel="stylesheet" href="leave.css?v=9"><!-- [LEAVE] -->
 <style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
@@ -724,7 +724,32 @@ const unread = () => { const read = readSet(); return inbox().filter(c => isUnre
 const readKey = () => 'read:' + S.me.email, itemKey = c => c.id + '|' + c.at;
 const readSet = () => { try { return new Set(JSON.parse(localStorage.getItem(readKey())) || []); } catch (e) { return new Set(); } };
 const isUnread = (c, read) => c.at > seenAt() && !read.has(itemKey(c));
-function markOne(key) { const read = readSet().add(key); localStorage.setItem(readKey(), JSON.stringify([...read].slice(-500))); }
+function markOne(key) { const read = readSet().add(key); localStorage.setItem(readKey(), JSON.stringify([...read].slice(-500))); syncReads(true); }
+
+// Read status is shared through the sheet. localStorage keeps a copy, so anything not saved yet is sent again later.
+let readsBusy = false;
+const newestReads = keys => [...new Set(keys)].sort((a, b) => String(a.split('|')[1]).localeCompare(String(b.split('|')[1]))).slice(-500);
+function applyReads(r) {
+  localStorage.setItem(seenKey(), r.base);
+  localStorage.setItem(readKey(), JSON.stringify(newestReads([...r.read, ...readSet()])));
+}
+async function syncReads(had) {
+  if (!token || !S || !('reads' in S) || readsBusy) return; // no 'reads' means the backend is not updated yet
+  const email = S.me.email, flag = 'synced:' + email, r = S.reads;
+  const first = !r || (had && !localStorage.getItem(flag)); // this device's history goes up once
+  if (!first) { applyReads(r); localStorage.setItem(flag, '1'); }
+  const local = [...readSet()], missing = r ? local.filter(k => !r.read.includes(k)) : local;
+  if (!first && !missing.length) return;
+  let saved = false;
+  readsBusy = true;
+  try {
+    const res = await api('reads', first ? { base: seenAt(), read: local } : { read: missing });
+    if (S && S.me.email === email) { S.reads = res.reads; applyReads(res.reads); localStorage.setItem(flag, '1'); keep(); badge(); saved = true; }
+  } catch (e) { console.warn(e.message); } // tried again on the next refresh
+  readsBusy = false;
+  if (saved && [...readSet()].some(k => !S.reads.read.includes(k))) syncReads(true); // opened while saving
+}
+setInterval(() => { if (!document.hidden) syncReads(true); }, 30000);
 // Your unfinished tasks that are past their due date
 const overdue = () => S.tasks.filter(lateOn);
 // The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
@@ -1032,7 +1057,9 @@ function draw() {
   const fresh = shown !== page; shown = page;
   syncHash();
   document.body.dataset.view = page;
-  if (localStorage.getItem(seenKey()) === null) localStorage.setItem(seenKey(), (inbox()[0] || {}).at || '');
+  const had = localStorage.getItem(seenKey()) !== null;
+  if (!had) localStorage.setItem(seenKey(), (inbox()[0] || {}).at || '');
+  syncReads(had);
   document.body.classList.remove('out');
   $('nav').hidden = false;
   document.querySelectorAll('[data-page]').forEach((b, i) => {
