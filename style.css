@@ -593,3 +593,12 @@ html:has(main .board){overscroll-behavior-x:none}
   padding-bottom: 1px;
   line-height: normal;
 }
+/* comments: hold the delete icon's space on other people's comments */
+.nh:not(:has(.cx))::after {
+  content: "";
+  width: 18px;
+}
+/* comments: text ends on the same line as the date */
+#clist .nx {
+  padding-right: 26px;
+}
