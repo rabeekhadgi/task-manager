@@ -602,3 +602,9 @@ html:has(main .board){overscroll-behavior-x:none}
 #clist .nx {
   padding-right: 26px;
 }
+/* team: pencil hover like the Holidays page */
+.mrow [data-medit]:hover {
+  color: var(--text);
+  background: var(--tint);
+  border-color: var(--brand);
+}
