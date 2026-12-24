@@ -249,12 +249,12 @@ function cdShow(id) {
 const cdRm = t => `<button type="button" class="cdb" data-cd-rm aria-label="Remove ${t}" title="Remove">${icon(PATH.x)}</button>`;
 const cdFld = (label, k, v, ph, type = 'text') => `<div class="fld"><label>${label}</label><input data-cdk="${k}" type="${type}" value="${esc(v || '')}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
 const cdContactRow = p => `<div class="cdctr"><div class="cdctt">${cdRm('contact')}</div>
-  <div class="cdg2">${cdFld('Name', 'name', p.name, 'Full name')}${cdFld('Role', 'role', p.role, 'e.g. Marketing head')}${cdFld('Phone', 'phone', p.phone, '+977 98…', 'tel')}${cdFld('Email', 'email', p.email, 'name@company.com', 'email')}</div></div>`;
+  <div class="cdg2">${cdFld('Name', 'name', p.name)}${cdFld('Role', 'role', p.role)}${cdFld('Phone', 'phone', p.phone, '', 'tel')}${cdFld('Email', 'email', p.email, '', 'email')}</div></div>`;
 function cdLinkRow(l) {
   const p = l.url || l.label ? cdPlatOf(l) : cdPlat('web');
-  return `<div class="cdr cdlr" data-label="${esc(l.label || '')}"><button type="button" class="cdpl" data-cd-plat="${p.k}" title="${esc(p.n)}" aria-label="Platform: ${esc(p.n)}">${cdIco(p)}</button><input data-cdk="url" value="${esc(l.url || '')}" placeholder="Paste the link" inputmode="url" aria-label="Link address" autocomplete="off">${cdRm('link')}</div>`;
+  return `<div class="cdr cdlr" data-label="${esc(l.label || '')}"><button type="button" class="cdpl" data-cd-plat="${p.k}" title="${esc(p.n)}" aria-label="Platform: ${esc(p.n)}">${cdIco(p)}</button><input data-cdk="url" value="${esc(l.url || '')}" inputmode="url" aria-label="Link address" autocomplete="off">${cdRm('link')}</div>`;
 }
-const cdDelRow = d => `<div class="cdr cddr"><input data-cdk="name" value="${esc(d.name || '')}" placeholder="e.g. Social posts, 12 per month" aria-label="Deliverable" autocomplete="off"><select data-cdk="freq" aria-label="How often">${options(CD_FREQ, d.freq || 'Monthly')}</select>${cdRm('deliverable')}</div>`;
+const cdDelRow = d => `<div class="cdr cddr"><input data-cdk="name" value="${esc(d.name || '')}" aria-label="Deliverable" autocomplete="off"><select data-cdk="freq" aria-label="How often">${options(CD_FREQ, d.freq || 'Monthly')}</select>${cdRm('deliverable')}</div>`;
 
 // ---------- the add / edit form ----------
 function cdFormHtml(c, isNew) {
@@ -263,7 +263,7 @@ function cdFormHtml(c, isNew) {
   return `<div class="dh"><h2>${isNew ? 'Add client' : 'Edit client'}</h2>${cdX}</div>
   <div class="db cdform">
     <div class="fld"><label>Logo</label><div class="cdlf"><span id="cd-lp"></span><div class="cdlb"><button type="button" class="cdadd" data-cd-logo-pick>${icon(PATH.plus)}<span id="cd-lpl">Upload logo</span></button><button type="button" class="cdlrm" data-cd-logo-rm hidden>Remove</button></div><input type="file" id="cd-lfile" accept="image/png,image/jpeg" hidden></div></div>
-    ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" placeholder="e.g. Acme Trading" autocomplete="off">`)}
+    ${fld('Client name', 'cf-name', `<input id="cf-name" type="text" value="${esc(c.displayName)}" autocomplete="off">`)}
     <div class="cdg2 cdtop"><div class="fld"><label>Type</label>${seg}<input type="hidden" id="cf-type" value="${esc(c.type)}"></div>
       ${fld('Status', 'cf-status', `<select id="cf-status"${cdAdmin() ? '' : ' disabled'}>${options(['Active', 'Paused', 'Past'], c.status)}</select>`)}</div>
 
@@ -280,7 +280,7 @@ function cdFormHtml(c, isNew) {
     <button type="button" class="cdadd" data-cd-adddel>${icon(PATH.plus)}Add deliverable</button>
 
     <h3 class="mgrp">Notes</h3>
-    <textarea id="cf-notes" rows="4" placeholder="Anything the team should know about this client">${esc(c.notes)}</textarea>
+    <textarea id="cf-notes" rows="4">${esc(c.notes)}</textarea>
     <div id="cdpop" class="datepop cdpop" popover="manual" hidden></div>
   </div>
   <div class="df"><button type="button" class="main" data-cd-save>Save</button></div>`;
