@@ -586,7 +586,9 @@ html:has(main .board){overscroll-behavior-x:none}
 .cdform input:not([type=file], [type=hidden]),
 #pf-title,
 #pf-cat,
-.gs input {
+.gs input,
+.prof .fld input,
+.inv input {
   padding-top: 0;
   padding-bottom: 1px;
   line-height: normal;
