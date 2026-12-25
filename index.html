@@ -32,6 +32,18 @@
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=9"><!-- [LEAVE] -->
 <style>
+.mra{display:inline-flex;gap:6px;align-items:center;height:var(--h);margin-left:auto;padding:0 12px 0 9px;border:1px solid transparent;border-radius:99px;background:var(--tint);color:var(--text);font-size:13px;white-space:nowrap}
+.mra svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mra:hover{border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
+.fbar.tight .mra{padding:0 8px}.fbar.tight .mra span{display:none}
+@media(max-width:760px){
+  .fbar .clear{gap:3px}
+  .fbar .mra{order:1;height:28px}
+  .fbar .clear:not([hidden])~.mra{margin-left:0;padding:0 8px}
+  .fbar .clear:not([hidden])~.mra span{display:none}
+}
+</style>
+<style>
 /* Phone only: page slide, gliding highlight and filled icon */
 .rail nav .navfill{fill:var(--brand);stroke:none;opacity:0}
 .leaving{pointer-events:none}
@@ -131,7 +143,9 @@ function syncHash() {
   if (location.hash !== hash) history[location.hash ? 'pushState' : 'replaceState'](location.hash ? { app: 1 } : null, '', hash);
 }
 let token = localStorage.getItem('token'), S = null, page = pageFromHash(), jobs = [], sending = false, edits = 0, owner;
-const F = { who: '', priority: '', client: '', late: false };
+// My Tasks and Team Board each keep their own filters; F is the one for the board on screen
+const FS = { mine: { who: '', priority: '', client: '', late: false }, team: { who: '', priority: '', client: '', late: false } };
+let F = FS.mine;
 try { if (token) S = JSON.parse(localStorage.getItem('data')); if (S && !(S.comments && S.clients)) S = null; } catch (e) {}
 if (!token) fetch(API, { method: 'POST', body: '{}' }).catch(() => {}); // wakes the server while the sign-in page is open
 const $ = id => document.getElementById(id);
@@ -754,6 +768,14 @@ setInterval(() => { if (!document.hidden) syncReads(true); }, 30000);
 const overdue = () => S.tasks.filter(lateOn);
 // The Alerts number: unread activity plus overdue tasks, which stay counted until they are finished
 function badge() { const n = unread() + overdue().length + (typeof lvUnread === 'function' ? lvUnread() : 0); /* [LEAVE] */ $('nbadge').hidden = !n; $('nbadge').textContent = n > 99 ? '99+' : n; }
+// Marks only the unread items you can see, so filters and search are respected
+const markAllButton = any => any ? `<button type="button" class="mra" data-readall title="Mark all as read" aria-label="Mark all as read">${icon('M2 13l4 4 8-9M11 16l1 1 9-10')}<span>Mark all as read</span></button>` : '';
+function markAllRead() {
+  const keys = [...$('view').querySelectorAll('.notif.new')].filter(e => e.offsetParent).map(e => e.dataset.key || e.dataset.lvKey);
+  if (!keys.length) return;
+  localStorage.setItem(readKey(), JSON.stringify(newestReads([...readSet(), ...keys])));
+  syncReads(true); render();
+}
 function notes() {
   const read = readSet(), all = inbox(), n = all.filter(c => isUnread(c, read)).length, taskOf = c => S.tasks.find(x => x.id === c.taskId) || {};
   const t0 = today(), mineLate = overdue();
@@ -762,7 +784,7 @@ function notes() {
   const tabs = `<div class="bar"><div class="seg" role="group" aria-label="Notifications view">${[['activity', 'Activity', n, 'M3 12h4l3-7 4 14 3-7h4'], ['overdue', 'Overdue', mineLate.length, PATH.clock], ['requests', 'Requests', typeof lvUnread === 'function' ? lvUnread() : 0 /* [LEAVE] */, 'M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5']].map(([k, l, c, d]) => `<button data-ntab="${k}" class="${view === k ? 'on' : ''}" aria-pressed="${view === k}">${icon(d)}${l}${c ? ` <span class="cnt">${c}</span>` : ''}</button>`).join('')}</div></div>`;
   if (view === 'requests') {
     return heading('Notifications', false) + tabs
-      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Pending">Pending</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}<span class="ct" data-t="Approved">Approved</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}<span class="ct" data-t="Rejected">Rejected</span></label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button></div>`
+      + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span><label class="chip"><input type="radio" name="req" data-n="req" value="pending" ${N.req === 'pending' ? 'checked' : ''}>${icon(PATH.clock)}<span class="ct" data-t="Pending">Pending</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="approved" ${N.req === 'approved' ? 'checked' : ''}>${icon('M5 12l4 4 10-10')}<span class="ct" data-t="Approved">Approved</span></label><label class="chip"><input type="radio" name="req" data-n="req" value="rejected" ${N.req === 'rejected' ? 'checked' : ''}>${icon(PATH.x)}<span class="ct" data-t="Rejected">Rejected</span></label><button class="clear" data-nclear ${N.req ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>${markAllButton(typeof lvUnread === 'function' && lvUnread())}</div>`
       + (typeof lvNotesHtml === 'function' ? lvNotesHtml() : '<p class="empty">No requests yet. Leave requests will show up here.</p>'); // [LEAVE]
   }
   if (view === 'overdue') {
@@ -778,7 +800,7 @@ function notes() {
   const people = [...new Set(all.map(c => c.by))], clients = [...new Set(all.map(c => taskOf(c).client).filter(Boolean))];
   const list = all.filter(c => (!N.who || c.by === N.who) && (!N.client || taskOf(c).client === N.client) && (!N.unread || isUnread(c, read)));
   return heading('Notifications', false) + tabs
-    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}<span class="ct" data-t="Unread only">Unread only</span></label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>`
+    + `<div class="bar fbar"><span class="fl" title="Filters">${icon(PATH.filter)}Filters</span>${pick('who', 'Everyone', people, name)}${pick('client', 'All clients', clients)}<label class="chip"><input type="checkbox" data-n="unread" ${N.unread ? 'checked' : ''}>${icon('M4 6h16v12H4zM4 7l8 6 8-6')}<span class="ct" data-t="Unread only">Unread only</span></label><button class="clear" data-nclear ${N.who || N.client || N.unread ? '' : 'hidden'}>${icon(PATH.x)}Clear filters</button>${markAllButton(list.some(c => isUnread(c, read)))}`
     + `</div>`
     + (list.map(c => {
       const t = taskOf(c), assign = c.kind === 'assign', tagged = !c.kind && tagsOf(c).includes(S.me.username), fresh = isUnread(c, read);
@@ -1052,6 +1074,7 @@ document.addEventListener('click', e => {
 let shown;
 let clearSeen = ''; // the Clear button only slides in the first time it shows
 function draw() {
+  if (page === 'mine' || page === 'team') F = FS[page];
   if (page !== 'settings') AVED.open = false;
   const tabs = { mine: 'My Tasks', team: 'Team Board' };
   const fresh = shown !== page; shown = page;
@@ -1302,7 +1325,7 @@ function fitLayout() {
   document.querySelectorAll('.fbar').forEach(bar => {
     bar.classList.remove('tight');
     if (phone()) return;
-    const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear')]
+    const boxes = [...bar.querySelectorAll(':scope > .fl, :scope > .frow > *, :scope > .clear, :scope > .mra')]
       .map(el => el.getBoundingClientRect()).filter(r => r.width);
     const firstLine = Math.min(...boxes.map(r => r.bottom));
     bar.classList.toggle('tight', boxes.some(r => r.top >= firstLine));
@@ -1318,7 +1341,7 @@ function enhance(root) {
   root.querySelectorAll('.fbar:not([data-row])').forEach(bar => {
     bar.dataset.row = 1;
     const row = document.createElement('div'); row.className = 'frow';
-    row.append(...[...bar.children].filter(x => !x.matches('.fl, .clear, .actions')));
+    row.append(...[...bar.children].filter(x => !x.matches('.fl, .clear, .actions, .mra')));
     bar.querySelector('.fl').after(row);
   });
   root.querySelectorAll('input[type="date"]:not([data-x])').forEach(datepicker);
@@ -2025,6 +2048,7 @@ document.addEventListener('click', e => {
   else if ('new' in b.dataset) openTask(blank());
   else if ('aclear' in b.dataset) { Object.assign(A, { who: '', client: '', from: '', to: '' }); render(); }
   else if ('clear' in b.dataset) { Object.assign(F, { who: '', priority: '', client: '', late: false }); render(); }
+  else if ('readall' in b.dataset) markAllRead();
   else if (b.dataset.ntab) { N.tab = b.dataset.ntab; render(); }
   else if ('nclear' in b.dataset) { N.who = N.client = N.req = ''; N.unread = false; render(); }
   else if ('rename' in b.dataset) saveMember({ email: S.me.email, name: $('myname').value.trim(), username: $('myuser').value.trim().toLowerCase() });
