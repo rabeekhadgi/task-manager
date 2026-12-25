@@ -19,6 +19,8 @@
   try { if (localStorage.getItem('token')) return; } catch (e) {}
   var root = document.documentElement, show = function () { root.classList.remove('boot'); };
   root.classList.add('boot');
+  var back = new URLSearchParams(location.hash.slice(1)); // Google sends the person back with the answer after "#"
+  if (back.has('state') && (back.has('id_token') || back.has('error'))) { window.authReturn = back; history.replaceState(null, '', location.pathname + location.search); }
   setTimeout(show, 1500);
   var page = new Promise(function (done) { document.addEventListener('DOMContentLoaded', done); });
   var fonts = Promise.all(['600 1em Sora', '700 1em Sora', '400 1em Figtree', '500 1em Figtree', '600 1em Figtree', '700 1em Figtree'].map(function (f) { return document.fonts.load(f); }));
@@ -32,6 +34,15 @@
 <link rel="stylesheet" href="clients.css?v=7"><!-- [CLIENT-DIR] Client Directory styles -->
 <link rel="stylesheet" href="leave.css?v=9"><!-- [LEAVE] -->
 <style>
+/* sign-in button */
+#signin,#signin:not(.ready){width:220px;height:42px;overflow:visible}
+#signin:not(.ready)>*{width:100%}
+#signin>*{opacity:1;transition:none}
+#signin.ready::after{display:none}
+.gbt{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:42px;border:1px solid #dadce0;border-radius:99px;background:#fff;color:#1f1f1f;font:600 14px Figtree,sans-serif;cursor:pointer;box-shadow:0 10px 28px -12px color-mix(in srgb,var(--brand) 70%,transparent);transition:translate .25s var(--ease),box-shadow .25s,scale .15s}
+.gbt svg{width:18px;height:18px;flex:none}
+.gbt:hover{translate:0 -2px;box-shadow:0 16px 34px -12px color-mix(in srgb,var(--brand) 85%,transparent)}
+.gbt:active{scale:.98}
 .mra{display:inline-flex;gap:6px;align-items:center;height:var(--h);margin-left:auto;padding:0 12px 0 9px;border:1px solid transparent;border-radius:99px;background:var(--tint);color:var(--text);font-size:13px;white-space:nowrap}
 .mra svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mra:hover{border-color:color-mix(in srgb,var(--brand) 45%,transparent)}
@@ -155,47 +166,50 @@ const handleOf = email => member(email).username || String(email).split('@')[0];
 const PATH = { cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', cmt: 'M4 5h16v11H9l-5 4z', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chev: 'M6 9l6 6 6-6', prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', file: 'M7 3h7l5 5v13H7zM14 3v5h5', filter: 'M4 5h16l-6 7v6l-4 2v-8z', clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5' };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
-let gsi = false;
 // Google first draws a temporary button, with its real one (a frame) underneath. The box stays covered until the
 // temporary one is gone and the frame has moved to the top, so only the final button is ever seen.
-let gsiCheck;
-const button = () => {
-  const box = $('signin'), from = Date.now();
-  clearInterval(gsiCheck); box.classList.remove('ready'); box.innerHTML = '';
-  let loaded = false;
-  box.addEventListener('load', () => { loaded = true; }, { capture: true, once: true }); // Google's frame has downloaded
-  google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en', width: 199 }); // under 200px Google never shows a name or email
-  let steady = 0;
-  gsiCheck = setInterval(() => {
-    const f = box.querySelector('iframe'), waited = Date.now() - from;
-    const final = loaded && f && f.offsetHeight > 30 && Math.abs(f.getBoundingClientRect().top - box.getBoundingClientRect().top) < 8;
-    steady = final ? steady + 1 : 0;
-    // ready after it has stayed in place for 0.8 s, so its text has time to draw; if Google uses no frame, or it never arrives, show what there is
-    if (steady < 8 && !(!f && waited > 1500) && waited < 8000) return;
-    clearInterval(gsiCheck); box.classList.add('ready');
-  }, 100);
-};
+// Our own button, part of the page, so it shows at once. Google is only contacted when it is tapped.
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>';
+function button() {
+  const box = $('signin'); box.classList.add('ready');
+  box.innerHTML = `<button type="button" class="gbt">${G_LOGO}<span>Sign in with Google</span></button>`;
+  box.firstChild.onclick = goToGoogle;
+}
+function goToGoogle() {
+  const state = crypto.randomUUID(), nonce = crypto.randomUUID();
+  sessionStorage.setItem('g-state', state); sessionStorage.setItem('g-nonce', nonce);
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: CLIENT_ID, response_type: 'id_token', scope: 'openid email profile',
+    redirect_uri: location.origin + location.pathname.replace(/index\.html$/, ''), state, nonce, prompt: 'select_account' }));
+}
+async function signedIn(credential) {
+  token = credential; $('msg').textContent = '';
+  $('signin').classList.remove('ready'); $('signin').innerHTML = ''; // loading shimmer while membership is checked
+  try { token = (await api('login')).session; } // long login; also refuses people who are not members
+  catch (e) {
+    if (/not a member/.test(e.message)) return noAccess(credential);
+    if (e.message === 'SIGN_IN') return signIn();
+  }
+  localStorage.setItem('token', token);
+  shell(who(credential)); // dashboard frame appears only for members
+  load(); pump();
+}
+// Runs once on opening: finishes a sign-in if the person has just come back from Google
 function start() {
-  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: true, callback: async r => {
-    token = r.credential; $('msg').textContent = '';
-    clearInterval(gsiCheck); $('signin').classList.remove('ready'); $('signin').innerHTML = ''; // loading shimmer while membership is checked
-    try { token = (await api('login')).session; } // long login; also refuses people who are not members
-    catch (e) {
-      if (/not a member/.test(e.message)) return noAccess(r.credential);
-      if (e.message === 'SIGN_IN') return signIn();
-    }
-    localStorage.setItem('token', token);
-    shell(who(r.credential)); // dashboard frame appears only for members
-    load(); pump();
-  }});
-  gsi = true; if (!token) button();
+  const back = window.authReturn; window.authReturn = null;
+  if (!back) return;
+  const jwt = back.get('id_token'), state = sessionStorage.getItem('g-state'), nonce = sessionStorage.getItem('g-nonce');
+  sessionStorage.removeItem('g-state'); sessionStorage.removeItem('g-nonce');
+  if (!jwt) return; // they cancelled
+  let sent = '';
+  try { sent = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce; } catch (e) {}
+  if (!state || back.get('state') !== state || sent !== nonce) return toast('Sign-in did not finish. Please try again.');
+  signedIn(jwt);
 }
 // Popup for people who are not on the team. Nothing is stored; the sign-in page stays behind it.
 function noAccess(jwt) {
   let email = '';
   try { email = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {}
   S = null; jobs = []; localStorage.removeItem('data');
-  window.google?.accounts.id.disableAutoSelect(); // no automatic sign-in with the same account again
   document.documentElement.classList.remove('boot');
   history.replaceState(null, '', location.pathname + location.search);
   signIn(); // puts the sign-in page and a fresh Google button behind the popup
@@ -222,7 +236,7 @@ function signIn() {
   token = null; localStorage.removeItem('token');
   document.body.classList.add('out'); $('dlg').close(); $('lb').close(); $('nav').hidden = true; $('view').innerHTML = ''; $('msg').textContent = '';
   $('signin').innerHTML = '';
-  if (gsi) button();
+  button();
 }
 // Shows the dashboard frame and loading placeholders before the data arrives
 function who(jwt) {
@@ -2066,7 +2080,7 @@ document.addEventListener('click', e => {
   else if ('out' in b.dataset) {
     if (jobs.length) return toast('Still saving. Try again in a few seconds.');
     ask('Sign out?', 'You will need to sign in with Google again.', 'Sign out').then(ok => { if (!ok) return;
-      window.google?.accounts.id.disableAutoSelect(); api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; page = 'mine'; history.replaceState(null, '', location.pathname + location.search); signIn(); });
+      api('logout').catch(() => {}); localStorage.removeItem('data'); blobs.clear(); idbClear(); S = null; page = 'mine'; history.replaceState(null, '', location.pathname + location.search); signIn(); });
   }
   else if (b.dataset.mode) { setTheme(b.dataset.mode); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
   else if (b.dataset.id && S) { $('gres').hidden = true; $('gq').value = ''; syncGs(); const id = b.dataset.id; if (b.dataset.key) { // update in place, so the row being pressed is not redrawn mid-animation
@@ -2243,7 +2257,7 @@ setInterval(sync, 30000);
 document.addEventListener('visibilitychange', sync);
 </script>
 <script>document.addEventListener("DOMContentLoaded", boot);</script>
-<script src="https://accounts.google.com/gsi/client?hl=en" async onload="start()"></script>
+<script>start();</script>
 <script>
 ['input','focusin'].forEach(ev => document.addEventListener(ev, e => {
   const t = e.target;
