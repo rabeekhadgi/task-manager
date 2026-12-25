@@ -74,7 +74,7 @@ html.sliding main{overflow-x:clip}
 #noaccess p b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="landing.css?v=8">
-<script defer src="landing.js?v=6"></script>
+<script defer src="landing.js?v=7"></script>
 </head>
 <body>
 <script>try{if(!localStorage.getItem("token"))document.body.className="out"}catch(e){document.body.className="out"}</script>
@@ -106,7 +106,6 @@ html.sliding main{overflow-x:clip}
         <div class="lp-c lp-client"><span class="lp-logo">BS</span><span><b>Becorpian Studio</b><small>12 creatives a month</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></div>
       </div>
     </section>
-    <div class="lp-x"></div>
     <footer class="wl-foot"><span>&copy; Becorp</span></footer>
   </div>
   <div class="top" id="top">
@@ -165,7 +164,7 @@ const button = () => {
   clearInterval(gsiCheck); box.classList.remove('ready'); box.innerHTML = '';
   let loaded = false;
   box.addEventListener('load', () => { loaded = true; }, { capture: true, once: true }); // Google's frame has downloaded
-  google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en' });
+  google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale: 'en', width: 199 }); // under 200px Google never shows a name or email
   let steady = 0;
   gsiCheck = setInterval(() => {
     const f = box.querySelector('iframe'), waited = Date.now() - from;
