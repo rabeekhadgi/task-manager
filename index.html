@@ -143,8 +143,8 @@ html.sliding main{overflow-x:clip}
 <dialog id="ask" aria-labelledby="askt"><div class="ab"><h3 id="askt"></h3><p id="askm"></p><ul id="askl" class="askl" hidden></ul></div><div class="df"><button type="button" id="askno">Cancel</button><button type="button" class="main" id="askyes"></button></div></dialog>
 <div id="toasts" popover="manual" aria-live="polite"></div>
 <script defer src="avatars.js?v=6"></script>
-<script defer src="clients.js?v=9"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
-<script defer src="leave.js?v=11"></script><!-- [LEAVE] -->
+<script defer src="clients.js?v=10"></script><!-- [CLIENT-DIR] Client Directory page, see CLIENT_DIRECTORY.md -->
+<script defer src="leave.js?v=12"></script><!-- [LEAVE] -->
 <script>
 const CLIENT_ID = '248868374456-75upj9e0o9uumt7h20funbbg75rj4lrj.apps.googleusercontent.com';
 const API = 'https://script.google.com/macros/s/AKfycbxEJ0Oh4oRFlk7S4Xg_HZKspMuC1-ebAV5N7V7fNXl-aF_KPm14fg9VPX7qh-ntU3hE3Q/exec';
@@ -642,9 +642,9 @@ const hClose = `<button class="icon" data-hx aria-label="Close" title="Close">${
 function holidayForm(h) {
   const fld = (text, id, control) => `<div class="fld"><label for="${id}">${text}</label>${control}</div>`;
   return `<input type="hidden" id="hf-id" value="${esc(h.id)}">
-  ${fld('Name', 'hf-name', `<input id="hf-name" value="${esc(h.name)}" autocomplete="off">`)}
+  ${fld('Name', 'hf-name', `<input id="hf-name" placeholder="e.g. Nepali New Year" value="${esc(h.name)}" autocomplete="off">`)}
   ${fld('English date', 'hf-ad', `<input type="date" data-hol id="hf-ad" value="${esc(h.ad_date)}"><small class="small" id="hf-day">${h.ad_date ? dayName(h.ad_date) : ''}</small>`)}
-  <div class="hrow2">${fld('Nepali month', 'hf-month', `<select id="hf-month"><option value="">Select month</option>${options(H_MONTHS, h.bs_month)}</select>`)}${fld('Nepali day', 'hf-bsd', `<input id="hf-bsd" type="number" min="1" max="32" value="${esc(h.bs_date)}">`)}${fld('Nepali year', 'hf-year', `<input id="hf-year" type="number" min="2000" max="2200" value="${esc(h.bs_year)}">`)}</div>
+  <div class="hrow2">${fld('Nepali month', 'hf-month', `<select id="hf-month"><option value="">Select month</option>${options(H_MONTHS, h.bs_month)}</select>`)}${fld('Nepali day', 'hf-bsd', `<input id="hf-bsd" placeholder="e.g. 15" type="number" min="1" max="32" value="${esc(h.bs_date)}">`)}${fld('Nepali year', 'hf-year', `<input id="hf-year" type="number" min="2000" max="2200" value="${esc(h.bs_year)}">`)}</div>
   ${fld('Group', 'hf-group', `<select id="hf-group">${options(['', 'Dashain', 'Tihar'], h.group, x => x || 'None')}</select>`)}
   ${fld('Applies to', 'hf-for', `<select id="hf-for">${options(['Everyone', 'Celebrants'], h.applies_to, x => x === 'Celebrants' ? 'Celebrants only' : 'Everyone')}</select>`)}`;
 }
@@ -972,10 +972,10 @@ function openPolicyEditor(p) {
   $('dlg').dataset.id = ''; $('dlg').setAttribute('aria-label', 'Policy');
   $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New policy' : 'Edit policy'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db pform"><input type="hidden" id="pf-id" value="${esc(p.id)}">
-    <div class="fld"><label for="pf-title">Title</label><input id="pf-title" value="${esc(p.title)}" autocomplete="off" maxlength="120"></div>
+    <div class="fld"><label for="pf-title">Title</label><input id="pf-title" placeholder="e.g. Annual Leave" value="${esc(p.title)}" autocomplete="off" maxlength="120"></div>
     <div class="fld"><label for="pf-cat">Category</label><input id="pf-cat" list="pf-cats" value="${esc(p.category)}" autocomplete="off" maxlength="60" placeholder="Pick one or type a new one"><datalist id="pf-cats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
-    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" rows="2" maxlength="600">${esc(p.summary)}</textarea></div>
-    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
+    <div class="fld"><label for="pf-sum">Short summary</label><textarea id="pf-sum" placeholder="Brief overview" rows="2" maxlength="600">${esc(p.summary)}</textarea></div>
+    <div class="fld"><label for="pf-body">Policy text</label><div class="edbox"><div class="edtools ptools">${tool('h', 'Section heading', '<b>H</b>')}${tool('b', 'Bold', '<b>B</b>')}${tool('i', 'Italic', '<i>I</i>')}${tool('u', 'Underline', '<u>U</u>')}<i class="sep"></i>${tool('ul', 'Bullets', `${icon('M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01')}`)}${tool('ol', 'Numbers', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h9M11 12h9M11 18h9"/><g fill="currentColor" stroke="none" font-size="7" font-weight="700" font-family="inherit"><text x="3" y="8.5">1</text><text x="3" y="14.5">2</text><text x="3" y="20.5">3</text></g></svg>`)}<i class="sep"></i><span class="pgrow"><button type="button" data-ptool="preview" class="ptxt">Preview</button></span></div><textarea id="pf-body" placeholder="Policy details" rows="14" spellcheck="true">${esc(p.body)}</textarea><div id="pf-prev" class="pread" hidden></div></div></div>
     <div class="fld"><label for="pf-status">Status</label><select id="pf-status">${options(['Draft', 'Published'], p.status, x => x)}</select></div>
   </div>
   <div class="df"><button type="button" class="main" id="pf-save">Save</button>${isNew ? '' : '<button type="button" data-pdel class="pdel" style="margin-left:auto">Delete</button>'}</div>`;
@@ -1625,7 +1625,7 @@ function openTask(t) {
   $('dlg').innerHTML = `<div class="dh"><h2>${isNew ? 'New Task' : 'Task details'}</h2><button class="icon" id="close" aria-label="Close" title="Close">${icon(PATH.x)}</button></div>
   <div class="db">
   ${full ? '' : '<p class="hint">You can only modify the fields you’re authorized to edit.</p>'}
-  ${fld('Title', 'title', `<input id="title" ${isNew ? 'autofocus' : ''} value="${esc(t.title)}">`)}
+  ${fld('Title', 'title', `<input id="title" placeholder="e.g. Make a quotation" ${isNew ? 'autofocus' : ''} value="${esc(t.title)}">`)}
   <div class="fld"><label>Type</label><input type="hidden" id="type" value="${esc(t.type)}"><div class="seg" id="kind" role="group" aria-label="Type">${[['', 'General', 'M9 11l3 3 8-8M20 12v7H4V5h11'], ['Posting', 'Posting', 'M21 3L10 14M21 3l-7 18-4-7-7-4z']].map(([v, l, d]) => `<button type="button" data-v="${v}"${lock}>${icon(d)}${l}</button>`).join('')}</div></div>
   <div class="two">${fld('Client', 'client', `<select id="client"${lock}><option value="">No client</option>${opts(clients, t.client)}</select>`)}
   ${fld('Assigned to', 'assignee', `<select id="assignee"><option value="" ${t.assignee ? '' : 'selected'}>No one</option>${opts(people, t.assignee, name)}</select>`)}</div>
